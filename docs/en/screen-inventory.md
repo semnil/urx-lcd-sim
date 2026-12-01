@@ -1331,8 +1331,13 @@ A round [>] over the right edge of the fourth card (x380..416 / y120..155 in p12
 page, and a [<] over the left edge of the first card to the page before; an end with no page beyond it
 carries no arrow. The unit comes back to the view and the page last shown, and starts on SEND TO's first
 page when it is switched on (confirmed on a URX44V); the simulator keeps them until the page is reloaded.
-A strip with fewer pages than the page last shown shows its last, and leaves the page for the strips that
-have it.
+The view is one for every strip: SEND TO chosen on MIX 1 opens FX 1 on SEND TO, and SEND FROM chosen on
+FX 1 opens MIX 1 on SEND FROM. SEND FROM's page is each strip's own: MIX 1 left on its first page and FX
+1 on its second each came back on its own, across stepping between them and switching the view (confirmed
+on a URX44V). The simulator keeps SEND FROM's page for each strip; whether the other strips keep theirs
+apart in the same way has not been compared with the unit. SEND TO's page is one for every strip, which
+has not been compared with the unit either; a strip with fewer pages than the page last shown shows its
+last, and leaves the page for the strips that have it.
 
 A send's tap (PRE / POST) is taken against the stereo bus's own fader, so a send into the stereo bus
 is that reference and carries no tap: [PRE] goes from its card, keeping its room. A send into the

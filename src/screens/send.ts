@@ -17,7 +17,8 @@
 //
 // The round arrows at the ends of a page step to the page beside it. The unit
 // comes back to the view and the page last shown, and starts on SEND TO's first
-// page when it is switched on.
+// page when it is switched on. The view is one for every strip; SEND FROM's page
+// is each strip's own (MIX 1 and FX 1 kept theirs apart, confirmed on a URX44V).
 
 import type { AppContext } from "../app/context";
 import type { Route } from "../app/navigator";
@@ -40,9 +41,13 @@ export type SendView = "to" | "from";
 
 const SCREEN: Record<SendView, string> = { to: "ch.sendto", from: "ch.sendfrom" };
 
-/** Where the screen keeps the view last shown, and each view's page. */
+/** Where the screen keeps the view last shown. */
 const VIEW_PATH = "ui.sendView";
-const PAGE_PATH: Record<SendView, ParamPath> = { to: "ui.sendToPage", from: "ui.sendFromPage" };
+
+/** Where the screen keeps a view's page: SEND TO's one for every strip, SEND FROM's each strip's own. */
+function pagePath(view: SendView, strip: Strip): ParamPath {
+  return view === "to" ? "ui.sendToPage" : `ui.sendFromPage.${strip.id}`;
+}
 
 /** The cards a page holds. */
 const PAGE_SIZE = 4;
@@ -174,11 +179,11 @@ function sendLevel(ctx: AppContext, from: Strip, to: Strip): ReturnType<typeof f
 }
 
 /** The round arrow at an end of the page, stepping to the page beside it. */
-function pageArrow(ctx: AppContext, view: SendView, dir: "prev" | "next", to: number): HTMLElement {
+function pageArrow(ctx: AppContext, path: ParamPath, dir: "prev" | "next", to: number): HTMLElement {
   return el("button", {
     class: `ssmcs-page ssmcs-page-${dir} send-page send-page-${dir}`,
     attrs: { "aria-label": dir === "next" ? "Next page of sends" : "Previous page of sends" },
-    onTap: writing(PAGE_PATH[view], () => void ctx.store.set(PAGE_PATH[view], to)),
+    onTap: writing(path, () => void ctx.store.set(path, to)),
     children: [dir === "next" ? Icons.pageOn() : Icons.pageBack()],
   });
 }
@@ -230,7 +235,8 @@ function sendScreen(asked: SendView): ScreenDef {
       const shown = viewOf(ctx, strip, asked);
       if (!shown) return { ...noBlock(ctx, strip, route, "SEND"), headerLeft: selector(undefined) };
       const pages = shown === "to" ? sendToPages(ctx.model, strip) : sendFromPages(ctx.model, strip);
-      const page = Math.min(pages.length - 1, Math.max(0, Math.trunc(ctx.store.num(PAGE_PATH[shown], 0))));
+      const pageAt = pagePath(shown, strip);
+      const page = Math.min(pages.length - 1, Math.max(0, Math.trunc(ctx.store.num(pageAt, 0))));
       const cards = pages[page] ?? [];
       const pairs = cards.map((other): [Strip, Strip] => (shown === "to" ? [strip, other] : [other, strip]));
       ctx.setKnobs(Array.from({ length: 4 }, (_, i) => (pairs[i] ? sendLevel(ctx, ...pairs[i]) : null)));
@@ -239,8 +245,8 @@ function sendScreen(asked: SendView): ScreenDef {
           class: "sendto-screen",
           children: [
             ...pairs.map(([from, to], i) => sendCard(ctx, from, to, cards[i] as Strip)),
-            ...(page > 0 ? [pageArrow(ctx, shown, "prev", page - 1)] : []),
-            ...(page < pages.length - 1 ? [pageArrow(ctx, shown, "next", page + 1)] : []),
+            ...(page > 0 ? [pageArrow(ctx, pageAt, "prev", page - 1)] : []),
+            ...(page < pages.length - 1 ? [pageArrow(ctx, pageAt, "next", page + 1)] : []),
           ],
         }),
         side: sideMenu(ctx, strip, shown),

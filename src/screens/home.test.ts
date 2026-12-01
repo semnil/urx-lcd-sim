@@ -1685,6 +1685,42 @@ describe("the SEND screen", () => {
     expect(await pagesOf(shell)).toEqual(pages);
   });
 
+  it("shares the view between MIX 1 and FX 1, and keeps each one's own SEND FROM page", async () => {
+    // URX44V: MIX 1 on CH 1 to CH 4 and FX 1 on CH 5/6 to CH 11/12 each came back on its own page, across
+    // stepping between them and switching the view both ways; the view one took, the other opened on.
+    const shell = await mount();
+    const open = async (strip: string): Promise<void> => {
+      shell.ctx.nav.home();
+      shell.ctx.nav.push({ id: "channel-view", strip });
+      await flush();
+      shell.root.querySelector<HTMLElement>(".cv-sendto")?.click();
+      await flush();
+    };
+    const choose = async (label: string): Promise<void> => {
+      [...shell.root.querySelectorAll<HTMLElement>(".side .sendto-tab")].find((t) => t.textContent === label)?.click();
+      await flush();
+    };
+    const shown = (): [string, string | undefined] => [shell.ctx.nav.current.id, cells(shell)[0]];
+
+    await open("bus.mix1");
+    await choose("SEND\nFROM");
+    expect(shown(), "MIX 1 on its first page").toEqual(["ch.sendfrom", "CH 1"]);
+    await open("fx1");
+    expect(shown(), "FX 1 opens on SEND FROM, on its own first page").toEqual(["ch.sendfrom", "CH 1"]);
+    shell.root.querySelector<HTMLElement>(".send-page-next")?.click();
+    await flush();
+    expect(shown(), "FX 1 on its second page").toEqual(["ch.sendfrom", "CH 5/6"]);
+    await open("bus.mix1");
+    expect(shown(), "MIX 1 keeps its first page").toEqual(["ch.sendfrom", "CH 1"]);
+    await choose("SEND\nTO");
+    await open("fx1");
+    expect(shown(), "FX 1 opens on the SEND TO MIX 1 chose").toEqual(["ch.sendto", "MIX 1"]);
+    await choose("SEND\nFROM");
+    expect(shown(), "FX 1 keeps its second page").toEqual(["ch.sendfrom", "CH 5/6"]);
+    await open("bus.mix1");
+    expect(shown(), "MIX 1 opens on the SEND FROM FX 1 chose, on its own first page").toEqual(["ch.sendfrom", "CH 1"]);
+  });
+
   it("gives the stereo bus SEND FROM alone, in the second place, and opens it there from the channel view", async () => {
     const shell = await mount();
     shell.ctx.nav.push({ id: "channel-view", strip: "bus.stereo" });
@@ -1722,7 +1758,7 @@ describe("the SEND screen", () => {
   });
 
   it("starts on SEND TO's first page when the unit is switched on", () => {
-    expect(["ui.sendView", "ui.sendToPage", "ui.sendFromPage"].map(persisted)).toEqual([false, false, false]);
+    expect(["ui.sendView", "ui.sendToPage", "ui.sendFromPage.bus.mix1", "ui.sendFromPage.fx1"].map(persisted)).toEqual([false, false, false, false]);
   });
 
   it("holds [SEND] shut only where the page holds the screen it opens", async () => {
@@ -1885,7 +1921,7 @@ describe("the SEND screen", () => {
 
   it("gives a MIX bus's send into the stereo bus no tap and no placing, and its level no knob", async () => {
     const shell = await mount();
-    await shell.ctx.store.set("ui.sendFromPage", 2);
+    await shell.ctx.store.set("ui.sendFromPage.bus.stereo", 2);
     shell.ctx.nav.push({ id: "ch.sendfrom", strip: "bus.stereo" });
     await flush();
     const parts = (title: string): boolean[] =>
