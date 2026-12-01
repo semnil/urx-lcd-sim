@@ -1312,24 +1312,34 @@ which sends nothing and takes no send, has no [SEND] (all confirmed on a URX44V)
 where the rail's tabs stand (x422..479 / y50..106 and y110..166 in p125-1), the one in view lit in
 `--accent-menu`.
 
-Each view lays its cards out four to a page, a page for each kind (confirmed on a URX44V):
+Each view lays its cards out four to a page:
 
-- SEND TO: the MIX buses; then the FX buses and the stereo bus. CH 1 shows MIX 1 and MIX 2, then FX1,
-  FX2 and STEREO; FX 1 shows MIX 1 and MIX 2, then STEREO; a MIX bus shows STEREO alone.
-- SEND FROM: the mono channels; the stereo channels; then the FX channels and the MIX buses. MIX 1 shows
-  CH 1 to CH 4, CH 5/6 to CH 11/12, then FX1 and FX2; FX 1 shows the first two of those; the stereo bus
-  all three, its last page FX1, FX2, MIX 1 and MIX 2.
+- SEND TO: the MIX buses; then the FX buses and the stereo bus (confirmed on a URX44V). CH 1 shows MIX 1
+  and MIX 2, then FX1, FX2 and STEREO; FX 1 shows MIX 1 and MIX 2, then STEREO; a MIX bus shows STEREO
+  alone.
+- SEND FROM: the input channels, mono and stereo together on the same pages; then the FX channels and the
+  MIX buses, from a page of their own. On a URX44V MIX 1 shows CH 1 to CH 4, CH 5/6 to CH 11/12, then FX1
+  and FX2; FX 1 shows the first two of those; the stereo bus all three, its last page FX1, FX2, MIX 1 and
+  MIX 2 (confirmed on a URX44V). On a URX22 MIX 1 shows CH 1, CH 2, CH 3/4 and CH 5/6, then CH 7/8 and
+  CH 9/10, then FX1 and FX2 (confirmed on a URX22); its other buses are laid out by the same rule, which
+  has not been compared with the unit.
 
 Which strip sends to which bus follows the block diagram: a channel sends to the MIX buses, the FX
 buses and the stereo bus, an FX channel to the MIX buses and the stereo bus, a MIX bus to the stereo
 bus (TO ST), and the streaming bus to nothing (`sendsTo` in `src/model/types.ts`).
 
 A round [>] over the right edge of the fourth card (x380..416 / y120..155 in p125-1) steps to the next
-page, and a [<] over the left edge of the first card to the page before; an end with no page beyond it
-carries no arrow. The unit comes back to the view and the page last shown, and starts on SEND TO's first
-page when it is switched on (confirmed on a URX44V); the simulator keeps them until the page is reloaded.
-A strip with fewer pages than the page last shown shows its last, and leaves the page for the strips that
-have it.
+page, and a [<] over the left edge of the first card to the page before (on the stereo bus's last SEND
+FROM page too, confirmed on a URX44V); an end with no page beyond it carries no arrow. The unit comes
+back to the view and the page last shown, and starts on SEND TO's first page when it is switched on
+(confirmed on a URX44V); the simulator keeps them until the page is reloaded. The view is one for every
+strip: SEND TO chosen on MIX 1 opens FX 1 on SEND TO, and SEND FROM chosen on FX 1 opens MIX 1 on SEND
+FROM. SEND FROM's page is each strip's own: MIX 1 left on its first page and FX 1 on its second each came
+back on its own, across stepping between them and switching the view (confirmed on a URX44V). The
+simulator keeps SEND FROM's page for each strip; whether the other strips keep theirs apart in the same
+way has not been compared with the unit. SEND TO's page is one for every strip, which has not been
+compared with the unit either; a strip with fewer pages than the page last shown shows its last, and
+leaves the page for the strips that have it.
 
 A send's tap (PRE / POST) is taken against the stereo bus's own fader, so a send into the stereo bus
 is that reference and carries no tap: [PRE] goes from its card, keeping its room. A send into the
@@ -1350,8 +1360,9 @@ naming the bus (on SEND TO) or the channel (on SEND FROM) in two white bold line
 send's own pan slider, and `Pan` or `Bal` with its value (measured on p125-1: ON y95, PRE y146, slider
 y197, value y207..228). The unit draws an icon at the band's left, which the simulator does not draw. The
 send level is not in the card; the knob and its readout bar hold it, and under a card whose send has no
-level the bar's cell stands empty. A send into FX 1 or FX 2 is summed to one side, so its card has no pan
-slider and no value (confirmed on a URX44V).
+level the bar's cell stands empty, its heading and value both blank (on a page with no level at all too:
+the stereo bus's last SEND FROM page and MIX 1's SEND TO, confirmed on a URX44V). A send into FX 1 or
+FX 2 is summed to one side, so its card has no pan slider and no value (confirmed on a URX44V).
 
 Tabs on the rail are 57px high and 3px apart for SEND, and 52px high and 7px apart for the menu
 screens (MONITOR, SCENE, OSCILLATOR, Software Integration). The SEND tabs and the menu tabs have a

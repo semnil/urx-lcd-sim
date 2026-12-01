@@ -71,11 +71,11 @@ const IN_FLIGHT = [
   // What CONSOLE LOCK's Change Password holds while it is open, and the password it sets: the
   // simulator keeps no password in the browser's storage.
   "ui.consoleLock.",
-  // The SEND screen's view and pages: the unit comes back to them until it is switched off, and
-  // then starts on SEND TO's first page.
+  // The SEND screen's view and pages (SEND FROM's a page for each strip): the unit comes back to
+  // them until it is switched off, and then starts on SEND TO's first page.
   "ui.sendView",
   "ui.sendToPage",
-  "ui.sendFromPage",
+  "ui.sendFromPage.",
   // RECALL SAFE's tab: the unit opens it on the tab it was left on until it is switched off, and
   // then on Input. The row framed on it stays across the switch.
   "ui.recallSafeTab",

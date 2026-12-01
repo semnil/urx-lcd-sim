@@ -6,16 +6,19 @@
 //
 // A strip shows the views it has: an input channel SEND TO alone, the stereo bus
 // SEND FROM alone (in the second place, the first left empty), and a MIX bus and
-// an FX channel both. Each view lays its cards out four to a page, one page for
-// each kind (confirmed on a URX44V):
+// an FX channel both. Each view lays its cards out four to a page:
 //
-//   SEND TO    the MIX buses; then the FX buses and the stereo bus;
-//   SEND FROM  the mono channels; the stereo channels; then the FX channels and
-//              the MIX buses.
+//   SEND TO    the MIX buses; then the FX buses and the stereo bus (confirmed on
+//              a URX44V);
+//   SEND FROM  the input channels, mono and stereo together on the same pages;
+//              then the FX channels and the MIX buses, on a page of their own
+//              (confirmed on a URX44V, and on a URX22's MIX 1: CH 1, CH 2, CH 3/4
+//              and CH 5/6, then CH 7/8 and CH 9/10, then FX1 and FX2).
 //
 // The round arrows at the ends of a page step to the page beside it. The unit
 // comes back to the view and the page last shown, and starts on SEND TO's first
-// page when it is switched on.
+// page when it is switched on. The view is one for every strip; SEND FROM's page
+// is each strip's own (MIX 1 and FX 1 kept theirs apart, confirmed on a URX44V).
 
 import type { AppContext } from "../app/context";
 import type { Route } from "../app/navigator";
@@ -38,9 +41,23 @@ export type SendView = "to" | "from";
 
 const SCREEN: Record<SendView, string> = { to: "ch.sendto", from: "ch.sendfrom" };
 
-/** Where the screen keeps the view last shown, and each view's page. */
+/** Where the screen keeps the view last shown. */
 const VIEW_PATH = "ui.sendView";
-const PAGE_PATH: Record<SendView, ParamPath> = { to: "ui.sendToPage", from: "ui.sendFromPage" };
+
+/** Where the screen keeps a view's page: SEND TO's one for every strip, SEND FROM's each strip's own. */
+function pagePath(view: SendView, strip: Strip): ParamPath {
+  return view === "to" ? "ui.sendToPage" : `ui.sendFromPage.${strip.id}`;
+}
+
+/** The cards a page holds. */
+const PAGE_SIZE = 4;
+
+/** `strips` four to a page. */
+function paged(strips: Strip[]): Strip[][] {
+  const pages: Strip[][] = [];
+  for (let i = 0; i < strips.length; i += PAGE_SIZE) pages.push(strips.slice(i, i + PAGE_SIZE));
+  return pages;
+}
 
 const isBus = (s: Strip): boolean => s.kind === "mix" || s.kind === "fx" || s.kind === "stereo";
 
@@ -51,12 +68,15 @@ export function sendToPages(model: UnitModel, from: Strip): Strip[][] {
   return [kind("mix"), [...kind("fx"), ...kind("stereo")]].filter((page) => page.length > 0);
 }
 
-/** The channels that send to `into`, a page for each kind: the mono channels, the stereo channels, then the FX channels and the MIX buses. */
+/**
+ * The channels that send to `into`: the input channels four to a page, mono and
+ * stereo together, then the FX channels and the MIX buses from a page of their own.
+ */
 export function sendFromPages(model: UnitModel, into: Strip): Strip[][] {
   if (!isBus(into)) return [];
   const from = allStrips(model).filter((s) => sendsTo(s, into));
-  const kind = (k: Strip["kind"]): Strip[] => from.filter((s) => s.kind === k);
-  return [kind("monoIn"), kind("stIn"), [...kind("fx"), ...kind("mix")]].filter((page) => page.length > 0);
+  const of = (...kinds: Strip["kind"][]): Strip[] => kinds.flatMap((k) => from.filter((s) => s.kind === k));
+  return [...paged(of("monoIn", "stIn")), ...paged(of("fx", "mix"))];
 }
 
 /** The views a strip has, SEND TO before SEND FROM. */
@@ -159,11 +179,11 @@ function sendLevel(ctx: AppContext, from: Strip, to: Strip): ReturnType<typeof f
 }
 
 /** The round arrow at an end of the page, stepping to the page beside it. */
-function pageArrow(ctx: AppContext, view: SendView, dir: "prev" | "next", to: number): HTMLElement {
+function pageArrow(ctx: AppContext, path: ParamPath, dir: "prev" | "next", to: number): HTMLElement {
   return el("button", {
     class: `ssmcs-page ssmcs-page-${dir} send-page send-page-${dir}`,
     attrs: { "aria-label": dir === "next" ? "Next page of sends" : "Previous page of sends" },
-    onTap: writing(PAGE_PATH[view], () => void ctx.store.set(PAGE_PATH[view], to)),
+    onTap: writing(path, () => void ctx.store.set(path, to)),
     children: [dir === "next" ? Icons.pageOn() : Icons.pageBack()],
   });
 }
@@ -215,7 +235,8 @@ function sendScreen(asked: SendView): ScreenDef {
       const shown = viewOf(ctx, strip, asked);
       if (!shown) return { ...noBlock(ctx, strip, route, "SEND"), headerLeft: selector(undefined) };
       const pages = shown === "to" ? sendToPages(ctx.model, strip) : sendFromPages(ctx.model, strip);
-      const page = Math.min(pages.length - 1, Math.max(0, Math.trunc(ctx.store.num(PAGE_PATH[shown], 0))));
+      const pageAt = pagePath(shown, strip);
+      const page = Math.min(pages.length - 1, Math.max(0, Math.trunc(ctx.store.num(pageAt, 0))));
       const cards = pages[page] ?? [];
       const pairs = cards.map((other): [Strip, Strip] => (shown === "to" ? [strip, other] : [other, strip]));
       ctx.setKnobs(Array.from({ length: 4 }, (_, i) => (pairs[i] ? sendLevel(ctx, ...pairs[i]) : null)));
@@ -224,8 +245,8 @@ function sendScreen(asked: SendView): ScreenDef {
           class: "sendto-screen",
           children: [
             ...pairs.map(([from, to], i) => sendCard(ctx, from, to, cards[i] as Strip)),
-            ...(page > 0 ? [pageArrow(ctx, shown, "prev", page - 1)] : []),
-            ...(page < pages.length - 1 ? [pageArrow(ctx, shown, "next", page + 1)] : []),
+            ...(page > 0 ? [pageArrow(ctx, pageAt, "prev", page - 1)] : []),
+            ...(page < pages.length - 1 ? [pageArrow(ctx, pageAt, "next", page + 1)] : []),
           ],
         }),
         side: sideMenu(ctx, strip, shown),
