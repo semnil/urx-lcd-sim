@@ -141,7 +141,7 @@ compared are not written here.
 | An FX channel's panel and the EFFECT TYPE screen | `ch.effect` | Only the FX strip on HOME (p049-3). The arrangement follows what the unit shows |
 | MONITOR's Source sheet | `monitor.level` | Only the Source button (p070-1). The guide does not show the sheet itself. The title, names, arrangement and back button match the unit (confirmed on a URX44V) |
 | The STREAMING input source sheet | (no screen) | Nothing. The sheet lies over STREAMING's INPUT screen. The title, names, arrangement and back button follow the unit (confirmed on a URX44V) |
-| SEND TO, and SEND FROM on a strip other than MIX 1 | `ch.sendto` / `ch.sendfrom` | Only MIX 1's SEND FROM (p125-1); D0 p116-1 shows SEND TO as it was before System firmware V1.5. The side menu, the cards on each page, the arrows and the captions follow the unit (confirmed on a URX44V; SEND FROM's pages on a URX22 as well) |
+| SEND TO, and SEND FROM on a strip other than MIX 1 | `ch.sendto` / `ch.sendfrom` | Only MIX 1's SEND FROM (p125-1); D0 p116-1 shows SEND TO as it was before System firmware V1.5. The side menu, the cards on each page, the arrows and the captions follow the unit (confirmed on a URX44V) |
 | The GEQ Link dialogs | `ch.geq` | Only [GEQ Link] (p122-1). The wording, the mark and the answers of `Make Link GEQ Parameters?` and `Break Link GEQ Parameters?` match the unit, [Cancel] standing at the foot on the right in the first and its two answers across the middle with the question higher up (confirmed on a URX44V). The exact place of those answers follows no image |
 | RECALL SAFE's Input tab, and its states other than all lit | `scene.safe` | Output's left end with every row lit (p079-1) and Others lit (p080-1). Input's rows, columns and black cells, the faces of each state, Source going by pairs, HA opening with Source, and what a recall was seen to keep ("RECALL SAFE") follow the unit (confirmed on a URX44V). The colours of the states p079-1 does not show, and where Input's scrolled columns start, follow no image |
 
@@ -1320,8 +1320,9 @@ Each view lays its cards out four to a page:
 - SEND FROM: the input channels, mono and stereo together on the same pages; then the FX channels and the
   MIX buses, from a page of their own. On a URX44V MIX 1 shows CH 1 to CH 4, CH 5/6 to CH 11/12, then FX1
   and FX2; FX 1 shows the first two of those; the stereo bus all three, its last page FX1, FX2, MIX 1 and
-  MIX 2. On a URX22 MIX 1 shows CH 1, CH 2, CH 3/4 and CH 5/6, then CH 7/8 and CH 9/10, then FX1 and FX2
-  (confirmed on a URX44V and a URX22).
+  MIX 2 (confirmed on a URX44V). On a URX22 MIX 1 shows CH 1, CH 2, CH 3/4 and CH 5/6, then CH 7/8 and
+  CH 9/10, then FX1 and FX2 (confirmed on a URX22); its other buses are laid out by the same rule, which
+  has not been compared with the unit.
 
 Which strip sends to which bus follows the block diagram: a channel sends to the MIX buses, the FX
 buses and the stereo bus, an FX channel to the MIX buses and the stereo bus, a MIX bus to the stereo

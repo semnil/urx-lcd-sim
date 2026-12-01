@@ -10,10 +10,10 @@
 //
 //   SEND TO    the MIX buses; then the FX buses and the stereo bus (confirmed on
 //              a URX44V);
-//   SEND FROM  the input channels, mono and stereo together on the same pages
-//              (CH 1, CH 2, CH 3/4 and CH 5/6 on a URX22's first page); then the
-//              FX channels and the MIX buses, on a page of their own (confirmed on
-//              a URX44V and a URX22).
+//   SEND FROM  the input channels, mono and stereo together on the same pages;
+//              then the FX channels and the MIX buses, on a page of their own
+//              (confirmed on a URX44V, and on a URX22's MIX 1: CH 1, CH 2, CH 3/4
+//              and CH 5/6, then CH 7/8 and CH 9/10, then FX1 and FX2).
 //
 // The round arrows at the ends of a page step to the page beside it. The unit
 // comes back to the view and the page last shown, and starts on SEND TO's first
