@@ -6,12 +6,14 @@
 //
 // A strip shows the views it has: an input channel SEND TO alone, the stereo bus
 // SEND FROM alone (in the second place, the first left empty), and a MIX bus and
-// an FX channel both. Each view lays its cards out four to a page, one page for
-// each kind (confirmed on a URX44V):
+// an FX channel both. Each view lays its cards out four to a page:
 //
-//   SEND TO    the MIX buses; then the FX buses and the stereo bus;
-//   SEND FROM  the mono channels; the stereo channels; then the FX channels and
-//              the MIX buses.
+//   SEND TO    the MIX buses; then the FX buses and the stereo bus (confirmed on
+//              a URX44V);
+//   SEND FROM  the input channels, mono and stereo together on the same pages
+//              (CH 1, CH 2, CH 3/4 and CH 5/6 on a URX22's first page); then the
+//              FX channels and the MIX buses, on a page of their own (confirmed on
+//              a URX44V and a URX22).
 //
 // The round arrows at the ends of a page step to the page beside it. The unit
 // comes back to the view and the page last shown, and starts on SEND TO's first
@@ -42,6 +44,16 @@ const SCREEN: Record<SendView, string> = { to: "ch.sendto", from: "ch.sendfrom" 
 const VIEW_PATH = "ui.sendView";
 const PAGE_PATH: Record<SendView, ParamPath> = { to: "ui.sendToPage", from: "ui.sendFromPage" };
 
+/** The cards a page holds. */
+const PAGE_SIZE = 4;
+
+/** `strips` four to a page. */
+function paged(strips: Strip[]): Strip[][] {
+  const pages: Strip[][] = [];
+  for (let i = 0; i < strips.length; i += PAGE_SIZE) pages.push(strips.slice(i, i + PAGE_SIZE));
+  return pages;
+}
+
 const isBus = (s: Strip): boolean => s.kind === "mix" || s.kind === "fx" || s.kind === "stereo";
 
 /** The buses `from` sends to, a page for each kind: the MIX buses, then the FX buses and the stereo bus. */
@@ -51,12 +63,15 @@ export function sendToPages(model: UnitModel, from: Strip): Strip[][] {
   return [kind("mix"), [...kind("fx"), ...kind("stereo")]].filter((page) => page.length > 0);
 }
 
-/** The channels that send to `into`, a page for each kind: the mono channels, the stereo channels, then the FX channels and the MIX buses. */
+/**
+ * The channels that send to `into`: the input channels four to a page, mono and
+ * stereo together, then the FX channels and the MIX buses from a page of their own.
+ */
 export function sendFromPages(model: UnitModel, into: Strip): Strip[][] {
   if (!isBus(into)) return [];
   const from = allStrips(model).filter((s) => sendsTo(s, into));
-  const kind = (k: Strip["kind"]): Strip[] => from.filter((s) => s.kind === k);
-  return [kind("monoIn"), kind("stIn"), [...kind("fx"), ...kind("mix")]].filter((page) => page.length > 0);
+  const of = (...kinds: Strip["kind"][]): Strip[] => kinds.flatMap((k) => from.filter((s) => s.kind === k));
+  return [...paged(of("monoIn", "stIn")), ...paged(of("fx", "mix"))];
 }
 
 /** The views a strip has, SEND TO before SEND FROM. */

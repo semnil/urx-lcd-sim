@@ -136,7 +136,7 @@ URX44V/44/22 ユーザーガイド (英語版 revision E0) が載せている LC
 | FX チャンネルのパネルと EFFECT TYPE の選択画面 | `ch.effect` | HOME の FX ストリップだけ (p049-3)。並びは実機の表示による |
 | MONITOR の Source シート | `monitor.level` | Source のボタンだけ (p070-1)。シート自体はガイドに無い。題・項目名・並び・戻るボタンは実機と一致 (URX44V で実機確認) |
 | STREAMING の入力ソースのシート | (画面なし) | 何も無い。シートは STREAMING の INPUT 画面に重なる。題・項目名・並び・戻るボタンは実機に合わせた (URX44V で実機確認) |
-| SEND TO と、MIX 1 以外のストリップの SEND FROM | `ch.sendto` / `ch.sendfrom` | MIX 1 の SEND FROM (p125-1) だけ。D0 p116-1 は System ファームウェア V1.5 より前の SEND TO。サイドメニュー・ページごとのカード・矢印・見出しは実機に合わせた (URX44V で実機確認) |
+| SEND TO と、MIX 1 以外のストリップの SEND FROM | `ch.sendto` / `ch.sendfrom` | MIX 1 の SEND FROM (p125-1) だけ。D0 p116-1 は System ファームウェア V1.5 より前の SEND TO。サイドメニュー・ページごとのカード・矢印・見出しは実機に合わせた (URX44V で実機確認。SEND FROM のページは URX22 でも確認) |
 | GEQ Link のダイアログ | `ch.geq` | [GEQ Link] だけ (p122-1)。`Make Link GEQ Parameters?` と `Break Link GEQ Parameters?` の文言・印・答えは実機に合わせ、前者の [Cancel] は右下、2 つの答えは上下の中央で、問いはその上 (URX44V で実機確認)。その答えの正確な位置は、どの図にも拠らない |
 | RECALL SAFE の Input タブと、全部点いた状態以外 | `scene.safe` | 全部の行が点いた Output の左端 (p079-1) と、点いた Others (p080-1)。Input の行・列・黒いマス、各状態の見た目、Source が組で動くこと、Source で HA が開くこと、呼び出しで残ると確かめたもの (「RECALL SAFE」) は実機に合わせた (URX44V で実機確認)。p079-1 に無い状態の色と、Input のスクロールする列の始まる位置は、図に拠らない |
 
@@ -1135,13 +1135,14 @@ FX チャンネルは両方を出し、SEND TO で開く。ステレオバスは
 送りもせず受けもしない STREAMING バスには [SEND] が無い (いずれも URX44V で確認)。2 つのタブはレールの
 タブの位置 (p125-1 の x422..479 / y50..106 と y110..166) に立ち、表示中の方を `--accent-menu` で点ける。
 
-どちらの見方もカードを 1 ページ 4 枚で並べ、種類ごとに 1 ページにする (URX44V で確認):
+どちらの見方もカードを 1 ページ 4 枚で並べる:
 
-- SEND TO: MIX バス、次に FX バスとステレオバス。CH 1 は MIX 1・MIX 2、次に FX1・FX2・STEREO。FX 1 は
-  MIX 1・MIX 2、次に STEREO。MIX バスは STEREO だけ。
-- SEND FROM: モノラルのチャンネル、ステレオのチャンネル、次に FX チャンネルと MIX バス。MIX 1 は CH 1〜CH 4、
-  CH 5/6〜CH 11/12、次に FX1・FX2。FX 1 はそのうち最初の 2 ページ。ステレオバスは 3 ページで、最後のページが
-  FX1・FX2・MIX 1・MIX 2。
+- SEND TO: MIX バス、次に FX バスとステレオバス (URX44V で確認)。CH 1 は MIX 1・MIX 2、次に FX1・FX2・STEREO。
+  FX 1 は MIX 1・MIX 2、次に STEREO。MIX バスは STEREO だけ。
+- SEND FROM: 入力チャンネルをモノラルとステレオの区別なく同じページに並べ、次に FX チャンネルと MIX バスを
+  別のページから並べる。URX44V の MIX 1 は CH 1〜CH 4、CH 5/6〜CH 11/12、次に FX1・FX2。FX 1 はそのうち最初の
+  2 ページ。ステレオバスは 3 ページで、最後のページが FX1・FX2・MIX 1・MIX 2。URX22 の MIX 1 は CH 1・CH 2・
+  CH 3/4・CH 5/6、次に CH 7/8・CH 9/10、次に FX1・FX2 (URX44V と URX22 で確認)。
 
 どのストリップがどのバスへ送るかはブロックダイアグラムのとおり: チャンネルは MIX バス・FX バス・ステレオバスへ、
 FX チャンネルは MIX バスとステレオバスへ、MIX バスはステレオバスへ (TO ST)、STREAMING バスはどこへも送らない

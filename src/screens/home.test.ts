@@ -1670,12 +1670,16 @@ describe("the SEND screen", () => {
   });
 
   it.each([
-    ["bus.mix1", [["CH 1", "CH 2", "CH 3", "CH 4"], ["CH 5/6", "CH 7/8", "CH 9/10", "CH 11/12"], ["FX1", "FX2"]]],
-    ["fx1", [["CH 1", "CH 2", "CH 3", "CH 4"], ["CH 5/6", "CH 7/8", "CH 9/10", "CH 11/12"]]],
-    ["bus.stereo", [["CH 1", "CH 2", "CH 3", "CH 4"], ["CH 5/6", "CH 7/8", "CH 9/10", "CH 11/12"], ["FX1", "FX2", "MIX 1", "MIX 2"]]],
-  ] as const)("shows on %s's SEND FROM the channels that send to it, a page for each kind", async (strip, pages) => {
-    // URX44V: the mono channels, the stereo channels, then the FX channels and the MIX buses.
-    const shell = await mount();
+    ["URX44V", "bus.mix1", [["CH 1", "CH 2", "CH 3", "CH 4"], ["CH 5/6", "CH 7/8", "CH 9/10", "CH 11/12"], ["FX1", "FX2"]]],
+    ["URX44V", "fx1", [["CH 1", "CH 2", "CH 3", "CH 4"], ["CH 5/6", "CH 7/8", "CH 9/10", "CH 11/12"]]],
+    ["URX44V", "bus.stereo", [["CH 1", "CH 2", "CH 3", "CH 4"], ["CH 5/6", "CH 7/8", "CH 9/10", "CH 11/12"], ["FX1", "FX2", "MIX 1", "MIX 2"]]],
+    ["URX22", "bus.mix1", [["CH 1", "CH 2", "CH 3/4", "CH 5/6"], ["CH 7/8", "CH 9/10"], ["FX1", "FX2"]]],
+    ["URX22", "fx1", [["CH 1", "CH 2", "CH 3/4", "CH 5/6"], ["CH 7/8", "CH 9/10"]]],
+    ["URX22", "bus.stereo", [["CH 1", "CH 2", "CH 3/4", "CH 5/6"], ["CH 7/8", "CH 9/10"], ["FX1", "FX2", "MIX 1", "MIX 2"]]],
+  ] as const)("shows on a %s's %s SEND FROM the input channels four to a page, then the FX channels and the MIX buses", async (model, strip, pages) => {
+    // URX44V: CH 1 to CH 4, CH 5/6 to CH 11/12, then FX1, FX2, MIX 1 and MIX 2. URX22's MIX 1: CH 1, CH 2,
+    // CH 3/4 and CH 5/6 on one page, CH 7/8 and CH 9/10, then FX1 and FX2 with no [>] beyond them.
+    const shell = await mount(model);
     shell.ctx.nav.push({ id: "ch.sendfrom", strip });
     await flush();
     expect(await pagesOf(shell)).toEqual(pages);
