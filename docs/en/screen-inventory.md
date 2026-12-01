@@ -1328,16 +1328,17 @@ buses and the stereo bus, an FX channel to the MIX buses and the stereo bus, a M
 bus (TO ST), and the streaming bus to nothing (`sendsTo` in `src/model/types.ts`).
 
 A round [>] over the right edge of the fourth card (x380..416 / y120..155 in p125-1) steps to the next
-page, and a [<] over the left edge of the first card to the page before; an end with no page beyond it
-carries no arrow. The unit comes back to the view and the page last shown, and starts on SEND TO's first
-page when it is switched on (confirmed on a URX44V); the simulator keeps them until the page is reloaded.
-The view is one for every strip: SEND TO chosen on MIX 1 opens FX 1 on SEND TO, and SEND FROM chosen on
-FX 1 opens MIX 1 on SEND FROM. SEND FROM's page is each strip's own: MIX 1 left on its first page and FX
-1 on its second each came back on its own, across stepping between them and switching the view (confirmed
-on a URX44V). The simulator keeps SEND FROM's page for each strip; whether the other strips keep theirs
-apart in the same way has not been compared with the unit. SEND TO's page is one for every strip, which
-has not been compared with the unit either; a strip with fewer pages than the page last shown shows its
-last, and leaves the page for the strips that have it.
+page, and a [<] over the left edge of the first card to the page before (on the stereo bus's last SEND
+FROM page too, confirmed on a URX44V); an end with no page beyond it carries no arrow. The unit comes
+back to the view and the page last shown, and starts on SEND TO's first page when it is switched on
+(confirmed on a URX44V); the simulator keeps them until the page is reloaded. The view is one for every
+strip: SEND TO chosen on MIX 1 opens FX 1 on SEND TO, and SEND FROM chosen on FX 1 opens MIX 1 on SEND
+FROM. SEND FROM's page is each strip's own: MIX 1 left on its first page and FX 1 on its second each came
+back on its own, across stepping between them and switching the view (confirmed on a URX44V). The
+simulator keeps SEND FROM's page for each strip; whether the other strips keep theirs apart in the same
+way has not been compared with the unit. SEND TO's page is one for every strip, which has not been
+compared with the unit either; a strip with fewer pages than the page last shown shows its last, and
+leaves the page for the strips that have it.
 
 A send's tap (PRE / POST) is taken against the stereo bus's own fader, so a send into the stereo bus
 is that reference and carries no tap: [PRE] goes from its card, keeping its room. A send into the
@@ -1358,8 +1359,9 @@ naming the bus (on SEND TO) or the channel (on SEND FROM) in two white bold line
 send's own pan slider, and `Pan` or `Bal` with its value (measured on p125-1: ON y95, PRE y146, slider
 y197, value y207..228). The unit draws an icon at the band's left, which the simulator does not draw. The
 send level is not in the card; the knob and its readout bar hold it, and under a card whose send has no
-level the bar's cell stands empty. A send into FX 1 or FX 2 is summed to one side, so its card has no pan
-slider and no value (confirmed on a URX44V).
+level the bar's cell stands empty, its heading and value both blank (on a page with no level at all too:
+the stereo bus's last SEND FROM page and MIX 1's SEND TO, confirmed on a URX44V). A send into FX 1 or
+FX 2 is summed to one side, so its card has no pan slider and no value (confirmed on a URX44V).
 
 Tabs on the rail are 57px high and 3px apart for SEND, and 52px high and 7px apart for the menu
 screens (MONITOR, SCENE, OSCILLATOR, Software Integration). The SEND tabs and the menu tabs have a
