@@ -13,8 +13,10 @@ import { recallScene, storeScene } from "./scene";
 import { setSignalType } from "./stereo-link";
 import { setCueMode, toggleCue } from "./cue";
 import { LEVEL_MIN_DB } from "../ui/param-spec";
-import { toJson } from "../device/value-json";
+import { fromJson, toJson } from "../device/value-json";
 import type { ParamValue } from "../device/path";
+import { restore } from "../app/persist";
+import { type CardEntry, filePath, writeCard } from "../model/card";
 
 const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -734,6 +736,39 @@ describe("a recall puts back what the stored copy holds", () => {
       expect([store.num("source.usb-main-a.digitalGain", 0), store.num("ch.ch1.level", 0), store.num("scene.current", -1)]).toEqual([-12, -3, recalled]);
     },
   );
+
+  // A stored record names each scene memory's mixer by its place in `shared`.
+  const NAMED: [string, string[], number, number][] = [
+    ["a place holding nothing", [], -3, 0],
+    ["the place holding its mixer", [toJson({ "ch.ch1.level": -9 })], -9, 1],
+  ];
+  const unitText = (values: Record<string, unknown>, shared: string[]): string => JSON.stringify({ version: 1, model: "URX44V", values, shared });
+
+  it.each(NAMED)("recalls a scene memory a stored record names by %s as that place has it", async (_, shared, level, current) => {
+    const shell = await mount();
+    const store = shell.ctx.store;
+    await store.set("ch.ch1.level", -3);
+    // A value that is no scene memory, naming a place that holds nothing, is not put back.
+    const values = { "scene.Standard.1.title": "Live", "scene.Standard.1.state": { shared: 0 }, "ch.ch1.level": { shared: 5 } };
+    await restore(store, "URX44V", { token: null, model: "URX44V", unit: unitText(values, shared) });
+    expect(store.get<ParamValue>("ch.ch1.level", 0), "CH 1 as it was").toBe(-3);
+    await recallScene(shell.ctx, 1);
+    expect([store.num("ch.ch1.level", 0), store.num("scene.current", -1)]).toEqual([level, current]);
+  });
+
+  it.each(NAMED)("recalls a scene memory a settings file on the card in a stored record names by %s as that place has it", async (_, shared, level, current) => {
+    const shell = await mount();
+    const store = shell.ctx.store;
+    const entry: CardEntry = { name: "Live.urxf", kind: "data", seconds: 0, tracks: 0, stamp: "", dir: "/" };
+    await writeCard(store, [entry]);
+    const file = { "scene.Standard.1.title": "Live", "scene.Standard.1.state": { shared: 0 } };
+    await restore(store, "URX44V", { token: null, model: "URX44V", unit: unitText({ "sd.card": store.str("sd.card", ""), [filePath(entry)]: file }, shared) });
+    await applySettings(store, fromJson(store.str(filePath(entry), "")) as Record<string, ParamValue>);
+    await store.set("ch.ch1.level", -3);
+    await store.set("scene.current", 0);
+    await recallScene(shell.ctx, 1);
+    expect([store.num("ch.ch1.level", 0), store.num("scene.current", -1)]).toEqual([level, current]);
+  });
 
   it("recalls a stored copy holding an infinite ratio, which is a mixer", async () => {
     const shell = await mount();
