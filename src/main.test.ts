@@ -911,14 +911,21 @@ describe("an initialization after a start the browser refused to read the record
   const RECORD = { "scene.Standard.1.title": "Live", "scene.Standard.1.state": JSON.stringify({ "ch.ch1.level": -9 }), "sd.cardName": "MYCARD", "ch.ch1.level": -5 };
   const SHIPPED_LEVEL = factoryState(unitById("URX44V")).get("ch.ch1.level");
 
-  /** The page opened over RECORD with every open of the database refused, `refusal` as given, until `refusing` says otherwise. */
-  async function refusedStart(refusal: "throws at once" | "reports an error"): Promise<{ lift: () => void }> {
-    await keeper.write(undefined, { token: "theirs", model: "URX44V", unit: JSON.stringify({ version: 1, model: "URX44V", values: RECORD }) });
+  /**
+   * The page opened over RECORD (or over nothing stored) with every open of the
+   * database refused, `refusal` as given, until `lift` is called or, where
+   * `refusedOpens` is given, after that many opens.
+   */
+  async function refusedStart(refusal: "throws at once" | "reports an error", record = true, refusedOpens = Infinity): Promise<{ lift: () => void }> {
+    if (record) await keeper.write(undefined, { token: "theirs", model: "URX44V", unit: JSON.stringify({ version: 1, model: "URX44V", values: RECORD }) });
     let refusing = true;
+    let opens = 0;
     const factory = {
       open: (name: string, version?: number): IDBOpenDBRequest => {
-        if (refusing && refusal === "throws at once") throw new DOMException("The browser blocks storage", "SecurityError");
-        idb.blocked = refusing;
+        opens++;
+        const refused = refusing && opens <= refusedOpens;
+        if (refused && refusal === "throws at once") throw new DOMException("The browser blocks storage", "SecurityError");
+        idb.blocked = refused;
         return idb.factory.open(name, version);
       },
     };
@@ -958,6 +965,21 @@ describe("an initialization after a start the browser refused to read the record
     await initialize(operation);
     lift();
     await nudge();
+    await until("the write to find the record", () => /Another tab has stored the unit/.test(notice()?.textContent ?? ""));
+    expect(await stored()).toEqual([true, "Live", "MYCARD", -5]);
+  });
+
+  // The page's read and the initialization's read are refused; the browser lets the open the initialization writes with.
+  it.each(REFUSALS)("stores the initialized unit at once, nothing changed after it, where no record is kept and the open %s for its read", async (refusal) => {
+    await refusedStart(refusal, false, 2);
+    await initialize("current");
+    await until("the initialized unit to be stored", async () => (await keeper.read()) !== null);
+    expect(readUnit(await keeper.read(), "URX44V")?.["ch.ch1.level"]).toBe(SHIPPED_LEVEL);
+  });
+
+  it.each(REFUSALS)("writes the initialized unit at once over no record it could not read, the open %s for its read", async (refusal) => {
+    await refusedStart(refusal, true, 2);
+    await initialize("current");
     await until("the write to find the record", () => /Another tab has stored the unit/.test(notice()?.textContent ?? ""));
     expect(await stored()).toEqual([true, "Live", "MYCARD", -5]);
   });

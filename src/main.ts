@@ -194,7 +194,7 @@ async function boot(
       tab: carries ? (carried as string) : tab,
       // An initialization is stored at once over whatever is stored, but where the
       // browser refused to read the record it is stored only where no record is kept.
-      ...(initialized ? (refused ? {} : { first: "unit" }) : how === "picked" ? { first: "model" } : {}),
+      ...(initialized ? { first: "unit", whereNone: refused } : how === "picked" ? { first: "model" } : {}),
       ...(carries && shown.unit !== kept.unit ? { carried: true } : carries ? { first: "model" } : {}),
     },
   );

@@ -572,6 +572,8 @@ export interface From {
   kept: Kept;
   /** What to store at once: the model picked, or the whole initialized unit over whatever is stored. */
   first?: "model" | "unit";
+  /** With `first: "unit"`, store the initialized unit only where no record is kept, rather than over whatever is stored. */
+  whereNone?: boolean;
   /** Names what this tab leaves on leaving the page. */
   tab?: string;
   /** Whether the unit as it starts carries changes a page left that are still to be stored. */
@@ -594,8 +596,7 @@ export interface From {
  *
  * While the store is on a connected unit, its mirror is written under a key of
  * its own instead, and the record keeps the simulated unit as it was. A start
- * that stores the whole initialized unit over what is stored lets that
- * key go. A change not yet written when the store moves onto another transport
+ * that stores the whole initialized unit lets that key go. A change not yet written when the store moves onto another transport
  * is written just before the move, with the mirror and in the place of the
  * transport it was made on; where a write of the record is under way, once that
  * write lands. Returns the steps that end it.
@@ -621,7 +622,8 @@ export function startSaving(
   let inFlight: string | null = null;
   let flight: Promise<void> = Promise.resolve();
   let modelDue = from.first === "model";
-  let over = from.first === "unit";
+  const initialized = from.first === "unit";
+  let over = initialized && !from.whereNone;
   let ended = false;
   /** Whether it stopped because another tab stored the unit, and whether the browser refused the last write. */
   let away = false;
@@ -724,14 +726,14 @@ export function startSaving(
   channel?.addEventListener("message", (ev: MessageEvent) => {
     if (ev.data !== basis && ev.data !== inFlight) elsewhere();
   });
-  if (over) {
+  if (initialized) {
     try {
       window.localStorage.removeItem(CONNECTED_KEY);
     } catch {
       // A browser that refuses to touch it keeps it, and nothing reads it back.
     }
   }
-  if (over || from.carried) changes++;
+  if (initialized || from.carried) changes++;
   write();
   return {
     settle: async () => {
