@@ -782,6 +782,23 @@ describe("one tab at a time", () => {
     expect([after.token === picked.token, modelOf(after)], "the change is a write of its own, on the model of the unit stored").toEqual([false, MODEL]);
   });
 
+  it("writes again, rather than stopping, where another tab's model pick lands while its own write is under way", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const a = await unit();
+    const tabA = await start(a);
+    // The other tab reads the record, then its pick, and this tab's write made on the record as it read it, wait their turn.
+    const other = await unit("URX22");
+    const { kept: otherRead } = await openKept(keeper);
+    idb.hold();
+    started.push(startSaving(other, "URX22", 10, undefined, undefined, { keeper, kept: otherRead, first: "model", tab: "b" }));
+    await a.set("ch.ch1.level", -9);
+    vi.advanceTimersByTime(20);
+    idb.release();
+    await settle();
+    const after = (await keeper.read()) as Kept;
+    expect([tabA.told(), (await stored())?.["ch.ch1.level"], modelOf(after)], "the pick landed first; this tab's change is written after it").toEqual([0, -9, MODEL]);
+  });
+
   it("leaves a write made while another tab was bringing the unit back where it is, and tells that tab", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const a = await unit();
