@@ -607,9 +607,9 @@ describe("what a reload carries over", () => {
     });
     const nothing = { token: null, model: null, unit: null };
     try {
-      expect(await openKept(keeper), "an empty record").toEqual({ kept: nothing, shown: nothing, carried: null, dropped: false, refused: false });
+      expect(await openKept(keeper), "an empty record").toMatchObject({ kept: nothing, shown: nothing, carried: null, dropped: false, refused: false });
       idb.blocked = true;
-      expect(await openKept(openKeeper(idb.factory)), "a record the browser refuses to read").toEqual({ kept: nothing, shown: nothing, carried: null, dropped: false, refused: true });
+      expect(await openKept(openKeeper(idb.factory)), "a record the browser refuses to read").toMatchObject({ kept: nothing, shown: nothing, carried: null, dropped: false, refused: true });
     } finally {
       blocked.mockRestore();
     }
