@@ -9,7 +9,7 @@ import "./style/tokens.css";
 import "./style/app.css";
 import "./style/lcd.css";
 
-import { cardInSlot, modelOf, openKeeper, openKept, restore, sceneMemories, type Settled, startSaving, type Opened } from "./app/persist";
+import { cardInSlot, type Kept, modelOf, openKeeper, openKept, restore, sceneMemories, type Settled, startSaving, type Opened } from "./app/persist";
 import { Shell } from "./app/shell";
 import { useUnit } from "./app/unit";
 import type { ParamValue } from "./device/path";
@@ -17,7 +17,7 @@ import { DeviceStore } from "./device/store";
 import { SimTransport } from "./device/sim-transport";
 import { simulatedServices } from "./device/unit";
 import { factoryState } from "./model/defaults";
-import type { ModelId } from "./model/types";
+import type { ModelId, UnitModel } from "./model/types";
 import { unitById } from "./model/units";
 import { buildRegistry } from "./screens";
 import { startDateTimeClock } from "./screens/date-time";
@@ -85,10 +85,19 @@ let leaveMounted: (() => void) | null = null;
 const keeper = openKeeper();
 const tab = crypto.randomUUID();
 
+/** The card the record `kept` holds for `model`, and its scene memories where `scenes` asks for them. */
+async function leftInPlace(model: UnitModel, scenes: boolean, kept: Kept): Promise<Record<string, ParamValue>> {
+  const read = new DeviceStore();
+  await read.attach(new SimTransport(factoryState(model)));
+  await restore(read, model.id, kept);
+  return { ...cardInSlot(read), ...(scenes ? sceneMemories(read) : {}) };
+}
+
 /**
  * Start `modelId` in `mount`: on opening the page with what the browser held
  * (`opened`), on a model `"picked"`, or after an initialization with the values
- * that operation leaves in place.
+ * that operation leaves in place. `unread` says the page initialized was started
+ * without the browser reading the record.
  */
 async function boot(
   modelId: ModelId,
@@ -97,6 +106,7 @@ async function boot(
   retained: Record<string, ParamValue> = {},
   opened?: Opened,
   before: Settled = "kept",
+  unread = false,
 ): Promise<void> {
   disposeMounted?.();
   disposeMounted = null;
@@ -105,13 +115,18 @@ async function boot(
   // Only the page's opening shows what a page left that the browser refused; a
   // model picked or a reset starts from the record, and what was left stays for later.
   const carries = how === "opened" && carried !== null;
+  const initialized = how === "reset" || how === "current";
   const model = unitById(modelId);
   const store = new DeviceStore();
   const transport = new SimTransport(factoryState(model));
   await store.attach(transport);
   // An initialization starts from the unit as it ships, then puts back what it leaves in place.
-  if (how !== "reset" && how !== "current") await restore(store, modelId, carries ? shown : kept);
-  for (const [path, value] of Object.entries(retained)) await store.restore(path, value);
+  if (!initialized) await restore(store, modelId, carries ? shown : kept);
+  // A page started without the record never held the card and the scene memories
+  // the record keeps; where the browser reads the record now, those are the ones
+  // an initialization leaves in place.
+  const left = initialized && unread && !refused ? await leftInPlace(model, how === "current", kept) : retained;
+  for (const [path, value] of Object.entries(left)) await store.restore(path, value);
   // A banner over the top centre of the page that says what was lost before this
   // start, and how storing stands now. What was lost (the last changes before the
   // start dropped, refused, or shown here and not yet stored) stays until the
@@ -177,7 +192,9 @@ async function boot(
       keeper,
       kept,
       tab: carries ? (carried as string) : tab,
-      ...(how === "reset" || how === "current" ? { first: "unit" } : how === "picked" ? { first: "model" } : {}),
+      // An initialization is stored at once over whatever is stored, but where the
+      // browser refused to read the record it is stored only where no record is kept.
+      ...(initialized ? (refused ? {} : { first: "unit" }) : how === "picked" ? { first: "model" } : {}),
       ...(carries && shown.unit !== kept.unit ? { carried: true } : carries ? { first: "model" } : {}),
     },
   );
@@ -240,7 +257,7 @@ async function boot(
       ...(how === "current" ? sceneMemories(store) : {}),
     };
     const settled = how === "picked" ? await saving.settle() : "kept";
-    await boot(nextModel, mount, how, retained, undefined, settled);
+    await boot(nextModel, mount, how, retained, undefined, settled, refused);
     if (refocusModel) mount.querySelector<HTMLSelectElement>('[aria-label="Unit model"]')?.focus();
   };
   const closeDevice = (): void => {

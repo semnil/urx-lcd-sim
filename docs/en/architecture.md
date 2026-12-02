@@ -191,6 +191,9 @@ other tab's, so no tab writes over a unit another tab stored after what it read,
 unit back. A tab tells the others the token of each write on a `BroadcastChannel` named `urx-lcd-sim.state`. A model
 picked is kept with the record's token as it was, so it stops no other tab, and each unit stored carries its own
 model. [Initialize All Memories] and [Initialize Current Memories] write their initialized unit over whatever the record holds.
+Where the browser refuses to read the record as either starts the unit again, the initialized unit is written only where
+no record is kept, as a change on a page started that way is. Where the page initialized was started without the
+browser reading the record, the card and the scene memories it leaves in place are the record's, read as it starts again.
 
 A tab that hears of another tab's write, or finds at its own write that the record has moved on, stops writing, so as
 not to write over the other tab's unit, and says so on the same banner, which, once closed, comes back at the next

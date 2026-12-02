@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type FakeIndexedDb, fakeIndexedDb } from "./app/fake-indexeddb";
 import { type Keeper, type Kept, openKeeper, readUnit } from "./app/persist";
+import { factoryState } from "./model/defaults";
+import { unitById } from "./model/units";
 
 // The page around the screen: the simulator's own chrome, as the page opens it.
 
@@ -902,6 +904,62 @@ describe("a browser that blocks storage", () => {
     await openPage();
     expect(notice()?.hidden, "told at once").toBe(false);
     expect(notice()?.textContent).toMatch(/does not let the simulator keep the unit/);
+  });
+});
+
+describe("an initialization after a start the browser refused to read the record for", () => {
+  const RECORD = { "scene.Standard.1.title": "Live", "scene.Standard.1.state": JSON.stringify({ "ch.ch1.level": -9 }), "sd.cardName": "MYCARD", "ch.ch1.level": -5 };
+  const SHIPPED_LEVEL = factoryState(unitById("URX44V")).get("ch.ch1.level");
+
+  /** The page opened over RECORD with every open of the database refused, `refusal` as given, until `refusing` says otherwise. */
+  async function refusedStart(refusal: "throws at once" | "reports an error"): Promise<{ lift: () => void }> {
+    await keeper.write(undefined, { token: "theirs", model: "URX44V", unit: JSON.stringify({ version: 1, model: "URX44V", values: RECORD }) });
+    let refusing = true;
+    const factory = {
+      open: (name: string, version?: number): IDBOpenDBRequest => {
+        if (refusing && refusal === "throws at once") throw new DOMException("The browser blocks storage", "SecurityError");
+        idb.blocked = refusing;
+        return idb.factory.open(name, version);
+      },
+    };
+    Object.defineProperty(window, "indexedDB", { value: factory, configurable: true, writable: true });
+    await openPage();
+    return { lift: () => (refusing = false) };
+  }
+
+  /** Confirm `operation` once its question has been up long enough to take a click, and wait for the unit to start again. */
+  async function initialize(operation: "current" | "reset"): Promise<void> {
+    const lcd = document.querySelector(".lcd");
+    chooseDevice(operation);
+    await pause(600);
+    [...document.querySelectorAll<HTMLElement>(`.chrome-${operation} button`)].find((b) => b.textContent === "Initialize")!.click();
+    await until("the unit to start again", () => document.querySelector(".lcd") !== lcd && firstLevel() !== null);
+  }
+
+  const stored = async (): Promise<unknown[]> => {
+    const kept = await keeper.read();
+    const unit = readUnit(kept, "URX44V");
+    return [kept?.token === "theirs", unit?.["scene.Standard.1.title"], unit?.["sd.cardName"], unit?.["ch.ch1.level"]];
+  };
+
+  const REFUSALS = ["reports an error"] as const;
+  const CASES = (["current", "reset"] as const).flatMap((operation) => REFUSALS.map((refusal) => [operation, refusal] as const));
+
+  it.each(CASES)("%s, the open %s, the browser letting it before the initialization reads: leaves in place what the record holds", async (operation, refusal) => {
+    const { lift } = await refusedStart(refusal);
+    lift();
+    await initialize(operation);
+    await until("the initialized unit to be stored", async () => (await keeper.read())?.token !== "theirs");
+    expect(await stored()).toEqual([false, operation === "current" ? "Live" : undefined, "MYCARD", SHIPPED_LEVEL]);
+  });
+
+  it.each(CASES)("%s, the open %s, the browser letting it only after the initialization read: writes nothing over the record", async (operation, refusal) => {
+    const { lift } = await refusedStart(refusal);
+    await initialize(operation);
+    lift();
+    await nudge();
+    await until("the write to find the record", () => /Another tab has stored the unit/.test(notice()?.textContent ?? ""));
+    expect(await stored()).toEqual([true, "Live", "MYCARD", -5]);
   });
 });
 
