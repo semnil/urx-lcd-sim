@@ -598,7 +598,7 @@ export interface From {
   kept: Kept;
   /** What to store at once: the model picked, or the whole initialized unit over whatever is stored. */
   first?: "model" | "unit";
-  /** With `first: "unit"`, store the initialized unit only where no record is kept, rather than over whatever is stored. */
+  /** Store only where no record is kept, whatever the token of a record kept, until a write is taken. */
   whereNone?: boolean;
   /** Names what this tab leaves on leaving the page. */
   tab?: string;
@@ -650,7 +650,7 @@ export function startSaving(
   let modelDue = from.first === "model";
   const initialized = from.first === "unit";
   /** Whether the unit is stored only where no record is kept, until a write of it is taken. */
-  let none = (initialized || from.carried === true) && from.whereNone === true;
+  let none = from.whereNone === true;
   let over = initialized && !none;
   let own: string | null = null;
   let ended = false;

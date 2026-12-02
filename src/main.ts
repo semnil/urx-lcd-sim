@@ -195,9 +195,11 @@ async function boot(
       keeper,
       kept,
       tab: carries ? (carried as string) : tab,
-      // An initialization is stored at once over whatever is stored, but where the
-      // browser refused to read the record it is stored only where no record is kept.
-      ...(initialized ? { first: "unit", whereNone: refused } : how === "picked" ? { first: "model" } : {}),
+      // Where the browser refused to read the record, the page stores only where no
+      // record is kept, so a record it never read is not written over. An
+      // initialization is stored at once, otherwise over whatever is stored.
+      whereNone: refused,
+      ...(initialized ? { first: "unit" } : how === "picked" ? { first: "model" } : {}),
       ...(carries && shown.unit !== kept.unit ? { carried: true, whereNone } : carries ? { first: "model" } : {}),
     },
   );

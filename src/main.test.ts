@@ -1055,6 +1055,22 @@ describe("an initialization after a start the browser refused to read the record
     expect(await untokened()).toEqual([null, "Live", "MYCARD", -5]);
   });
 
+  it.each(REFUSALS)("writes a change on a page started with the read refused (%s) over no record whose token is null", async (refusal) => {
+    await keeper.write(undefined, UNTOKENED);
+    const { lift } = await refusedStart(refusal, false);
+    lift();
+    await nudge();
+    await until("the write to find the record", () => /Another tab has stored the unit/.test(notice()?.textContent ?? ""));
+    expect(await untokened(), "the record it could not read").toEqual([null, "Live", "MYCARD", -5]);
+  });
+
+  it("writes a change on a page started with the read refused into an empty store", async () => {
+    const { lift } = await refusedStart("reports an error", false);
+    lift();
+    const shown = await nudge();
+    await until("the change to be stored", async () => readUnit(await keeper.read().catch(() => null), "URX44V")?.["ch.ch1.level"] === Number(shown));
+  });
+
   const scene01 = async (): Promise<unknown> => readUnit(await keeper.read(), "URX44V")?.["scene.Standard.1.title"];
 
   it("keeps a scene stored on the page over a unit only a version before IndexedDB kept, the refusal lifted just before [Initialize]", async () => {
