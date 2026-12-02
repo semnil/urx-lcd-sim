@@ -207,7 +207,8 @@ export interface Keeper {
    * Put `next` in the record's place in one step with looking at it: only
    * where its token is still `basis` (null: no record), or over whatever it
    * holds where `basis` is undefined; where `whereNone` is set, only where no
-   * record is kept, whatever its token.
+   * record holding a unit is kept, whatever its token: a record of a model
+   * alone holds nothing to lose.
    */
   write: (basis: string | null | undefined, next: Kept, whereNone?: boolean) => Promise<Outcome>;
 }
@@ -271,7 +272,7 @@ export function openKeeper(factory: IDBFactory | undefined = window.indexedDB): 
         const got = records.get(RECORD);
         got.onsuccess = () => {
           const now = isKept(got.result) ? got.result.token : null;
-          if (whereNone ? isKept(got.result) : basis !== undefined && now !== basis) outcome = "moved";
+          if (whereNone ? isKept(got.result) && got.result.unit !== null : basis !== undefined && now !== basis) outcome = "moved";
           else records.put(next, RECORD);
         };
         tx.oncomplete = () => resolve(outcome);

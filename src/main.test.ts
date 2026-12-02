@@ -1093,6 +1093,19 @@ describe("an initialization after a start the browser refused to read the record
     expect(await urx44()).toEqual([null, "Live", "MYCARD", -5]);
   });
 
+  it("keeps a change made after a model picked with the read refused, the page left before the pick's own write landed", async () => {
+    await refusedStart("throws at once", false, 2);
+    idb.hold();
+    await chooseModel("URX44");
+    const shown = await nudge();
+    leave(false);
+    idb.release();
+    await until("the pick to be stored", async () => (await keeper.read()) !== null);
+    Object.defineProperty(window, "indexedDB", { value: idb.factory, configurable: true, writable: true });
+    await openPage();
+    expect(readUnit(await keeper.read(), "URX44")?.["ch.ch1.level"], "CH 1 as the page left it").toBe(Number(shown));
+  });
+
   const scene01 = async (): Promise<unknown> => readUnit(await keeper.read(), "URX44V")?.["scene.Standard.1.title"];
 
   it("keeps a scene stored on the page over a unit only a version before IndexedDB kept, the refusal lifted just before [Initialize]", async () => {
