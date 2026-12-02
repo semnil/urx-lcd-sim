@@ -705,20 +705,29 @@ describe("a recall puts back what the stored copy holds", () => {
     });
   }
 
-  it.each([
-    ["Standard", "[]"],
-    ["Standard", "[1]"],
-    ["Simple", "[]"],
-    ["Simple", "[1]"],
-  ] as const)("puts nothing back from a number in %s holding the list %s rather than a mixer", async (bank, held) => {
+  it.each((["Standard", "Simple"] as const).flatMap((bank) => ["[]", "[1]", "{", "42", "null"].map((held) => [bank, held] as const)))(
+    "recalls nothing from a number in %s holding %s, which is no mixer: the mixer and the scene recalled stay",
+    async (bank, held) => {
+      const shell = await mount();
+      const store = shell.ctx.store;
+      await store.set(`scene.${bank}.1.title`, "unreadable");
+      await store.set(`scene.${bank}.1.state`, held);
+      await store.set("source.usb-main-a.digitalGain", -12);
+      await store.set("ch.ch1.level", -3);
+      const recalled = store.num("scene.current", -1);
+      await recallScene(shell.ctx, 1);
+      expect([store.num("source.usb-main-a.digitalGain", 0), store.num("ch.ch1.level", 0), store.num("scene.current", -1)]).toEqual([-12, -3, recalled]);
+    },
+  );
+
+  it("still marks a number holding a title and no stored copy as recalled, and puts nothing back", async () => {
     const shell = await mount();
     const store = shell.ctx.store;
-    await store.set(`scene.${bank}.1.title`, "a list");
-    await store.set(`scene.${bank}.1.state`, held);
-    await store.set("source.usb-main-a.digitalGain", -12);
+    await store.set("scene.Standard.1.title", "a title alone");
     await store.set("ch.ch1.level", -3);
+    expect(store.num("scene.current", -1), "another scene recalled before").not.toBe(1);
     await recallScene(shell.ctx, 1);
-    expect([store.num("source.usb-main-a.digitalGain", 0), store.num("ch.ch1.level", 0)]).toEqual([-12, -3]);
+    expect([store.num("ch.ch1.level", 0), store.num("scene.current", -1)]).toEqual([-3, 1]);
   });
 });
 
