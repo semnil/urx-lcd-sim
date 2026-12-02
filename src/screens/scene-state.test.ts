@@ -704,6 +704,22 @@ describe("a recall puts back what the stored copy holds", () => {
       ]);
     });
   }
+
+  it.each([
+    ["Standard", "[]"],
+    ["Standard", "[1]"],
+    ["Simple", "[]"],
+    ["Simple", "[1]"],
+  ] as const)("puts nothing back from a number in %s holding the list %s rather than a mixer", async (bank, held) => {
+    const shell = await mount();
+    const store = shell.ctx.store;
+    await store.set(`scene.${bank}.1.title`, "a list");
+    await store.set(`scene.${bank}.1.state`, held);
+    await store.set("source.usb-main-a.digitalGain", -12);
+    await store.set("ch.ch1.level", -3);
+    await recallScene(shell.ctx, 1);
+    expect([store.num("source.usb-main-a.digitalGain", 0), store.num("ch.ch1.level", 0)]).toEqual([-12, -3]);
+  });
 });
 
 describe("what SCENE LIST's rows tell assistive technology", () => {

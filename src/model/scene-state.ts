@@ -99,7 +99,7 @@ export function readScene(store: DeviceStore, path: ParamPath): Record<string, P
   if (!text) return undefined;
   try {
     const parsed: unknown = fromJson(text);
-    return typeof parsed === "object" && parsed !== null ? (parsed as Record<string, ParamValue>) : undefined;
+    return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) ? (parsed as Record<string, ParamValue>) : undefined;
   } catch {
     return undefined;
   }
