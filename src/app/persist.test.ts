@@ -765,7 +765,7 @@ describe("one tab at a time", () => {
     expect([tab.told(), tab.took], "told, with no write to report").toEqual([1, []]);
   });
 
-  it("stops storing once another tab picks a model, a write of the record like any other, and tells so", async () => {
+  it("keeps on storing where another tab picks a model over the unit it holds, taking that write's token", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const a = await unit();
     const tabA = await start(a);
@@ -777,7 +777,9 @@ describe("one tab at a time", () => {
     await a.set("ch.ch1.level", -9);
     await tabA.saving.settle();
     await settle();
-    expect([tabA.told(), (await keeper.read())?.token], "the other tab stops, and writes nothing over the pick").toEqual([1, picked.token]);
+    const after = (await keeper.read()) as Kept;
+    expect([tabA.told(), (await stored())?.["ch.ch1.level"]], "a model picked is no reason to stop").toEqual([0, -9]);
+    expect([after.token === picked.token, modelOf(after)], "the change is a write of its own, on the model of the unit stored").toEqual([false, MODEL]);
   });
 
   it("leaves a write made while another tab was bringing the unit back where it is, and tells that tab", async () => {
@@ -1025,7 +1027,7 @@ describe("one tab at a time", () => {
     expect([tabA.told(), reset.told(), reset.took], "the first tab is told").toEqual([1, 0, [true]]);
   });
 
-  it("opens next on the model written last, a model picked in another tab before or after a unit stored", async () => {
+  it("opens next on the model written last, a model picked in another tab before or after a unit stored, the tab storing on", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     for (const pickedFirst of [true, false]) {
       const a = await unit("URX22");
@@ -1043,8 +1045,11 @@ describe("one tab at a time", () => {
         await pick();
       }
       const { kept } = await openKept(keeper);
-      expect([modelOf(kept), tabA.told()], pickedFirst ? "the pick stops the tab before its unit is stored" : "picked after the unit was stored, the tab stopped").toEqual([MODEL, 1]);
-      expect(readUnit(kept, "URX22")?.["ch.ch1.level"], "the unit stored is the URX22's as far as it was stored").toBe(pickedFirst ? undefined : -9);
+      expect([modelOf(kept), tabA.told()], pickedFirst ? "the unit stored after the pick, on its own model" : "the model picked after the unit was stored").toEqual([
+        pickedFirst ? "URX22" : MODEL,
+        0,
+      ]);
+      expect(readUnit(kept, "URX22")?.["ch.ch1.level"], "the URX22's unit as it was stored").toBe(-9);
       idb = fakeIndexedDb();
       keeper = openKeeper(idb.factory) as Keeper;
     }

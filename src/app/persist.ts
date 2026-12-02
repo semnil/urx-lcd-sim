@@ -705,7 +705,15 @@ export function startSaving(
       unitInFlight = false;
       if (ended) return;
       if (outcome === "moved") {
-        elsewhere();
+        void follow().then((followed) => {
+          if (!followed) {
+            elsewhere();
+            return;
+          }
+          const pending = queued ?? undefined;
+          queued = null;
+          write(pending);
+        });
         return;
       }
       refused = outcome === "refused";
@@ -759,6 +767,19 @@ export function startSaving(
     halt();
     off();
   };
+  /**
+   * Where another tab wrote the record over the unit this tab holds, a model
+   * picked there, the tab takes that write's token and goes on storing; where
+   * the unit is not the one it holds, or it stores only where no record is
+   * kept, it does not.
+   */
+  const follow = async (): Promise<boolean> => {
+    if (!keeper || none) return false;
+    const now = await keeper.read().catch(() => null);
+    if (ended || !now || now.unit !== unit) return false;
+    basis = now.token;
+    return true;
+  };
   const elsewhere = (): void => {
     if (ended) return;
     away = true;
@@ -767,7 +788,10 @@ export function startSaving(
   };
   // Every other tab's write reaches this one; this tab's own never does.
   channel?.addEventListener("message", (ev: MessageEvent) => {
-    if (ev.data !== basis && ev.data !== inFlight) elsewhere();
+    if (ev.data === basis || ev.data === inFlight) return;
+    void follow().then((followed) => {
+      if (!followed) elsewhere();
+    });
   });
   if (initialized) {
     try {

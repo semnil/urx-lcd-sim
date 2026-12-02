@@ -649,7 +649,7 @@ describe("the model the page opens on", () => {
     expect(firstLevel()?.getAttribute("aria-valuenow")).toBe("-9");
   });
 
-  it("stops storing once another tab picks another model, and opens next on the model it picked", async () => {
+  it("keeps on storing after another tab picks another model, and opens next on the model of the unit stored last", async () => {
     await openPage();
     await chooseModel("URX22");
     // Another tab picks a URX44V: a write of the record under a token of its own, which it tells the others.
@@ -658,12 +658,12 @@ describe("the model the page opens on", () => {
     const channel = new BroadcastChannel("urx-lcd-sim.state");
     channel.postMessage("theirs");
     channel.close();
-    await until("this tab to stop", () => /Another tab has stored the unit/.test(notice()?.textContent ?? ""));
-    await nudge();
-    expect((await keeper.read())?.token, "a change here is not stored over the pick").toBe("theirs");
+    const edited = await nudgeLevel("URX22");
+    expect(notice()?.textContent ?? "", "nothing says this tab stopped").not.toMatch(/Another tab has stored the unit/);
 
     await openPage();
-    expect([modelSelect()?.value, lcdModel()]).toEqual(["URX44V", "URX44V LCD"]);
+    expect([modelSelect()?.value, lcdModel()]).toEqual(["URX22", "URX22 LCD"]);
+    expect(firstLevel()?.getAttribute("aria-valuenow"), "the URX22's level comes back").toBe(edited);
   });
 
   it("opens on a URX44V where the kept model is none the simulator has", async () => {
@@ -1140,6 +1140,15 @@ describe("an initialization after a start the browser refused to read the record
     Object.defineProperty(window, "indexedDB", { value: idb.factory, configurable: true, writable: true });
     await openPage();
     expect([(await keeper.read())?.model, modelSelect()?.value]).toEqual(["URX22", "URX22"]);
+  });
+
+  it("stops a page started with the read refused at a model an earlier version kept alone, rather than following it", async () => {
+    await keeper.write(undefined, { token: null, model: "URX22", unit: null });
+    const { lift } = await refusedStart("reports an error", false);
+    lift();
+    await nudge();
+    await until("the write to find the record", () => /Another tab has stored the unit/.test(notice()?.textContent ?? ""));
+    expect(await keeper.read(), "the record it could not read").toEqual({ token: null, model: "URX22", unit: null });
   });
 
   const scene01 = async (): Promise<unknown> => readUnit(await keeper.read(), "URX44V")?.["scene.Standard.1.title"];
