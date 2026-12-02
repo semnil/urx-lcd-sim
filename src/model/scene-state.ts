@@ -93,13 +93,19 @@ export function asPutBack(store: DeviceStore, state: Record<ParamPath, ParamValu
   return out;
 }
 
-/** Read back what `captureScene` wrote, or nothing where the number holds no mixer. */
+/**
+ * Read back what `captureScene` wrote, or nothing where the number holds no
+ * mixer: no text, text that is not JSON, or JSON that is not an object whose
+ * every value is a number, a string or a boolean.
+ */
 export function readScene(store: DeviceStore, path: ParamPath): Record<string, ParamValue> | undefined {
   const text = store.str(path, "");
   if (!text) return undefined;
   try {
     const parsed: unknown = fromJson(text);
-    return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) ? (parsed as Record<string, ParamValue>) : undefined;
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return undefined;
+    const values = Object.values(parsed as Record<string, unknown>);
+    return values.every((v) => typeof v === "number" || typeof v === "string" || typeof v === "boolean") ? (parsed as Record<string, ParamValue>) : undefined;
   } catch {
     return undefined;
   }

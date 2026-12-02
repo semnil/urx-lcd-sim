@@ -14,6 +14,7 @@ import { setSignalType } from "./stereo-link";
 import { setCueMode, toggleCue } from "./cue";
 import { LEVEL_MIN_DB } from "../ui/param-spec";
 import { toJson } from "../device/value-json";
+import type { ParamValue } from "../device/path";
 
 const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -705,8 +706,22 @@ describe("a recall puts back what the stored copy holds", () => {
     });
   }
 
-  it.each((["Standard", "Simple"] as const).flatMap((bank) => ["[]", "[1]", "{", "42", "null"].map((held) => [bank, held] as const)))(
-    "recalls nothing from a number in %s holding %s, which is no mixer: the mixer and the scene recalled stay",
+  const UNREADABLE: ParamValue[] = [
+    "[]",
+    "[1]",
+    "{",
+    "42",
+    "null",
+    '{"ch.ch1.level":[1]}',
+    '{"ch.ch1.level":null}',
+    '{"ch.ch1.level":-9,"ch.ch1.name":{}}',
+    42,
+    0,
+    false,
+    true,
+  ];
+  it.each((["Standard", "Simple"] as const).flatMap((bank) => UNREADABLE.map((held) => [bank, held] as const)))(
+    "recalls nothing from a number in %s holding %j, which is no mixer: the mixer and the scene recalled stay",
     async (bank, held) => {
       const shell = await mount();
       const store = shell.ctx.store;
@@ -719,6 +734,15 @@ describe("a recall puts back what the stored copy holds", () => {
       expect([store.num("source.usb-main-a.digitalGain", 0), store.num("ch.ch1.level", 0), store.num("scene.current", -1)]).toEqual([-12, -3, recalled]);
     },
   );
+
+  it("recalls a stored copy holding an infinite ratio, which is a mixer", async () => {
+    const shell = await mount();
+    const store = shell.ctx.store;
+    await store.set("scene.Standard.1.title", "top");
+    await store.set("scene.Standard.1.state", toJson({ "ch.ch1.level": -9, "ch.ch1.ssmcs.comp.ratio": Number.POSITIVE_INFINITY }));
+    await recallScene(shell.ctx, 1);
+    expect([store.num("ch.ch1.level", 0), store.num("ch.ch1.ssmcs.comp.ratio", 0), store.num("scene.current", -1)]).toEqual([-9, Number.POSITIVE_INFINITY, 1]);
+  });
 
   it("still marks a number holding a title and no stored copy as recalled, and puts nothing back", async () => {
     const shell = await mount();

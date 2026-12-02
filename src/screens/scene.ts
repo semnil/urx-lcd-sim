@@ -183,7 +183,7 @@ function statePath(bank: string, no: number): string {
 export async function recallScene(ctx: AppContext, no: number): Promise<void> {
   const bank = storedBank(ctx, no);
   const state = bank ? readScene(ctx.store, statePath(bank, no)) : isFactoryLocked(no) ? shippedScene(ctx.model, isPreset(no) ? no - PRESET_BASE : 0) : undefined;
-  if (bank && !state && ctx.store.str(statePath(bank, no), "")) return;
+  if (bank && !state && ctx.store.get<ParamValue>(statePath(bank, no), "") !== "") return;
   const pairs = pairStates(ctx);
   if (state) await applyScene(ctx.store, withoutKept(ctx, onSsmcsStops(onDynamicsTimeStops(onPitchMidiControl(asPutBack(ctx.store, onlyHeld(ctx.model, state)))))));
   followRecall(ctx, pairs);
