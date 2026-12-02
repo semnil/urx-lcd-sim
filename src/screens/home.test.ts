@@ -2082,6 +2082,19 @@ describe("the SEND screen", () => {
     expect(frame?.querySelector(".value-box")?.textContent).toBe("0.03");
   });
 
+  it("reads a frame rate a unit stored as a number by the rate of that number, and a number no rate carries as 30", async () => {
+    const shell = await mount();
+    shell.ctx.nav.push({ id: "ch.delay", strip: "bus.stream" });
+    await flush();
+    const seen: string[] = [];
+    for (const stored of [25, 48]) {
+      await shell.ctx.store.set("ch.bus.stream.delay.frameRate", stored);
+      await flush();
+      seen.push(shell.root.querySelector(".delay-rate .pulldown-value")?.textContent ?? "");
+    }
+    expect(seen).toEqual(["25", "30"]);
+  });
+
   it("keeps the readout bar on a strip that binds no knob, its divisions empty", async () => {
     const shell = await mount();
     shell.ctx.nav.push({ id: "channel-view", strip: "bus.stream" });

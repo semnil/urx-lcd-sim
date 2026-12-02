@@ -145,6 +145,13 @@ describe("CH SETTING of a bus", () => {
     await flush();
     expect(captions(shell)).toEqual(["Color", "Icon", "Name", "EQ Type", "BUS Type", "GEQ Limit"]);
     expect(shell.root.querySelector(".chs-geqlimit-field .pulldown")?.textContent).toContain("±12dB");
+
+    shell.root.querySelector<HTMLElement>(".chs-geqlimit-field .pulldown")?.click();
+    await flush();
+    [...shell.root.querySelectorAll<HTMLElement>(".chs-geqlimit-list .dropdown-option")].find((o) => o.textContent === "±6dB")?.click();
+    await flush();
+    expect(shell.ctx.store.str("ch.bus.mix1.geq.l.limit", ""), "a pick on its list sets the side's limit").toBe("±6dB");
+    expect(shell.root.querySelector(".chs-geqlimit-field .pulldown")?.textContent).toContain("±6dB");
   });
 
   it("leaves EQ Type out over 48 kHz", async () => {
