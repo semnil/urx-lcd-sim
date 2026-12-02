@@ -173,6 +173,22 @@ describe("what a reload carries over", () => {
     expect(files.map((file) => next.str(filePath(file), ""))).toEqual(["held in /", "held in /Recordings/"]);
   });
 
+  it("brings back a settings file whose text opens as JSON and is not, as the text it holds", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const store = await unit();
+    const { saving } = await start(store);
+    const file: CardEntry = { name: "mine.urxf", kind: "data", seconds: 0, tracks: 0, stamp: "", dir: "/" };
+    await writeCard(store, [file]);
+    await store.set(filePath(file), "{ not JSON");
+    vi.advanceTimersByTime(20);
+    await settle();
+    saving.stop();
+
+    const next = await unit();
+    await bring(next);
+    expect(next.str(filePath(file), "")).toBe("{ not JSON");
+  });
+
   it("brings back a ratio left at the top of its travel", async () => {
     // The SSMCS Ratio's last stop is infinite, which JSON has no number for.
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
