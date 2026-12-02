@@ -133,6 +133,26 @@ describe("Console Lock", () => {
     expect(screen.isConnected).toBe(false);
   });
 
+  it("stays locked through Enter or Space let go before the hold ends, and holds on through another key let go", async () => {
+    const shell = await mount();
+    const screen = await lock(shell);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const key = (type: string, name: string): boolean => screen.dispatchEvent(new KeyboardEvent(type, { key: name, bubbles: true, cancelable: true }));
+    for (const name of ["Enter", " "]) {
+      key("keydown", name);
+      vi.advanceTimersByTime(UNLOCK_HOLD_MS - 1);
+      key("keyup", name);
+      expect(screen.classList.contains("is-holding"), `${JSON.stringify(name)} let go`).toBe(false);
+      vi.advanceTimersByTime(UNLOCK_HOLD_MS);
+    }
+    expect(screen.querySelector(".icon-console-unlocked"), "still locked").toBeNull();
+    key("keydown", " ");
+    key("keyup", "Shift");
+    vi.advanceTimersByTime(UNLOCK_HOLD_MS);
+    expect(screen.querySelector(".icon-console-unlocked"), "another key let go leaves the hold on").not.toBeNull();
+    vi.useRealTimers();
+  });
+
   describe("Change Password", () => {
     /** Open Change Password from CONSOLE LOCK. */
     async function open(shell: Shell): Promise<void> {

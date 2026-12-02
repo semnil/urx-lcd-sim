@@ -7,7 +7,7 @@ import { factoryState } from "../model/defaults";
 import type { UnitModel } from "../model/types";
 import { unitById } from "../model/units";
 import { buildRegistry } from "./index";
-import { applyScene, captureScene, inScene } from "../model/scene-state";
+import { applyScene, captureScene, inScene, readScene } from "../model/scene-state";
 import { applySettings, captureSettings } from "../model/settings-file";
 import { recallScene, storeScene } from "./scene";
 import { setSignalType } from "./stereo-link";
@@ -87,6 +87,13 @@ describe("what a scene carries", () => {
     ]) {
       expect(inScene(path), path).toBe(false);
     }
+  });
+
+  it("reads a number holding text that is not a stored mixer as holding none", async () => {
+    const store = new DeviceStore();
+    await store.attach(new SimTransport([["s.mixer", toJson({ "ch.ch1.level": -9 })], ["s.broken", "{"], ["s.number", "1"]]));
+    expect(readScene(store, "s.mixer"), "a stored mixer").toEqual({ "ch.ch1.level": -9 });
+    expect([readScene(store, "s.broken"), readScene(store, "s.number")]).toEqual([undefined, undefined]);
   });
 });
 

@@ -69,6 +69,18 @@ describe("the card the simulator ships with", () => {
     expect(shell.root.querySelectorAll(".sd-list .list-row").length).toBe(0);
     expect(shell.root.querySelector(".sd-free")?.textContent, "under its name, the room a formatted card leaves").toBe("test\n116.4GB Free");
   });
+
+  it("reads a list it cannot read as nothing on the card, and an entry naming no folder as at the root", async () => {
+    const card = async (text: string): Promise<CardEntry[]> => {
+      const store = new DeviceStore();
+      await store.attach(new SimTransport([["sd.card", text]]));
+      return readCard(store);
+    };
+    expect(await card("[{"), "not JSON").toEqual([]);
+    // Without the check for a list, "{}" still reads as nothing: `map` on it throws into the catch.
+    expect(await card("{}"), "not a list").toEqual([]);
+    expect((await card(JSON.stringify([{ name: "take", dir: "/new sound/" }, { name: "older" }]))).map((e) => e.dir)).toEqual(["/new sound/", "/"]);
+  });
 });
 
 describe("what the recorder leaves on the card", () => {

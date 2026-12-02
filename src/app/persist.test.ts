@@ -173,6 +173,22 @@ describe("what a reload carries over", () => {
     expect(files.map((file) => next.str(filePath(file), ""))).toEqual(["held in /", "held in /Recordings/"]);
   });
 
+  it("brings back a settings file whose text opens as JSON and is not, as the text it holds", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const store = await unit();
+    const { saving } = await start(store);
+    const file: CardEntry = { name: "mine.urxf", kind: "data", seconds: 0, tracks: 0, stamp: "", dir: "/" };
+    await writeCard(store, [file]);
+    await store.set(filePath(file), "{ not JSON");
+    vi.advanceTimersByTime(20);
+    await settle();
+    saving.stop();
+
+    const next = await unit();
+    await bring(next);
+    expect(next.str(filePath(file), "")).toBe("{ not JSON");
+  });
+
   it("brings back a ratio left at the top of its travel", async () => {
     // The SSMCS Ratio's last stop is infinite, which JSON has no number for.
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -429,6 +445,14 @@ describe("what a reload carries over", () => {
     expect(modelOf({ token: "t", model: "URX44", unit: unitOf(1) }), "the model kept").toBe("URX44");
   });
 
+  it("reads a unit stored as text that is not JSON, or holding no values, as nothing stored", () => {
+    const broken: Kept = { token: null, model: null, unit: "{" };
+    expect([modelOf(broken), readUnit(broken, MODEL)], "not JSON").toEqual([null, null]);
+    // Without the check for null, values of null still read as nothing: unpacking them throws into the catch.
+    const empty: Kept = { token: null, model: null, unit: JSON.stringify({ version: 1, model: MODEL, values: null }) };
+    expect([modelOf(empty), readUnit(empty, MODEL)], "no values").toEqual([MODEL, null]);
+  });
+
   it("stores the unit as it ships at once when it starts again from it", async () => {
     // [Initialize All Memories]: the unit as it ships takes the place of what was stored.
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -589,6 +613,29 @@ describe("what a reload carries over", () => {
     expect([(await stored("URX22"))?.["ch.ch1.level"], (await stored("URX22"))?.["ch.ch2.level"]]).toEqual([-4, -5]);
     expect(modelOf((await keeper.read()) as Kept)).toBe("URX22");
     expect([window.localStorage.getItem("urx-lcd-sim.state"), window.localStorage.getItem("urx-lcd-sim.model")], "let go").toEqual([null, null]);
+  });
+
+  it("refuses a write while the browser blocks opening its database, and writes once it lets it", async () => {
+    const next: Kept = { token: "t", model: MODEL, unit: null };
+    idb.blocked = true;
+    expect(await keeper.write(undefined, next)).toBe("refused");
+    idb.blocked = false;
+    expect(await keeper.write(undefined, next)).toBe("written");
+    expect(await keeper.read()).toEqual(next);
+  });
+
+  it("opens on nothing stored where the browser refuses to touch its local storage", async () => {
+    const blocked = vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
+      throw new DOMException("The browser blocks storage", "SecurityError");
+    });
+    const nothing = { token: null, model: null, unit: null };
+    try {
+      expect(await openKept(keeper), "an empty record").toMatchObject({ kept: nothing, shown: nothing, carried: null, dropped: false, refused: false });
+      idb.blocked = true;
+      expect(await openKept(openKeeper(idb.factory)), "a record the browser refuses to read").toMatchObject({ kept: nothing, shown: nothing, carried: null, dropped: false, refused: true });
+    } finally {
+      blocked.mockRestore();
+    }
   });
 
   it("writes nothing where the browser has no IndexedDB", async () => {
