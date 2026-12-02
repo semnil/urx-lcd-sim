@@ -194,10 +194,10 @@ function unpack(values: Saved["values"], shared: unknown): Record<string, ParamV
 
 /**
  * What the browser holds: the unit as written, the model the simulator opens
- * as, and the token naming the write that left the unit as it is. A write of
- * the unit gives the record a new token; keeping a model alone keeps it. A token
- * of null is no unit written yet: nothing kept, a model kept alone, or what a
- * version before IndexedDB kept.
+ * as, and the token naming the write that left it as it is. Every write gives
+ * the record a new token, a model picked alone included. A token of null is
+ * no write of this kind yet: nothing kept, what a version before IndexedDB
+ * kept, or a model an earlier version kept alone.
  */
 export interface Kept {
   token: string | null;
@@ -215,9 +215,10 @@ export interface Keeper {
   /**
    * Put `next` in the record's place in one step with looking at it: only
    * where its token is still `basis` (null: no record), or over whatever it
-   * holds where `basis` is undefined.
+   * holds where `basis` is undefined; where `whereNone` is set, only where no
+   * record is kept, whatever its token.
    */
-  write: (basis: string | null | undefined, next: Kept) => Promise<Outcome>;
+  write: (basis: string | null | undefined, next: Kept, whereNone?: boolean) => Promise<Outcome>;
 }
 
 function isKept(value: unknown): value is Kept {
@@ -249,10 +250,11 @@ export function openKeeper(factory: IDBFactory | undefined = window.indexedDB): 
         request.result.onversionchange = () => request.result.close();
         resolve(request.result);
       };
-      request.onerror = () => {
-        opened = null;
-        reject(request.error);
-      };
+      request.onerror = () => reject(request.error);
+    }).catch((e: unknown) => {
+      // An open the browser refused, at once or by its error, is let go, so the next read or write opens again.
+      opened = null;
+      throw e;
     }));
   return {
     read: async () => {
@@ -264,7 +266,7 @@ export function openKeeper(factory: IDBFactory | undefined = window.indexedDB): 
         tx.onabort = () => reject(tx.error);
       });
     },
-    write: async (basis, next) => {
+    write: async (basis, next, whereNone = false) => {
       let db: IDBDatabase;
       try {
         db = await open();
@@ -278,7 +280,7 @@ export function openKeeper(factory: IDBFactory | undefined = window.indexedDB): 
         const got = records.get(RECORD);
         got.onsuccess = () => {
           const now = isKept(got.result) ? got.result.token : null;
-          if (basis !== undefined && now !== basis) outcome = "moved";
+          if (whereNone ? isKept(got.result) : basis !== undefined && now !== basis) outcome = "moved";
           else records.put(next, RECORD);
         };
         tx.oncomplete = () => resolve(outcome);
@@ -329,6 +331,8 @@ interface Left {
   /** The unit as it stood, where a change to it was still to be stored. */
   unit: string | null;
   at: number;
+  /** Whether it is to be stored only where no record is kept. */
+  whereNone?: boolean;
 }
 
 function isLeft(value: unknown): value is Left {
@@ -340,7 +344,8 @@ function isLeft(value: unknown): value is Left {
     (left.inFlight === null || typeof left.inFlight === "string") &&
     typeof left.model === "string" &&
     (left.unit === null || typeof left.unit === "string") &&
-    typeof left.at === "number"
+    typeof left.at === "number" &&
+    (left.whereNone === undefined || typeof left.whereNone === "boolean")
   );
 }
 
@@ -387,6 +392,10 @@ export interface Opened {
   dropped: boolean;
   /** Whether the browser refused to read what it holds. */
   refused: boolean;
+  /** Whether `kept` is a record the browser holds, rather than what a version before IndexedDB kept or nothing. */
+  recorded: boolean;
+  /** Whether what `shown` carries is to be stored only where no record is kept. */
+  whereNone: boolean;
 }
 
 /**
@@ -399,15 +408,18 @@ export interface Opened {
  */
 export async function openKept(keeper: Keeper | null): Promise<Opened> {
   let kept: Kept;
+  let recorded = false;
   try {
-    kept = (keeper && (await keeper.read())) ?? legacy();
+    const read = keeper ? await keeper.read() : null;
+    recorded = read !== null;
+    kept = read ?? legacy();
   } catch {
     const kept = legacy();
-    return { kept, shown: kept, carried: null, dropped: false, refused: true };
+    return { kept, shown: kept, carried: null, dropped: false, refused: true, recorded: false, whereNone: false };
   }
   let dropped = false;
   let carried: [string, Left] | null = null;
-  if (!keeper) return { kept, shown: kept, carried: null, dropped, refused: false };
+  if (!keeper) return { kept, shown: kept, carried: null, dropped, refused: false, recorded, whereNone: false };
   for (const [key, left] of leftBehind()) {
     const token = `${key}.${left.at}`;
     if (kept.token === token) {
@@ -419,8 +431,8 @@ export async function openKept(keeper: Keeper | null): Promise<Opened> {
       forget(key);
       continue;
     }
-    const next: Kept = { token: left.unit === null ? kept.token : token, model: left.model, unit: left.unit ?? kept.unit };
-    const outcome = await keeper.write(kept.token, next);
+    const next: Kept = { token, model: left.model, unit: left.unit ?? kept.unit };
+    const outcome = await keeper.write(kept.token, next, whereNoneOf(left, kept));
     if (outcome === "refused") {
       carried ??= [key, left];
       continue;
@@ -429,16 +441,29 @@ export async function openKept(keeper: Keeper | null): Promise<Opened> {
     if (outcome === "written") {
       if (next.token !== null && next.token !== kept.token) announce(next.token);
       kept = next;
+      recorded = true;
     } else {
       const now = await keeper.read().catch(() => null);
       if (now?.token !== next.token) dropped = true;
-      if (now) kept = now;
+      if (now) {
+        kept = now;
+        recorded = true;
+      }
     }
   }
-  if (!carried) return { kept, shown: kept, carried: null, dropped, refused: false };
+  if (!carried) return { kept, shown: kept, carried: null, dropped, refused: false, recorded, whereNone: false };
   const [key, left] = carried;
   const shown: Kept = { token: kept.token, model: left.model, unit: left.unit ?? kept.unit };
-  return { kept, shown, carried: key.slice(LEFT.length), dropped, refused: false };
+  return { kept, shown, carried: key.slice(LEFT.length), dropped, refused: false, recorded, whereNone: whereNoneOf(left, kept) };
+}
+
+/**
+ * Whether what a tab left is stored only where no record is kept: where it left
+ * an initialization so, unless the record is that tab's own write that was
+ * still under way as it left.
+ */
+function whereNoneOf(left: Left, kept: Kept): boolean {
+  return left.whereNone === true && (left.inFlight === null || kept.token !== left.inFlight);
 }
 
 /** The values the record holds for `model`, or nothing where it holds none of them. */
@@ -570,6 +595,8 @@ export interface Saving {
   leave: () => void;
   /** Stop writing, dropping a change still waiting. */
   stop: () => void;
+  /** The tokens of this tab's last write the browser took and of its write still under way, where there are any. */
+  own: () => string[];
 }
 
 /** How a start of the unit stands to what the browser holds. */
@@ -580,6 +607,8 @@ export interface From {
   kept: Kept;
   /** What to store at once: the model picked, or the whole initialized unit over whatever is stored. */
   first?: "model" | "unit";
+  /** Store only where no record is kept, whatever the token of a record kept, until a write is taken. */
+  whereNone?: boolean;
   /** Names what this tab leaves on leaving the page. */
   tab?: string;
   /** Whether the unit as it starts carries changes a page left that are still to be stored. */
@@ -602,8 +631,7 @@ export interface From {
  *
  * While the store is on a connected unit, its mirror is written under a key of
  * its own instead, and the record keeps the simulated unit as it was. A start
- * that stores the whole initialized unit over what is stored lets that
- * key go. A change not yet written when the store moves onto another transport
+ * that stores the whole initialized unit lets that key go. A change not yet written when the store moves onto another transport
  * is written just before the move, with the mirror and in the place of the
  * transport it was made on; where a write of the record is under way, once that
  * write lands. Returns the steps that end it.
@@ -624,12 +652,17 @@ export function startSaving(
   /** The changes made since the start, and how many of them the last write took in. */
   let changes = 0;
   let written = 0;
-  /** Whether a write is under way, and the token of the unit it writes. */
+  /** Whether a write is under way, the token it writes, and whether it carries the unit. */
   let writing = false;
   let inFlight: string | null = null;
+  let unitInFlight = false;
   let flight: Promise<void> = Promise.resolve();
   let modelDue = from.first === "model";
-  let over = from.first === "unit";
+  const initialized = from.first === "unit";
+  /** Whether the unit is stored only where no record is kept, until a write of it is taken. */
+  let none = from.whereNone === true;
+  let over = initialized && !none;
+  let own: string | null = null;
   let ended = false;
   /** Whether it stopped because another tab stored the unit, and whether the browser refused the last write. */
   let away = false;
@@ -661,13 +694,15 @@ export function startSaving(
     const unitDue = pending !== undefined || (changes > written && !onConnectedUnit(store));
     if (!unitDue && !modelDue) return;
     const upTo = changes;
-    const next: Kept = { token: unitDue ? newToken() : basis, model, unit: unitDue ? (pending ?? text()) : unit };
+    const next: Kept = { token: newToken(), model, unit: unitDue ? (pending ?? text()) : unit };
     const first = basis === null;
     writing = true;
-    inFlight = unitDue ? next.token : null;
-    flight = keeper.write(over ? undefined : basis, next).then((outcome) => {
+    inFlight = next.token;
+    unitInFlight = unitDue;
+    flight = keeper.write(over ? undefined : basis, next, none).then((outcome) => {
       writing = false;
       inFlight = null;
+      unitInFlight = false;
       if (ended) return;
       if (outcome === "moved") {
         elsewhere();
@@ -681,6 +716,8 @@ export function startSaving(
         written = upTo;
         modelDue = false;
         over = false;
+        none = false;
+        own = next.token;
         if (first) dropLegacy();
         forget(leftKey);
       }
@@ -732,14 +769,14 @@ export function startSaving(
   channel?.addEventListener("message", (ev: MessageEvent) => {
     if (ev.data !== basis && ev.data !== inFlight) elsewhere();
   });
-  if (over) {
+  if (initialized) {
     try {
       window.localStorage.removeItem(CONNECTED_KEY);
     } catch {
       // A browser that refuses to touch it keeps it, and nothing reads it back.
     }
   }
-  if (over || from.carried) changes++;
+  if (initialized || from.carried) changes++;
   write();
   return {
     settle: async () => {
@@ -762,14 +799,15 @@ export function startSaving(
       if (ended) return;
       if (onConnectedUnit(store) && changes > written) writeConnected();
       if (!keeper) return;
-      const unitDue = queued !== null || (!onConnectedUnit(store) && (changes > written || inFlight !== null));
+      const unitDue = queued !== null || (!onConnectedUnit(store) && (changes > written || unitInFlight));
       if (!unitDue && !modelDue) return;
       try {
-        window.localStorage.setItem(leftKey, JSON.stringify({ basis, inFlight, model, unit: unitDue ? (queued ?? text()) : null, at: Date.now() } satisfies Left));
+        window.localStorage.setItem(leftKey, JSON.stringify({ basis, inFlight, model, unit: unitDue ? (queued ?? text()) : null, at: Date.now(), whereNone: none } satisfies Left));
       } catch {
         // A browser that refuses it drops what was still to be stored, as it refuses a write.
       }
     },
     stop,
+    own: () => [own, inFlight].filter((token): token is string => token !== null),
   };
 }

@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type FakeIndexedDb, fakeIndexedDb } from "./app/fake-indexeddb";
-import { type Keeper, type Kept, openKeeper, readUnit } from "./app/persist";
+import { type Keeper, type Kept, openKeeper, openKept, readUnit, startSaving } from "./app/persist";
+import { DeviceStore } from "./device/store";
+import { SimTransport } from "./device/sim-transport";
+import { factoryState } from "./model/defaults";
+import { unitById } from "./model/units";
 
 // The page around the screen: the simulator's own chrome, as the page opens it.
 
@@ -645,17 +649,21 @@ describe("the model the page opens on", () => {
     expect(firstLevel()?.getAttribute("aria-valuenow")).toBe("-9");
   });
 
-  it("opens on the model of the unit stored last, after another tab picked another model", async () => {
+  it("stops storing once another tab picks another model, and opens next on the model it picked", async () => {
     await openPage();
     await chooseModel("URX22");
-    // Another tab picks a URX44V, which keeps the model alone.
+    // Another tab picks a URX44V: a write of the record under a token of its own, which it tells the others.
     const now = (await keeper.read()) as Kept;
-    expect(await keeper.write(now.token, { ...now, model: "URX44V" })).toBe("written");
-    const edited = await nudgeLevel("URX22");
+    expect(await keeper.write(now.token, { ...now, token: "theirs", model: "URX44V" })).toBe("written");
+    const channel = new BroadcastChannel("urx-lcd-sim.state");
+    channel.postMessage("theirs");
+    channel.close();
+    await until("this tab to stop", () => /Another tab has stored the unit/.test(notice()?.textContent ?? ""));
+    await nudge();
+    expect((await keeper.read())?.token, "a change here is not stored over the pick").toBe("theirs");
 
     await openPage();
-    expect([modelSelect()?.value, lcdModel()]).toEqual(["URX22", "URX22 LCD"]);
-    expect(firstLevel()?.getAttribute("aria-valuenow"), "the URX22's level comes back").toBe(edited);
+    expect([modelSelect()?.value, lcdModel()]).toEqual(["URX44V", "URX44V LCD"]);
   });
 
   it("opens on a URX44V where the kept model is none the simulator has", async () => {
@@ -905,6 +913,288 @@ describe("a browser that blocks storage", () => {
   });
 });
 
+describe("an initialization after a start the browser refused to read the record for", () => {
+  const RECORD = { "scene.Standard.1.title": "Live", "scene.Standard.1.state": JSON.stringify({ "ch.ch1.level": -9 }), "sd.cardName": "MYCARD", "ch.ch1.level": -5 };
+  const SHIPPED_LEVEL = factoryState(unitById("URX44V")).get("ch.ch1.level");
+
+  /**
+   * The page opened over RECORD (or over nothing stored) with every open of the
+   * database refused, `refusal` as given, until `lift` is called or, where
+   * `refusedOpens` is given, after that many opens.
+   */
+  async function refusedStart(
+    refusal: "throws at once" | "reports an error",
+    record = true,
+    refusedOpens = Infinity,
+  ): Promise<{ lift: () => void }> {
+    if (record) await keeper.write(undefined, { token: "theirs", model: "URX44V", unit: JSON.stringify({ version: 1, model: "URX44V", values: RECORD }) });
+    let refusing = true;
+    let opens = 0;
+    const factory = {
+      open: (name: string, version?: number): IDBOpenDBRequest => {
+        opens++;
+        const refused = refusing && opens <= refusedOpens;
+        if (refused && refusal === "throws at once") throw new DOMException("The browser blocks storage", "SecurityError");
+        idb.blocked = refused;
+        return idb.factory.open(name, version);
+      },
+    };
+    Object.defineProperty(window, "indexedDB", { value: factory, configurable: true, writable: true });
+    await openPage();
+    return { lift: () => (refusing = false) };
+  }
+
+  /** Confirm `operation` once its question has been up long enough to take a click (`justBefore` running first), and wait for the unit to start again. */
+  async function initialize(operation: "current" | "reset", justBefore = (): void => {}): Promise<void> {
+    const lcd = document.querySelector(".lcd");
+    chooseDevice(operation);
+    await pause(600);
+    justBefore();
+    [...document.querySelectorAll<HTMLElement>(`.chrome-${operation} button`)].find((b) => b.textContent === "Initialize")!.click();
+    await until("the unit to start again", () => document.querySelector(".lcd") !== lcd && firstLevel() !== null);
+  }
+
+  const stored = async (): Promise<unknown[]> => {
+    const kept = await keeper.read();
+    const unit = readUnit(kept, "URX44V");
+    return [kept?.token === "theirs", unit?.["scene.Standard.1.title"], unit?.["sd.cardName"], unit?.["ch.ch1.level"]];
+  };
+
+  const REFUSALS = ["throws at once", "reports an error"] as const;
+  const CASES = (["current", "reset"] as const).flatMap((operation) => REFUSALS.map((refusal) => [operation, refusal] as const));
+
+  it.each(CASES)("%s, the open %s, the browser letting it before the initialization reads: leaves in place what the record holds", async (operation, refusal) => {
+    const { lift } = await refusedStart(refusal);
+    lift();
+    await initialize(operation);
+    await until("the initialized unit to be stored", async () => (await keeper.read())?.token !== "theirs");
+    expect(await stored()).toEqual([false, operation === "current" ? "Live" : undefined, "MYCARD", SHIPPED_LEVEL]);
+  });
+
+  it.each(CASES)("%s, the open %s, the browser letting it only after the initialization read: writes nothing over the record", async (operation, refusal) => {
+    const { lift } = await refusedStart(refusal);
+    await initialize(operation);
+    lift();
+    await nudge();
+    await until("the write to find the record", () => /Another tab has stored the unit/.test(notice()?.textContent ?? ""));
+    expect(await stored()).toEqual([true, "Live", "MYCARD", -5]);
+  });
+
+  // The page's read and the initialization's read are refused; the browser lets the open the initialization writes with.
+  it.each(REFUSALS)("stores the initialized unit at once, nothing changed after it, where no record is kept and the open %s for its read", async (refusal) => {
+    await refusedStart(refusal, false, 2);
+    await initialize("current");
+    await until("the initialized unit to be stored", async () => (await keeper.read()) !== null);
+    expect(readUnit(await keeper.read(), "URX44V")?.["ch.ch1.level"]).toBe(SHIPPED_LEVEL);
+  });
+
+  it.each(REFUSALS)("writes the initialized unit at once over no record it could not read, the open %s for its read", async (refusal) => {
+    await refusedStart(refusal, true, 2);
+    await initialize("current");
+    await until("the write to find the record", () => /Another tab has stored the unit/.test(notice()?.textContent ?? ""));
+    expect(await stored()).toEqual([true, "Live", "MYCARD", -5]);
+  });
+
+  /** Store scene 01 from SCENE LIST, as the glass does: [Store] on the row, then [OK] on its title. */
+  async function storeSceneOnGlass(): Promise<void> {
+    const glassButton = (text: string): HTMLElement | undefined =>
+      [...document.querySelectorAll<HTMLElement>(".lcd button, .lcd [role=button], .lcd .btn")].find((b) => (b.textContent ?? "").replace(/\s+/g, " ").includes(text));
+    glassButton("Initial Data")?.click();
+    await until("SCENE", () => glassButton("Scene List") !== undefined);
+    glassButton("Scene List")?.click();
+    await until("SCENE LIST", () => document.querySelector(".lcd .list-row") !== null);
+    [...document.querySelectorAll<HTMLElement>(".lcd .list-row")].find((r) => /^\s*01/.test(r.textContent ?? ""))?.click();
+    await flush();
+    [...document.querySelectorAll<HTMLElement>(".lcd .btn")].find((b) => b.textContent === "Store")?.click();
+    await until("the title sheet", () => document.querySelector(".pick-dialog-ok") !== null);
+    document.querySelector<HTMLElement>(".pick-dialog-ok")?.click();
+    await flush();
+    [...document.querySelectorAll<HTMLElement>(".dialog-actions .btn")].find((b) => b.textContent === "OK")?.click();
+    await until("scene 01 stored", () => [...document.querySelectorAll(".lcd .list-row")].some((r) => /^\s*01\S/.test((r.textContent ?? "").trim())));
+  }
+
+  it.each(["no record", "the record this page wrote"] as const)(
+    "keeps a scene stored on the page while its writes were refused, the refusal lifted just before [Initialize], over %s",
+    async (record) => {
+      const { lift } = await refusedStart("reports an error", false);
+      if (record === "the record this page wrote") {
+        // The page opens the database and writes; then the browser refuses its writes, the database still open.
+        lift();
+        await nudge();
+        await until("the page's write", async () => (await keeper.read().catch(() => null)) !== null);
+        idb.refuse = true;
+      }
+      await storeSceneOnGlass();
+      await initialize("current", () => {
+        lift();
+        idb.refuse = false;
+      });
+      await until("the initialized unit to be stored", async () => readUnit(await keeper.read(), "URX44V")?.["ch.ch1.level"] === SHIPPED_LEVEL);
+      expect(readUnit(await keeper.read(), "URX44V")?.["scene.Standard.1.title"], "scene 01 as the page stored it").toBeTruthy();
+    },
+  );
+
+  /** A record a version before IndexedDB left as the model was picked: its unit kept, its token null. */
+  const UNTOKENED: Kept = { token: null, model: "URX44V", unit: JSON.stringify({ version: 1, model: "URX44V", values: RECORD }) };
+  const untokened = async (): Promise<unknown[]> => {
+    const kept = await keeper.read();
+    const unit = readUnit(kept, "URX44V");
+    return [kept?.token ?? null, unit?.["scene.Standard.1.title"], unit?.["sd.cardName"], unit?.["ch.ch1.level"]];
+  };
+
+  it.each(["current", "reset"] as const)("%s writes over no record whose token is null, the record it could not read", async (operation) => {
+    await keeper.write(undefined, UNTOKENED);
+    await refusedStart("reports an error", false, 2);
+    await initialize(operation);
+    await until("the write to find the record", () => /Another tab has stored the unit/.test(notice()?.textContent ?? ""));
+    expect(await untokened()).toEqual([null, "Live", "MYCARD", -5]);
+  });
+
+  it("writes what a page left of such an initialization over no record whose token is null at the next start", async () => {
+    await keeper.write(undefined, UNTOKENED);
+    await refusedStart("reports an error", false);
+    await initialize("current");
+    leave(false);
+    Object.defineProperty(window, "indexedDB", { value: idb.factory, configurable: true, writable: true });
+    idb.blocked = false;
+    await openPage();
+    expect(await untokened()).toEqual([null, "Live", "MYCARD", -5]);
+  });
+
+  it.each(REFUSALS)("writes a change on a page started with the read refused (%s) over no record whose token is null", async (refusal) => {
+    await keeper.write(undefined, UNTOKENED);
+    const { lift } = await refusedStart(refusal, false);
+    lift();
+    await nudge();
+    await until("the write to find the record", () => /Another tab has stored the unit/.test(notice()?.textContent ?? ""));
+    expect(await untokened(), "the record it could not read").toEqual([null, "Live", "MYCARD", -5]);
+  });
+
+  it("writes a change on a page started with the read refused into an empty store", async () => {
+    const { lift } = await refusedStart("reports an error", false);
+    lift();
+    const shown = await nudge();
+    await until("the change to be stored", async () => readUnit(await keeper.read().catch(() => null), "URX44V")?.["ch.ch1.level"] === Number(shown));
+  });
+
+  const URX44_RECORD: Kept = { token: null, model: "URX44", unit: JSON.stringify({ version: 1, model: "URX44", values: RECORD }) };
+  const urx44 = async (): Promise<unknown[]> => {
+    const kept = await keeper.read();
+    const unit = readUnit(kept, "URX44");
+    return [kept?.token ?? null, unit?.["scene.Standard.1.title"], unit?.["sd.cardName"], unit?.["ch.ch1.level"]];
+  };
+
+  it("writes a change after a model picked with the read refused, carried by a start that could not store it, over no record whose token is null", async () => {
+    await refusedStart("throws at once", false);
+    await chooseModel("URX44");
+    leave(false);
+    Object.defineProperty(window, "indexedDB", { value: idb.factory, configurable: true, writable: true });
+    idb.refuse = true;
+    await openPage();
+    await until("the start's write of it to be refused", () => /not keeping the unit/.test(notice()?.textContent ?? ""));
+    idb.refuse = false;
+    await keeper.write(undefined, URX44_RECORD);
+    await nudge();
+    await until("the write to find the record", () => /Another tab has stored the unit/.test(notice()?.textContent ?? ""));
+    expect(await urx44()).toEqual([null, "Live", "MYCARD", -5]);
+  });
+
+  it.each(["nothing", "a unit a version before IndexedDB kept"] as const)("keeps a change made after a model picked with the read refused over %s, the page left before the pick's own write landed", async (before) => {
+    if (before !== "nothing") window.localStorage.setItem(KEY, SAVED);
+    await refusedStart("throws at once", false, 2);
+    idb.hold();
+    await chooseModel("URX44");
+    const shown = await nudge();
+    leave(false);
+    idb.release();
+    await until("the pick to be stored", async () => (await keeper.read()) !== null);
+    Object.defineProperty(window, "indexedDB", { value: idb.factory, configurable: true, writable: true });
+    await openPage();
+    expect(readUnit(await keeper.read(), "URX44")?.["ch.ch1.level"], "CH 1 as the page left it").toBe(Number(shown));
+  });
+
+  it("leaves a model another tab picked after a page left its own pick, made with the read refused, still to be stored", async () => {
+    await refusedStart("throws at once", false);
+    await chooseModel("URX44");
+    // Another tab, open already and reading the record empty, picks a URX22 alone once this page has left.
+    const other = new DeviceStore();
+    await other.attach(new SimTransport(factoryState(unitById("URX22"))));
+    const otherKeeper = openKeeper(idb.factory) as Keeper;
+    const { kept: otherRead } = await openKept(otherKeeper);
+    leave(false);
+    const picking = startSaving(other, "URX22", 10, undefined, undefined, { keeper: otherKeeper, kept: otherRead, first: "model", tab: "other" });
+    await until("the other tab's pick", async () => (await keeper.read())?.model === "URX22");
+    picking.stop();
+    const theirs = (await keeper.read())?.token;
+    Object.defineProperty(window, "indexedDB", { value: idb.factory, configurable: true, writable: true });
+    await openPage();
+    expect([(await keeper.read())?.token, modelSelect()?.value]).toEqual([theirs, "URX22"]);
+  });
+
+  it("leaves a model an earlier version kept alone, put in after a page left its own pick made with the read refused", async () => {
+    await refusedStart("throws at once", false);
+    await chooseModel("URX44");
+    leave(false);
+    // An earlier version kept a model picked alone under the record's token, here none.
+    await keeper.write(undefined, { token: null, model: "URX22", unit: null });
+    Object.defineProperty(window, "indexedDB", { value: idb.factory, configurable: true, writable: true });
+    await openPage();
+    expect([(await keeper.read())?.model, modelSelect()?.value]).toEqual(["URX22", "URX22"]);
+  });
+
+  const scene01 = async (): Promise<unknown> => readUnit(await keeper.read(), "URX44V")?.["scene.Standard.1.title"];
+
+  it("keeps a scene stored on the page over a unit only a version before IndexedDB kept, the refusal lifted just before [Initialize]", async () => {
+    window.localStorage.setItem(KEY, SAVED);
+    const { lift } = await refusedStart("reports an error", false);
+    await storeSceneOnGlass();
+    await initialize("current", lift);
+    await until("the initialized unit to be stored", async () => readUnit(await keeper.read(), "URX44V")?.["ch.ch1.level"] === SHIPPED_LEVEL);
+    expect(await scene01(), "scene 01 as the page stored it").toBeTruthy();
+  });
+
+  it("keeps a scene stored on the page while the page's own write was still under way at [Initialize]", async () => {
+    const { lift } = await refusedStart("reports an error", false);
+    lift();
+    // The page's write of CH 1 is under way, held, as scene 01 is stored after it.
+    idb.hold();
+    await nudge();
+    await pause(500);
+    await storeSceneOnGlass();
+    await initialize("current", () => void pause(40).then(() => idb.release()));
+    await until("the initialized unit to be stored", async () => readUnit(await keeper.read(), "URX44V")?.["ch.ch1.level"] === SHIPPED_LEVEL);
+    expect(await scene01(), "scene 01 as the page stored it").toBeTruthy();
+  });
+
+  it("writes what a page left of such an initialization, carried by a start that could not store it, over no record whose token is null", async () => {
+    await refusedStart("throws at once", false);
+    await initialize("current");
+    leave(false);
+    // The next start reads nothing stored and is refused the write that would take the page's initialization in.
+    Object.defineProperty(window, "indexedDB", { value: idb.factory, configurable: true, writable: true });
+    idb.refuse = true;
+    await openPage();
+    await until("the start's write of it to be refused", () => /not keeping the unit/.test(notice()?.textContent ?? ""));
+    idb.refuse = false;
+    await keeper.write(undefined, UNTOKENED);
+    await nudge();
+    await until("the write to find the record", () => /Another tab has stored the unit/.test(notice()?.textContent ?? ""));
+    expect(await untokened()).toEqual([null, "Live", "MYCARD", -5]);
+  });
+
+  it("keeps a change made while the initialization's own write was under way, the page left before that write landed", async () => {
+    await refusedStart("throws at once", false, 2);
+    await initialize("current", () => idb.hold());
+    const shown = await nudge();
+    leave(false);
+    idb.release();
+    await until("the initialized unit to be stored", async () => (await keeper.read()) !== null);
+    Object.defineProperty(window, "indexedDB", { value: idb.factory, configurable: true, writable: true });
+    await openPage();
+    expect(readUnit(await keeper.read(), "URX44V")?.["ch.ch1.level"], "CH 1 as the page left it").toBe(Number(shown));
+  });
+});
+
 describe("a change made just before another model is picked", () => {
   it("is dropped where another tab stored the unit first, unheard, and the next start says so", async () => {
     await openPage();
@@ -915,7 +1205,7 @@ describe("a change made just before another model is picked", () => {
     await chooseModel("URX22");
     await until("the notice", () => notice()?.hidden === false);
     expect(notice()?.textContent).toMatch(/were not kept/);
-    expect(await keeper.read(), "what the other tab stored stays").toMatchObject({ token: "theirs" });
+    expect(readUnit(await keeper.read(), "URX44V")?.["ch.ch1.level"], "what the other tab stored stays").toBe(-20);
   });
 
   it("says nothing where it was stored", async () => {
