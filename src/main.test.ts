@@ -942,7 +942,7 @@ describe("an initialization after a start the browser refused to read the record
     return [kept?.token === "theirs", unit?.["scene.Standard.1.title"], unit?.["sd.cardName"], unit?.["ch.ch1.level"]];
   };
 
-  const REFUSALS = ["reports an error"] as const;
+  const REFUSALS = ["throws at once", "reports an error"] as const;
   const CASES = (["current", "reset"] as const).flatMap((operation) => REFUSALS.map((refusal) => [operation, refusal] as const));
 
   it.each(CASES)("%s, the open %s, the browser letting it before the initialization reads: leaves in place what the record holds", async (operation, refusal) => {

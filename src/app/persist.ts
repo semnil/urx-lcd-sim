@@ -240,10 +240,11 @@ export function openKeeper(factory: IDBFactory | undefined = window.indexedDB): 
         request.result.onversionchange = () => request.result.close();
         resolve(request.result);
       };
-      request.onerror = () => {
-        opened = null;
-        reject(request.error);
-      };
+      request.onerror = () => reject(request.error);
+    }).catch((e: unknown) => {
+      // An open the browser refused, at once or by its error, is let go, so the next read or write opens again.
+      opened = null;
+      throw e;
     }));
   return {
     read: async () => {
