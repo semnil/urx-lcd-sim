@@ -4,7 +4,7 @@ import { SimTransport } from "../device/sim-transport";
 import { factoryState } from "../model/defaults";
 import { geqBandPath } from "../model/geq";
 import { bandResponse } from "../model/eq-response";
-import { CLIP_DB, OVER_DB, insertCurveGainDb } from "../model/levels";
+import { CLIP_DB, OVER_DB, insertCurveGainDb, insertDetector } from "../model/levels";
 import { panLawDb } from "../model/pan-law";
 import { unitById } from "../model/units";
 import { blockReduction, meterLevels, shownLevels } from "./meters";
@@ -576,6 +576,10 @@ describe("an insert's compander and M.B.Comp", () => {
     ["Compander-H", true, -26, -56, 3.5],
     ["Compander-H", false, -18, -44, 4.5],
   ];
+
+  it("hears each through its own detector, and an insert of another kind through none", () => {
+    expect(["Compander-S", "Compander-H", "M.B.Comp", "Pitch Fix"].map((effect) => insertDetector(effect))).toEqual(["companderS", "companderH", "mbc", undefined]);
+  });
 
   it("puts out a compander's level along its curve, as the unit does on a MIX bus", async () => {
     for (const [effect, tone, level, out, within] of measured) {
