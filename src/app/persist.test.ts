@@ -794,7 +794,6 @@ describe("one tab at a time", () => {
     await a.set("ch.ch1.level", -9);
     vi.advanceTimersByTime(20);
     idb.release();
-    await tabA.saving.settle();
     await settle();
     const after = (await keeper.read()) as Kept;
     expect([tabA.told(), (await stored())?.["ch.ch1.level"], modelOf(after)], "the pick landed first; this tab's change is written after it").toEqual([0, -9, MODEL]);
