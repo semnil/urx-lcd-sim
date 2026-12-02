@@ -1018,6 +1018,20 @@ describe("DeviceStore.writesOf", () => {
     expect(store.writesOf(() => void store.set("a", 2))).toEqual(["a"]);
   });
 
+  it("counts the edits of a count taken inside an operation in the count around it, the inner count naming none", async () => {
+    const { transport, writes } = heldDevice([["a", 1], ["b", 1]]);
+    const store = new DeviceStore();
+    await store.attach(transport);
+    let inner: string[] | undefined;
+    const counted = store.writesOf(() => {
+      void store.set("a", 2);
+      inner = store.writesOf(() => void store.set("b", 2));
+    });
+    await tick();
+    expect([counted, inner]).toEqual([["a", "b"], []]);
+    expect([store.num("a"), store.num("b"), writes], "nothing written").toEqual([1, 1, []]);
+  });
+
   it("refuses an operation that returns a promise, with the mirror put back", async () => {
     const { transport } = heldDevice([["a", 1]]);
     const store = new DeviceStore();
