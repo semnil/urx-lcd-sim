@@ -206,9 +206,10 @@ export interface Keeper {
   /**
    * Put `next` in the record's place in one step with looking at it: only
    * where its token is still `basis` (null: no record), or over whatever it
-   * holds where `basis` is undefined.
+   * holds where `basis` is undefined; where `whereNone` is set, only where no
+   * record is kept, whatever its token.
    */
-  write: (basis: string | null | undefined, next: Kept) => Promise<Outcome>;
+  write: (basis: string | null | undefined, next: Kept, whereNone?: boolean) => Promise<Outcome>;
 }
 
 function isKept(value: unknown): value is Kept {
@@ -256,7 +257,7 @@ export function openKeeper(factory: IDBFactory | undefined = window.indexedDB): 
         tx.onabort = () => reject(tx.error);
       });
     },
-    write: async (basis, next) => {
+    write: async (basis, next, whereNone = false) => {
       let db: IDBDatabase;
       try {
         db = await open();
@@ -270,7 +271,7 @@ export function openKeeper(factory: IDBFactory | undefined = window.indexedDB): 
         const got = records.get(RECORD);
         got.onsuccess = () => {
           const now = isKept(got.result) ? got.result.token : null;
-          if (basis !== undefined && now !== basis) outcome = "moved";
+          if (whereNone ? isKept(got.result) : basis !== undefined && now !== basis) outcome = "moved";
           else records.put(next, RECORD);
         };
         tx.oncomplete = () => resolve(outcome);
@@ -321,6 +322,8 @@ interface Left {
   /** The unit as it stood, where a change to it was still to be stored. */
   unit: string | null;
   at: number;
+  /** Whether it is to be stored only where no record is kept. */
+  whereNone?: boolean;
 }
 
 function isLeft(value: unknown): value is Left {
@@ -332,7 +335,8 @@ function isLeft(value: unknown): value is Left {
     (left.inFlight === null || typeof left.inFlight === "string") &&
     typeof left.model === "string" &&
     (left.unit === null || typeof left.unit === "string") &&
-    typeof left.at === "number"
+    typeof left.at === "number" &&
+    (left.whereNone === undefined || typeof left.whereNone === "boolean")
   );
 }
 
@@ -412,7 +416,7 @@ export async function openKept(keeper: Keeper | null): Promise<Opened> {
       continue;
     }
     const next: Kept = { token: left.unit === null ? kept.token : token, model: left.model, unit: left.unit ?? kept.unit };
-    const outcome = await keeper.write(kept.token, next);
+    const outcome = await keeper.write(kept.token, next, left.whereNone === true);
     if (outcome === "refused") {
       carried ??= [key, left];
       continue;
@@ -625,7 +629,9 @@ export function startSaving(
   let flight: Promise<void> = Promise.resolve();
   let modelDue = from.first === "model";
   const initialized = from.first === "unit";
-  let over = initialized && !from.whereNone;
+  /** Whether the unit is stored only where no record is kept, until a write of it is taken. */
+  let none = initialized && from.whereNone === true;
+  let over = initialized && !none;
   let own: string | null = null;
   let ended = false;
   /** Whether it stopped because another tab stored the unit, and whether the browser refused the last write. */
@@ -662,7 +668,7 @@ export function startSaving(
     const first = basis === null;
     writing = true;
     inFlight = unitDue ? next.token : null;
-    flight = keeper.write(over ? undefined : basis, next).then((outcome) => {
+    flight = keeper.write(over ? undefined : basis, next, none).then((outcome) => {
       writing = false;
       inFlight = null;
       if (ended) return;
@@ -678,6 +684,7 @@ export function startSaving(
         written = upTo;
         modelDue = false;
         over = false;
+        none = false;
         own = next.token;
         if (first) dropLegacy();
         forget(leftKey);
@@ -763,7 +770,7 @@ export function startSaving(
       const unitDue = queued !== null || (!onConnectedUnit(store) && (changes > written || inFlight !== null));
       if (!unitDue && !modelDue) return;
       try {
-        window.localStorage.setItem(leftKey, JSON.stringify({ basis, inFlight, model, unit: unitDue ? (queued ?? text()) : null, at: Date.now() } satisfies Left));
+        window.localStorage.setItem(leftKey, JSON.stringify({ basis, inFlight, model, unit: unitDue ? (queued ?? text()) : null, at: Date.now(), whereNone: none } satisfies Left));
       } catch {
         // A browser that refuses it drops what was still to be stored, as it refuses a write.
       }

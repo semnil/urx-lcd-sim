@@ -1027,6 +1027,33 @@ describe("an initialization after a start the browser refused to read the record
       expect(readUnit(await keeper.read(), "URX44V")?.["scene.Standard.1.title"], "scene 01 as the page stored it").toBeTruthy();
     },
   );
+
+  /** A record a version before IndexedDB left as the model was picked: its unit kept, its token null. */
+  const UNTOKENED: Kept = { token: null, model: "URX44V", unit: JSON.stringify({ version: 1, model: "URX44V", values: RECORD }) };
+  const untokened = async (): Promise<unknown[]> => {
+    const kept = await keeper.read();
+    const unit = readUnit(kept, "URX44V");
+    return [kept?.token ?? null, unit?.["scene.Standard.1.title"], unit?.["sd.cardName"], unit?.["ch.ch1.level"]];
+  };
+
+  it.each(["current", "reset"] as const)("%s writes over no record whose token is null, the record it could not read", async (operation) => {
+    await keeper.write(undefined, UNTOKENED);
+    await refusedStart("reports an error", false, 2);
+    await initialize(operation);
+    await until("the write to find the record", () => /Another tab has stored the unit/.test(notice()?.textContent ?? ""));
+    expect(await untokened()).toEqual([null, "Live", "MYCARD", -5]);
+  });
+
+  it("writes what a page left of such an initialization over no record whose token is null at the next start", async () => {
+    await keeper.write(undefined, UNTOKENED);
+    await refusedStart("reports an error", false);
+    await initialize("current");
+    leave(false);
+    Object.defineProperty(window, "indexedDB", { value: idb.factory, configurable: true, writable: true });
+    idb.blocked = false;
+    await openPage();
+    expect(await untokened()).toEqual([null, "Live", "MYCARD", -5]);
+  });
 });
 
 describe("a change made just before another model is picked", () => {

@@ -638,8 +638,8 @@ describe("one tab at a time", () => {
     let answer = (): void => {};
     const slow: Keeper = {
       read: keeper.read,
-      write: async (basis, next) => {
-        const outcome = await keeper.write(basis, next);
+      write: async (basis, next, whereNone) => {
+        const outcome = await keeper.write(basis, next, whereNone);
         await new Promise<void>((resolve) => {
           answer = () => resolve();
         });
@@ -940,9 +940,9 @@ describe("one tab at a time", () => {
     const theirs: Kept = { token: "theirs", model: MODEL, unit: JSON.stringify({ version: 1, model: MODEL, values: { "ch.ch1.level": -20 } }) };
     const racing: Keeper = {
       read: keeper.read,
-      write: async (basis, next) => {
+      write: async (basis, next, whereNone) => {
         await keeper.write(undefined, theirs);
-        return keeper.write(basis, next);
+        return keeper.write(basis, next, whereNone);
       },
     };
     const { kept, dropped } = await openKept(racing);
