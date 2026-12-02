@@ -469,6 +469,29 @@ describe("what a reload carries over", () => {
     await expect(restore(store, MODEL, opened.kept)).resolves.toBeUndefined();
   });
 
+  it.each([
+    ["read", "throws at once"],
+    ["write", "throws at once"],
+    ["read", "reports an error"],
+    ["write", "reports an error"],
+  ] as const)("stores once the browser lets it, where opening its database at the first %s %s", async (first, refusal) => {
+    let opens = 0;
+    const factory = {
+      open: (name: string, version?: number): IDBOpenDBRequest => {
+        opens++;
+        if (opens === 1 && refusal === "throws at once") throw new DOMException("The browser blocks storage", "SecurityError");
+        idb.blocked = opens === 1;
+        return idb.factory.open(name, version);
+      },
+    } as unknown as IDBFactory;
+    const refusing = openKeeper(factory) as Keeper;
+    const next: Kept = { token: "t", model: MODEL, unit: null };
+    if (first === "read") await expect(refusing.read()).rejects.toMatchObject({ name: "SecurityError" });
+    else expect(await refusing.write(undefined, next)).toBe("refused");
+    expect(await refusing.write(undefined, next), "the next write, the browser letting it").toBe("written");
+    expect([await refusing.read(), opens], "read back, the database opened again").toEqual([next, 2]);
+  });
+
   it("stores the unit only once for a burst of changes", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const store = await unit();
