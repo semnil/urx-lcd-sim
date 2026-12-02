@@ -1071,6 +1071,28 @@ describe("an initialization after a start the browser refused to read the record
     await until("the change to be stored", async () => readUnit(await keeper.read().catch(() => null), "URX44V")?.["ch.ch1.level"] === Number(shown));
   });
 
+  const URX44_RECORD: Kept = { token: null, model: "URX44", unit: JSON.stringify({ version: 1, model: "URX44", values: RECORD }) };
+  const urx44 = async (): Promise<unknown[]> => {
+    const kept = await keeper.read();
+    const unit = readUnit(kept, "URX44");
+    return [kept?.token ?? null, unit?.["scene.Standard.1.title"], unit?.["sd.cardName"], unit?.["ch.ch1.level"]];
+  };
+
+  it("writes a change after a model picked with the read refused, carried by a start that could not store it, over no record whose token is null", async () => {
+    await refusedStart("throws at once", false);
+    await chooseModel("URX44");
+    leave(false);
+    Object.defineProperty(window, "indexedDB", { value: idb.factory, configurable: true, writable: true });
+    idb.refuse = true;
+    await openPage();
+    await until("the start's write of it to be refused", () => /not keeping the unit/.test(notice()?.textContent ?? ""));
+    idb.refuse = false;
+    await keeper.write(undefined, URX44_RECORD);
+    await nudge();
+    await until("the write to find the record", () => /Another tab has stored the unit/.test(notice()?.textContent ?? ""));
+    expect(await urx44()).toEqual([null, "Live", "MYCARD", -5]);
+  });
+
   const scene01 = async (): Promise<unknown> => readUnit(await keeper.read(), "URX44V")?.["scene.Standard.1.title"];
 
   it("keeps a scene stored on the page over a unit only a version before IndexedDB kept, the refusal lifted just before [Initialize]", async () => {

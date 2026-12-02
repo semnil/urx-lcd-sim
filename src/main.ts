@@ -198,9 +198,10 @@ async function boot(
       // Where the browser refused to read the record, the page stores only where no
       // record is kept, so a record it never read is not written over. An
       // initialization is stored at once, otherwise over whatever is stored.
-      whereNone: refused,
+      // What a page left carries the condition it was stored on, a model picked alone included.
+      whereNone: refused || (carries && whereNone),
       ...(initialized ? { first: "unit" } : how === "picked" ? { first: "model" } : {}),
-      ...(carries && shown.unit !== kept.unit ? { carried: true, whereNone } : carries ? { first: "model" } : {}),
+      ...(carries && shown.unit !== kept.unit ? { carried: true } : carries ? { first: "model" } : {}),
     },
   );
   if (carries) lost.push(CARRIED_TEXT);
