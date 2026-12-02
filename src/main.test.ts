@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type FakeIndexedDb, fakeIndexedDb } from "./app/fake-indexeddb";
-import { type Keeper, type Kept, openKeeper, readUnit } from "./app/persist";
+import { type Keeper, type Kept, openKeeper, openKept, readUnit, startSaving } from "./app/persist";
+import { DeviceStore } from "./device/store";
+import { SimTransport } from "./device/sim-transport";
 import { factoryState } from "./model/defaults";
 import { unitById } from "./model/units";
 
@@ -647,17 +649,21 @@ describe("the model the page opens on", () => {
     expect(firstLevel()?.getAttribute("aria-valuenow")).toBe("-9");
   });
 
-  it("opens on the model of the unit stored last, after another tab picked another model", async () => {
+  it("stops storing once another tab picks another model, and opens next on the model it picked", async () => {
     await openPage();
     await chooseModel("URX22");
-    // Another tab picks a URX44V, which keeps the model alone.
+    // Another tab picks a URX44V: a write of the record under a token of its own, which it tells the others.
     const now = (await keeper.read()) as Kept;
-    expect(await keeper.write(now.token, { ...now, model: "URX44V" })).toBe("written");
-    const edited = await nudgeLevel("URX22");
+    expect(await keeper.write(now.token, { ...now, token: "theirs", model: "URX44V" })).toBe("written");
+    const channel = new BroadcastChannel("urx-lcd-sim.state");
+    channel.postMessage("theirs");
+    channel.close();
+    await until("this tab to stop", () => /Another tab has stored the unit/.test(notice()?.textContent ?? ""));
+    await nudge();
+    expect((await keeper.read())?.token, "a change here is not stored over the pick").toBe("theirs");
 
     await openPage();
-    expect([modelSelect()?.value, lcdModel()]).toEqual(["URX22", "URX22 LCD"]);
-    expect(firstLevel()?.getAttribute("aria-valuenow"), "the URX22's level comes back").toBe(edited);
+    expect([modelSelect()?.value, lcdModel()]).toEqual(["URX44V", "URX44V LCD"]);
   });
 
   it("opens on a URX44V where the kept model is none the simulator has", async () => {
@@ -1093,7 +1099,8 @@ describe("an initialization after a start the browser refused to read the record
     expect(await urx44()).toEqual([null, "Live", "MYCARD", -5]);
   });
 
-  it("keeps a change made after a model picked with the read refused, the page left before the pick's own write landed", async () => {
+  it.each(["nothing", "a unit a version before IndexedDB kept"] as const)("keeps a change made after a model picked with the read refused over %s, the page left before the pick's own write landed", async (before) => {
+    if (before !== "nothing") window.localStorage.setItem(KEY, SAVED);
     await refusedStart("throws at once", false, 2);
     idb.hold();
     await chooseModel("URX44");
@@ -1104,6 +1111,35 @@ describe("an initialization after a start the browser refused to read the record
     Object.defineProperty(window, "indexedDB", { value: idb.factory, configurable: true, writable: true });
     await openPage();
     expect(readUnit(await keeper.read(), "URX44")?.["ch.ch1.level"], "CH 1 as the page left it").toBe(Number(shown));
+  });
+
+  it("leaves a model another tab picked after a page left its own pick, made with the read refused, still to be stored", async () => {
+    await refusedStart("throws at once", false);
+    await chooseModel("URX44");
+    // Another tab, open already and reading the record empty, picks a URX22 alone once this page has left.
+    const other = new DeviceStore();
+    await other.attach(new SimTransport(factoryState(unitById("URX22"))));
+    const otherKeeper = openKeeper(idb.factory) as Keeper;
+    const { kept: otherRead } = await openKept(otherKeeper);
+    leave(false);
+    const picking = startSaving(other, "URX22", 10, undefined, undefined, { keeper: otherKeeper, kept: otherRead, first: "model", tab: "other" });
+    await until("the other tab's pick", async () => (await keeper.read())?.model === "URX22");
+    picking.stop();
+    const theirs = (await keeper.read())?.token;
+    Object.defineProperty(window, "indexedDB", { value: idb.factory, configurable: true, writable: true });
+    await openPage();
+    expect([(await keeper.read())?.token, modelSelect()?.value]).toEqual([theirs, "URX22"]);
+  });
+
+  it("leaves a model an earlier version kept alone, put in after a page left its own pick made with the read refused", async () => {
+    await refusedStart("throws at once", false);
+    await chooseModel("URX44");
+    leave(false);
+    // An earlier version kept a model picked alone under the record's token, here none.
+    await keeper.write(undefined, { token: null, model: "URX22", unit: null });
+    Object.defineProperty(window, "indexedDB", { value: idb.factory, configurable: true, writable: true });
+    await openPage();
+    expect([(await keeper.read())?.model, modelSelect()?.value]).toEqual(["URX22", "URX22"]);
   });
 
   const scene01 = async (): Promise<unknown> => readUnit(await keeper.read(), "URX44V")?.["scene.Standard.1.title"];
@@ -1169,7 +1205,7 @@ describe("a change made just before another model is picked", () => {
     await chooseModel("URX22");
     await until("the notice", () => notice()?.hidden === false);
     expect(notice()?.textContent).toMatch(/were not kept/);
-    expect(await keeper.read(), "what the other tab stored stays").toMatchObject({ token: "theirs" });
+    expect(readUnit(await keeper.read(), "URX44V")?.["ch.ch1.level"], "what the other tab stored stays").toBe(-20);
   });
 
   it("says nothing where it was stored", async () => {

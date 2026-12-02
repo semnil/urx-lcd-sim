@@ -185,10 +185,10 @@ function unpack(values: Saved["values"], shared: unknown): Record<string, ParamV
 
 /**
  * What the browser holds: the unit as written, the model the simulator opens
- * as, and the token naming the write that left the unit as it is. A write of
- * the unit gives the record a new token; keeping a model alone keeps it. A token
- * of null is no unit written yet: nothing kept, a model kept alone, or what a
- * version before IndexedDB kept.
+ * as, and the token naming the write that left it as it is. Every write gives
+ * the record a new token, a model picked alone included. A token of null is
+ * no write of this kind yet: nothing kept, what a version before IndexedDB
+ * kept, or a model an earlier version kept alone.
  */
 export interface Kept {
   token: string | null;
@@ -207,8 +207,7 @@ export interface Keeper {
    * Put `next` in the record's place in one step with looking at it: only
    * where its token is still `basis` (null: no record), or over whatever it
    * holds where `basis` is undefined; where `whereNone` is set, only where no
-   * record holding a unit is kept, whatever its token: a record of a model
-   * alone holds nothing to lose.
+   * record is kept, whatever its token.
    */
   write: (basis: string | null | undefined, next: Kept, whereNone?: boolean) => Promise<Outcome>;
 }
@@ -272,7 +271,7 @@ export function openKeeper(factory: IDBFactory | undefined = window.indexedDB): 
         const got = records.get(RECORD);
         got.onsuccess = () => {
           const now = isKept(got.result) ? got.result.token : null;
-          if (whereNone ? isKept(got.result) && got.result.unit !== null : basis !== undefined && now !== basis) outcome = "moved";
+          if (whereNone ? isKept(got.result) : basis !== undefined && now !== basis) outcome = "moved";
           else records.put(next, RECORD);
         };
         tx.oncomplete = () => resolve(outcome);
@@ -423,7 +422,7 @@ export async function openKept(keeper: Keeper | null): Promise<Opened> {
       forget(key);
       continue;
     }
-    const next: Kept = { token: left.unit === null ? kept.token : token, model: left.model, unit: left.unit ?? kept.unit };
+    const next: Kept = { token, model: left.model, unit: left.unit ?? kept.unit };
     const outcome = await keeper.write(kept.token, next, whereNoneOf(left, kept));
     if (outcome === "refused") {
       carried ??= [key, left];
@@ -644,9 +643,10 @@ export function startSaving(
   /** The changes made since the start, and how many of them the last write took in. */
   let changes = 0;
   let written = 0;
-  /** Whether a write is under way, and the token of the unit it writes. */
+  /** Whether a write is under way, the token it writes, and whether it carries the unit. */
   let writing = false;
   let inFlight: string | null = null;
+  let unitInFlight = false;
   let flight: Promise<void> = Promise.resolve();
   let modelDue = from.first === "model";
   const initialized = from.first === "unit";
@@ -685,13 +685,15 @@ export function startSaving(
     const unitDue = pending !== undefined || (changes > written && !onConnectedUnit(store));
     if (!unitDue && !modelDue) return;
     const upTo = changes;
-    const next: Kept = { token: unitDue ? newToken() : basis, model, unit: unitDue ? (pending ?? text()) : unit };
+    const next: Kept = { token: newToken(), model, unit: unitDue ? (pending ?? text()) : unit };
     const first = basis === null;
     writing = true;
-    inFlight = unitDue ? next.token : null;
+    inFlight = next.token;
+    unitInFlight = unitDue;
     flight = keeper.write(over ? undefined : basis, next, none).then((outcome) => {
       writing = false;
       inFlight = null;
+      unitInFlight = false;
       if (ended) return;
       if (outcome === "moved") {
         elsewhere();
@@ -788,7 +790,7 @@ export function startSaving(
       if (ended) return;
       if (onConnectedUnit(store) && changes > written) writeConnected();
       if (!keeper) return;
-      const unitDue = queued !== null || (!onConnectedUnit(store) && (changes > written || inFlight !== null));
+      const unitDue = queued !== null || (!onConnectedUnit(store) && (changes > written || unitInFlight));
       if (!unitDue && !modelDue) return;
       try {
         window.localStorage.setItem(leftKey, JSON.stringify({ basis, inFlight, model, unit: unitDue ? (queued ?? text()) : null, at: Date.now(), whereNone: none } satisfies Left));
