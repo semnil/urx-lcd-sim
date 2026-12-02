@@ -1078,6 +1078,34 @@ describe("an initialization after a start the browser refused to read the record
     await until("the initialized unit to be stored", async () => readUnit(await keeper.read(), "URX44V")?.["ch.ch1.level"] === SHIPPED_LEVEL);
     expect(await scene01(), "scene 01 as the page stored it").toBeTruthy();
   });
+
+  it("writes what a page left of such an initialization, carried by a start that could not store it, over no record whose token is null", async () => {
+    await refusedStart("throws at once", false);
+    await initialize("current");
+    leave(false);
+    // The next start reads nothing stored and is refused the write that would take the page's initialization in.
+    Object.defineProperty(window, "indexedDB", { value: idb.factory, configurable: true, writable: true });
+    idb.refuse = true;
+    await openPage();
+    await until("the start's write of it to be refused", () => /not keeping the unit/.test(notice()?.textContent ?? ""));
+    idb.refuse = false;
+    await keeper.write(undefined, UNTOKENED);
+    await nudge();
+    await until("the write to find the record", () => /Another tab has stored the unit/.test(notice()?.textContent ?? ""));
+    expect(await untokened()).toEqual([null, "Live", "MYCARD", -5]);
+  });
+
+  it("keeps a change made while the initialization's own write was under way, the page left before that write landed", async () => {
+    await refusedStart("throws at once", false, 2);
+    await initialize("current", () => idb.hold());
+    const shown = await nudge();
+    leave(false);
+    idb.release();
+    await until("the initialized unit to be stored", async () => (await keeper.read()) !== null);
+    Object.defineProperty(window, "indexedDB", { value: idb.factory, configurable: true, writable: true });
+    await openPage();
+    expect(readUnit(await keeper.read(), "URX44V")?.["ch.ch1.level"], "CH 1 as the page left it").toBe(Number(shown));
+  });
 });
 
 describe("a change made just before another model is picked", () => {

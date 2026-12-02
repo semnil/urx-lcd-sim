@@ -385,6 +385,8 @@ export interface Opened {
   refused: boolean;
   /** Whether `kept` is a record the browser holds, rather than what a version before IndexedDB kept or nothing. */
   recorded: boolean;
+  /** Whether what `shown` carries is to be stored only where no record is kept. */
+  whereNone: boolean;
 }
 
 /**
@@ -404,11 +406,11 @@ export async function openKept(keeper: Keeper | null): Promise<Opened> {
     kept = read ?? legacy();
   } catch {
     const kept = legacy();
-    return { kept, shown: kept, carried: null, dropped: false, refused: true, recorded: false };
+    return { kept, shown: kept, carried: null, dropped: false, refused: true, recorded: false, whereNone: false };
   }
   let dropped = false;
   let carried: [string, Left] | null = null;
-  if (!keeper) return { kept, shown: kept, carried: null, dropped, refused: false, recorded };
+  if (!keeper) return { kept, shown: kept, carried: null, dropped, refused: false, recorded, whereNone: false };
   for (const [key, left] of leftBehind()) {
     const token = `${key}.${left.at}`;
     if (kept.token === token) {
@@ -421,7 +423,7 @@ export async function openKept(keeper: Keeper | null): Promise<Opened> {
       continue;
     }
     const next: Kept = { token: left.unit === null ? kept.token : token, model: left.model, unit: left.unit ?? kept.unit };
-    const outcome = await keeper.write(kept.token, next, left.whereNone === true);
+    const outcome = await keeper.write(kept.token, next, whereNoneOf(left, kept));
     if (outcome === "refused") {
       carried ??= [key, left];
       continue;
@@ -440,10 +442,19 @@ export async function openKept(keeper: Keeper | null): Promise<Opened> {
       }
     }
   }
-  if (!carried) return { kept, shown: kept, carried: null, dropped, refused: false, recorded };
+  if (!carried) return { kept, shown: kept, carried: null, dropped, refused: false, recorded, whereNone: false };
   const [key, left] = carried;
   const shown: Kept = { token: kept.token, model: left.model, unit: left.unit ?? kept.unit };
-  return { kept, shown, carried: key.slice(LEFT.length), dropped, refused: false, recorded };
+  return { kept, shown, carried: key.slice(LEFT.length), dropped, refused: false, recorded, whereNone: whereNoneOf(left, kept) };
+}
+
+/**
+ * Whether what a tab left is stored only where no record is kept: where it left
+ * an initialization so, unless the record is that tab's own write that was
+ * still under way as it left.
+ */
+function whereNoneOf(left: Left, kept: Kept): boolean {
+  return left.whereNone === true && (left.inFlight === null || kept.token !== left.inFlight);
 }
 
 /** The values the record holds for `model`, or nothing where it holds none of them. */
@@ -639,7 +650,7 @@ export function startSaving(
   let modelDue = from.first === "model";
   const initialized = from.first === "unit";
   /** Whether the unit is stored only where no record is kept, until a write of it is taken. */
-  let none = initialized && from.whereNone === true;
+  let none = (initialized || from.carried === true) && from.whereNone === true;
   let over = initialized && !none;
   let own: string | null = null;
   let ended = false;

@@ -465,7 +465,7 @@ describe("what a reload carries over", () => {
     const blocked: Keeper = { read: () => Promise.reject(new Error("storage is blocked")), write: () => Promise.resolve("refused") };
     const opened = await openKept(blocked);
     const nothing = { token: null, model: null, unit: null };
-    expect(opened, "a refused read is nothing stored, and told").toEqual({ kept: nothing, shown: nothing, carried: null, dropped: false, refused: true, recorded: false });
+    expect(opened, "a refused read is nothing stored, and told").toEqual({ kept: nothing, shown: nothing, carried: null, dropped: false, refused: true, recorded: false, whereNone: false });
     await expect(restore(store, MODEL, opened.kept)).resolves.toBeUndefined();
   });
 
