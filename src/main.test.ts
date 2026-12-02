@@ -916,7 +916,11 @@ describe("an initialization after a start the browser refused to read the record
    * database refused, `refusal` as given, until `lift` is called or, where
    * `refusedOpens` is given, after that many opens.
    */
-  async function refusedStart(refusal: "throws at once" | "reports an error", record = true, refusedOpens = Infinity): Promise<{ lift: () => void }> {
+  async function refusedStart(
+    refusal: "throws at once" | "reports an error",
+    record = true,
+    refusedOpens = Infinity,
+  ): Promise<{ lift: () => void }> {
     if (record) await keeper.write(undefined, { token: "theirs", model: "URX44V", unit: JSON.stringify({ version: 1, model: "URX44V", values: RECORD }) });
     let refusing = true;
     let opens = 0;
@@ -934,11 +938,12 @@ describe("an initialization after a start the browser refused to read the record
     return { lift: () => (refusing = false) };
   }
 
-  /** Confirm `operation` once its question has been up long enough to take a click, and wait for the unit to start again. */
-  async function initialize(operation: "current" | "reset"): Promise<void> {
+  /** Confirm `operation` once its question has been up long enough to take a click (`justBefore` running first), and wait for the unit to start again. */
+  async function initialize(operation: "current" | "reset", justBefore = (): void => {}): Promise<void> {
     const lcd = document.querySelector(".lcd");
     chooseDevice(operation);
     await pause(600);
+    justBefore();
     [...document.querySelectorAll<HTMLElement>(`.chrome-${operation} button`)].find((b) => b.textContent === "Initialize")!.click();
     await until("the unit to start again", () => document.querySelector(".lcd") !== lcd && firstLevel() !== null);
   }
@@ -983,6 +988,45 @@ describe("an initialization after a start the browser refused to read the record
     await until("the write to find the record", () => /Another tab has stored the unit/.test(notice()?.textContent ?? ""));
     expect(await stored()).toEqual([true, "Live", "MYCARD", -5]);
   });
+
+  /** Store scene 01 from SCENE LIST, as the glass does: [Store] on the row, then [OK] on its title. */
+  async function storeSceneOnGlass(): Promise<void> {
+    const glassButton = (text: string): HTMLElement | undefined =>
+      [...document.querySelectorAll<HTMLElement>(".lcd button, .lcd [role=button], .lcd .btn")].find((b) => (b.textContent ?? "").replace(/\s+/g, " ").includes(text));
+    glassButton("Initial Data")?.click();
+    await until("SCENE", () => glassButton("Scene List") !== undefined);
+    glassButton("Scene List")?.click();
+    await until("SCENE LIST", () => document.querySelector(".lcd .list-row") !== null);
+    [...document.querySelectorAll<HTMLElement>(".lcd .list-row")].find((r) => /^\s*01/.test(r.textContent ?? ""))?.click();
+    await flush();
+    [...document.querySelectorAll<HTMLElement>(".lcd .btn")].find((b) => b.textContent === "Store")?.click();
+    await until("the title sheet", () => document.querySelector(".pick-dialog-ok") !== null);
+    document.querySelector<HTMLElement>(".pick-dialog-ok")?.click();
+    await flush();
+    [...document.querySelectorAll<HTMLElement>(".dialog-actions .btn")].find((b) => b.textContent === "OK")?.click();
+    await until("scene 01 stored", () => [...document.querySelectorAll(".lcd .list-row")].some((r) => /^\s*01\S/.test((r.textContent ?? "").trim())));
+  }
+
+  it.each(["no record", "the record this page wrote"] as const)(
+    "keeps a scene stored on the page while its writes were refused, the refusal lifted just before [Initialize], over %s",
+    async (record) => {
+      const { lift } = await refusedStart("reports an error", false);
+      if (record === "the record this page wrote") {
+        // The page opens the database and writes; then the browser refuses its writes, the database still open.
+        lift();
+        await nudge();
+        await until("the page's write", async () => (await keeper.read().catch(() => null)) !== null);
+        idb.refuse = true;
+      }
+      await storeSceneOnGlass();
+      await initialize("current", () => {
+        lift();
+        idb.refuse = false;
+      });
+      await until("the initialized unit to be stored", async () => readUnit(await keeper.read(), "URX44V")?.["ch.ch1.level"] === SHIPPED_LEVEL);
+      expect(readUnit(await keeper.read(), "URX44V")?.["scene.Standard.1.title"], "scene 01 as the page stored it").toBeTruthy();
+    },
+  );
 });
 
 describe("a change made just before another model is picked", () => {

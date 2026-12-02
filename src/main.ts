@@ -97,7 +97,8 @@ async function leftInPlace(model: UnitModel, scenes: boolean, kept: Kept): Promi
  * Start `modelId` in `mount`: on opening the page with what the browser held
  * (`opened`), on a model `"picked"`, or after an initialization with the values
  * that operation leaves in place. `unread` says the page initialized was started
- * without the browser reading the record.
+ * without the browser reading the record, and `own` names the last write of it
+ * the browser took.
  */
 async function boot(
   modelId: ModelId,
@@ -107,6 +108,7 @@ async function boot(
   opened?: Opened,
   before: Settled = "kept",
   unread = false,
+  own: string | null = null,
 ): Promise<void> {
   disposeMounted?.();
   disposeMounted = null;
@@ -123,9 +125,10 @@ async function boot(
   // An initialization starts from the unit as it ships, then puts back what it leaves in place.
   if (!initialized) await restore(store, modelId, carries ? shown : kept);
   // A page started without the record never held the card and the scene memories
-  // the record keeps; where the browser reads the record now, those are the ones
-  // an initialization leaves in place.
-  const left = initialized && unread && !refused ? await leftInPlace(model, how === "current", kept) : retained;
+  // the record keeps; where the browser reads a record now that the page did not
+  // write itself, those are the ones an initialization leaves in place.
+  const recorded = initialized && unread && !refused && kept.unit !== null && (own === null || kept.token !== own);
+  const left = recorded ? await leftInPlace(model, how === "current", kept) : retained;
   for (const [path, value] of Object.entries(left)) await store.restore(path, value);
   // A banner over the top centre of the page that says what was lost before this
   // start, and how storing stands now. What was lost (the last changes before the
@@ -257,7 +260,7 @@ async function boot(
       ...(how === "current" ? sceneMemories(store) : {}),
     };
     const settled = how === "picked" ? await saving.settle() : "kept";
-    await boot(nextModel, mount, how, retained, undefined, settled, refused);
+    await boot(nextModel, mount, how, retained, undefined, settled, refused, saving.own());
     if (refocusModel) mount.querySelector<HTMLSelectElement>('[aria-label="Unit model"]')?.focus();
   };
   const closeDevice = (): void => {

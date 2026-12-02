@@ -562,6 +562,8 @@ export interface Saving {
   leave: () => void;
   /** Stop writing, dropping a change still waiting. */
   stop: () => void;
+  /** The token of this tab's last write the browser took, or nothing where it took none. */
+  own: () => string | null;
 }
 
 /** How a start of the unit stands to what the browser holds. */
@@ -624,6 +626,7 @@ export function startSaving(
   let modelDue = from.first === "model";
   const initialized = from.first === "unit";
   let over = initialized && !from.whereNone;
+  let own: string | null = null;
   let ended = false;
   /** Whether it stopped because another tab stored the unit, and whether the browser refused the last write. */
   let away = false;
@@ -675,6 +678,7 @@ export function startSaving(
         written = upTo;
         modelDue = false;
         over = false;
+        own = next.token;
         if (first) dropLegacy();
         forget(leftKey);
       }
@@ -765,5 +769,6 @@ export function startSaving(
       }
     },
     stop,
+    own: () => own,
   };
 }
