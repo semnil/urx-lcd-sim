@@ -1054,6 +1054,30 @@ describe("an initialization after a start the browser refused to read the record
     await openPage();
     expect(await untokened()).toEqual([null, "Live", "MYCARD", -5]);
   });
+
+  const scene01 = async (): Promise<unknown> => readUnit(await keeper.read(), "URX44V")?.["scene.Standard.1.title"];
+
+  it("keeps a scene stored on the page over a unit only a version before IndexedDB kept, the refusal lifted just before [Initialize]", async () => {
+    window.localStorage.setItem(KEY, SAVED);
+    const { lift } = await refusedStart("reports an error", false);
+    await storeSceneOnGlass();
+    await initialize("current", lift);
+    await until("the initialized unit to be stored", async () => readUnit(await keeper.read(), "URX44V")?.["ch.ch1.level"] === SHIPPED_LEVEL);
+    expect(await scene01(), "scene 01 as the page stored it").toBeTruthy();
+  });
+
+  it("keeps a scene stored on the page while the page's own write was still under way at [Initialize]", async () => {
+    const { lift } = await refusedStart("reports an error", false);
+    lift();
+    // The page's write of CH 1 is under way, held, as scene 01 is stored after it.
+    idb.hold();
+    await nudge();
+    await pause(500);
+    await storeSceneOnGlass();
+    await initialize("current", () => void pause(40).then(() => idb.release()));
+    await until("the initialized unit to be stored", async () => readUnit(await keeper.read(), "URX44V")?.["ch.ch1.level"] === SHIPPED_LEVEL);
+    expect(await scene01(), "scene 01 as the page stored it").toBeTruthy();
+  });
 });
 
 describe("a change made just before another model is picked", () => {

@@ -97,8 +97,8 @@ async function leftInPlace(model: UnitModel, scenes: boolean, kept: Kept): Promi
  * Start `modelId` in `mount`: on opening the page with what the browser held
  * (`opened`), on a model `"picked"`, or after an initialization with the values
  * that operation leaves in place. `unread` says the page initialized was started
- * without the browser reading the record, and `own` names the last write of it
- * the browser took.
+ * without the browser reading the record, and `own` names its last write the
+ * browser took and its write still under way.
  */
 async function boot(
   modelId: ModelId,
@@ -108,12 +108,12 @@ async function boot(
   opened?: Opened,
   before: Settled = "kept",
   unread = false,
-  own: string | null = null,
+  own: string[] = [],
 ): Promise<void> {
   disposeMounted?.();
   disposeMounted = null;
   leaveMounted = null;
-  const { kept, shown, carried, dropped, refused } = opened ?? (await openKept(keeper));
+  const { kept, shown, carried, dropped, refused, recorded } = opened ?? (await openKept(keeper));
   // Only the page's opening shows what a page left that the browser refused; a
   // model picked or a reset starts from the record, and what was left stays for later.
   const carries = how === "opened" && carried !== null;
@@ -127,8 +127,8 @@ async function boot(
   // A page started without the record never held the card and the scene memories
   // the record keeps; where the browser reads a record now that the page did not
   // write itself, those are the ones an initialization leaves in place.
-  const recorded = initialized && unread && !refused && kept.unit !== null && (own === null || kept.token !== own);
-  const left = recorded ? await leftInPlace(model, how === "current", kept) : retained;
+  const another = recorded && kept.unit !== null && (kept.token === null || !own.includes(kept.token));
+  const left = initialized && unread && !refused && another ? await leftInPlace(model, how === "current", kept) : retained;
   for (const [path, value] of Object.entries(left)) await store.restore(path, value);
   // A banner over the top centre of the page that says what was lost before this
   // start, and how storing stands now. What was lost (the last changes before the

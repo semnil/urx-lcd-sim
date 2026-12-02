@@ -383,6 +383,8 @@ export interface Opened {
   dropped: boolean;
   /** Whether the browser refused to read what it holds. */
   refused: boolean;
+  /** Whether `kept` is a record the browser holds, rather than what a version before IndexedDB kept or nothing. */
+  recorded: boolean;
 }
 
 /**
@@ -395,15 +397,18 @@ export interface Opened {
  */
 export async function openKept(keeper: Keeper | null): Promise<Opened> {
   let kept: Kept;
+  let recorded = false;
   try {
-    kept = (keeper && (await keeper.read())) ?? legacy();
+    const read = keeper ? await keeper.read() : null;
+    recorded = read !== null;
+    kept = read ?? legacy();
   } catch {
     const kept = legacy();
-    return { kept, shown: kept, carried: null, dropped: false, refused: true };
+    return { kept, shown: kept, carried: null, dropped: false, refused: true, recorded: false };
   }
   let dropped = false;
   let carried: [string, Left] | null = null;
-  if (!keeper) return { kept, shown: kept, carried: null, dropped, refused: false };
+  if (!keeper) return { kept, shown: kept, carried: null, dropped, refused: false, recorded };
   for (const [key, left] of leftBehind()) {
     const token = `${key}.${left.at}`;
     if (kept.token === token) {
@@ -425,16 +430,20 @@ export async function openKept(keeper: Keeper | null): Promise<Opened> {
     if (outcome === "written") {
       if (next.token !== null && next.token !== kept.token) announce(next.token);
       kept = next;
+      recorded = true;
     } else {
       const now = await keeper.read().catch(() => null);
       if (now?.token !== next.token) dropped = true;
-      if (now) kept = now;
+      if (now) {
+        kept = now;
+        recorded = true;
+      }
     }
   }
-  if (!carried) return { kept, shown: kept, carried: null, dropped, refused: false };
+  if (!carried) return { kept, shown: kept, carried: null, dropped, refused: false, recorded };
   const [key, left] = carried;
   const shown: Kept = { token: kept.token, model: left.model, unit: left.unit ?? kept.unit };
-  return { kept, shown, carried: key.slice(LEFT.length), dropped, refused: false };
+  return { kept, shown, carried: key.slice(LEFT.length), dropped, refused: false, recorded };
 }
 
 /** The values the record holds for `model`, or nothing where it holds none of them. */
@@ -566,8 +575,8 @@ export interface Saving {
   leave: () => void;
   /** Stop writing, dropping a change still waiting. */
   stop: () => void;
-  /** The token of this tab's last write the browser took, or nothing where it took none. */
-  own: () => string | null;
+  /** The tokens of this tab's last write the browser took and of its write still under way, where there are any. */
+  own: () => string[];
 }
 
 /** How a start of the unit stands to what the browser holds. */
@@ -776,6 +785,6 @@ export function startSaving(
       }
     },
     stop,
-    own: () => own,
+    own: () => [own, inFlight].filter((token): token is string => token !== null),
   };
 }
