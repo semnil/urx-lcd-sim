@@ -189,14 +189,15 @@ from that read, and the tab writes only where the record still holds the token o
 write. The look at the record and the write are one readwrite transaction, which the browser runs whole before any
 other tab's, so no tab writes over a unit another tab stored after what it read, even while it is still putting the
 unit back. A tab tells the others the token of each write on a `BroadcastChannel` named `urx-lcd-sim.state`. A model
-picked is a write like any other, under a token of its own, so a tab writing the unit stops once another tab picks a
-model, and each unit stored carries its own model. [Initialize All Memories] and [Initialize Current Memories] write their initialized unit over whatever the record holds.
+picked is a write like any other, under a token of its own. A tab that hears of a write and finds the record still
+holding the unit it holds, a model picked elsewhere, takes that write's token and goes on storing; each unit stored
+carries its own model. [Initialize All Memories] and [Initialize Current Memories] write their initialized unit over whatever the record holds.
 Where the browser refuses to read the record as either starts the unit again, the initialized unit is written only where
 no record is kept, as a change on a page started that way is. Where the page initialized was started without the
 browser reading the record, the card and the scene memories it leaves in place are the record's, read as it starts again.
 
-A tab that hears of another tab's write, or finds at its own write that the record has moved on, stops writing, so as
-not to write over the other tab's unit, and says so on the same banner, which, once closed, comes back at the next
+A tab that hears of another tab's write, or finds at its own write that the record has moved on, and finds a unit there
+other than the one it holds, stops writing, so as not to write over the other tab's unit, and says so on the same banner, which, once closed, comes back at the next
 change to the unit. It writes again once it starts again, on a reload, a switch of model or either initialization control. What a
 tab left on leaving the page is taken in by the next start only where the record still holds the token that tab read
 or wrote last, or the token of its write still under way; otherwise it is dropped, and that start says on the banner

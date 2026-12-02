@@ -623,7 +623,9 @@ export interface From {
  * or what this tab last wrote, in one step with looking at it. Once another tab
  * has written the unit, this tab stops writing, so as not to write over it,
  * and tells `onElsewhere`: at the first write that finds the record moved on,
- * or as soon as the other tab says it wrote. A write carries the model, which
+ * or as soon as the other tab says it wrote. Where the record still holds the
+ * unit this tab holds, a model picked in the other tab, it takes that write's
+ * token and goes on. A write carries the model, which
  * the simulator opens as next time; a model picked is kept the same way.
  *
  * A page that is going cannot wait for a write, so `leave` writes what is
@@ -705,7 +707,15 @@ export function startSaving(
       unitInFlight = false;
       if (ended) return;
       if (outcome === "moved") {
-        elsewhere();
+        void follow().then((followed) => {
+          if (!followed) {
+            elsewhere();
+            return;
+          }
+          const pending = queued ?? undefined;
+          queued = null;
+          write(pending);
+        });
         return;
       }
       refused = outcome === "refused";
@@ -759,6 +769,19 @@ export function startSaving(
     halt();
     off();
   };
+  /**
+   * Where another tab wrote the record over the unit this tab holds, a model
+   * picked there, the tab takes that write's token and goes on storing; where
+   * the unit is not the one it holds, or it stores only where no record is
+   * kept, it does not.
+   */
+  const follow = async (): Promise<boolean> => {
+    if (!keeper || none) return false;
+    const now = await keeper.read().catch(() => null);
+    if (ended || !now || now.unit !== unit) return false;
+    basis = now.token;
+    return true;
+  };
   const elsewhere = (): void => {
     if (ended) return;
     away = true;
@@ -767,7 +790,10 @@ export function startSaving(
   };
   // Every other tab's write reaches this one; this tab's own never does.
   channel?.addEventListener("message", (ev: MessageEvent) => {
-    if (ev.data !== basis && ev.data !== inFlight) elsewhere();
+    if (ev.data === basis || ev.data === inFlight) return;
+    void follow().then((followed) => {
+      if (!followed) elsewhere();
+    });
   });
   if (initialized) {
     try {
