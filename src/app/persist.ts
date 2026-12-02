@@ -158,26 +158,35 @@ function pack(values: Record<string, ParamValue>): Pick<Saved, "values" | "share
   return { values: out, shared };
 }
 
-/** The unit as the mirror holds it, from what `pack` wrote or from a unit stored before it. */
+/** What a scene memory naming a place in `shared` that holds no text keeps: text that reads as no mixer. */
+const MISSING_SHARED = "(a shared copy the record does not hold)";
+
+/**
+ * The unit as the mirror holds it, from what `pack` wrote or from a unit stored
+ * before it. A scene memory naming a place in `shared` that holds no text keeps
+ * `MISSING_SHARED`, so a recall of it changes nothing rather than taking it for
+ * a title stored alone.
+ */
 function unpack(values: Saved["values"], shared: unknown): Record<string, ParamValue> {
   const pool = Array.isArray(shared) ? shared : [];
-  const take = (value: unknown): ParamValue | undefined => {
+  const take = (path: string, value: unknown): ParamValue | undefined => {
     if (!isShared(value)) return value as ParamValue;
     const text: unknown = pool[value.shared];
-    return typeof text === "string" ? text : undefined;
+    if (typeof text === "string") return text;
+    return SCENE_STATE.test(path) ? MISSING_SHARED : undefined;
   };
   const out: Record<string, ParamValue> = {};
   for (const [path, value] of Object.entries(values)) {
     if (CARD_FILE.test(path) && typeof value === "object" && value !== null && !isShared(value)) {
       const file: Record<string, ParamValue> = {};
       for (const [p, v] of Object.entries(value)) {
-        const taken = take(v);
+        const taken = take(p, v);
         if (taken !== undefined) file[p] = taken;
       }
       out[path] = toJson(file);
       continue;
     }
-    const taken = take(value);
+    const taken = take(path, value);
     if (taken !== undefined) out[path] = taken;
   }
   return out;

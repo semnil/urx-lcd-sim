@@ -13,7 +13,10 @@ import { recallScene, storeScene } from "./scene";
 import { setSignalType } from "./stereo-link";
 import { setCueMode, toggleCue } from "./cue";
 import { LEVEL_MIN_DB } from "../ui/param-spec";
-import { toJson } from "../device/value-json";
+import { fromJson, toJson } from "../device/value-json";
+import type { ParamValue } from "../device/path";
+import { restore } from "../app/persist";
+import { type CardEntry, filePath, writeCard } from "../model/card";
 
 const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -704,6 +707,87 @@ describe("a recall puts back what the stored copy holds", () => {
       ]);
     });
   }
+
+  const UNREADABLE: ParamValue[] = [
+    "[]",
+    "[1]",
+    "{",
+    "42",
+    "null",
+    '{"ch.ch1.level":[1]}',
+    '{"ch.ch1.level":null}',
+    '{"ch.ch1.level":-9,"ch.ch1.name":{}}',
+    42,
+    0,
+    false,
+    true,
+  ];
+  it.each((["Standard", "Simple"] as const).flatMap((bank) => UNREADABLE.map((held) => [bank, held] as const)))(
+    "recalls nothing from a number in %s holding %j, which is no mixer: the mixer and the scene recalled stay",
+    async (bank, held) => {
+      const shell = await mount();
+      const store = shell.ctx.store;
+      await store.set(`scene.${bank}.1.title`, "unreadable");
+      await store.set(`scene.${bank}.1.state`, held);
+      await store.set("source.usb-main-a.digitalGain", -12);
+      await store.set("ch.ch1.level", -3);
+      const recalled = store.num("scene.current", -1);
+      await recallScene(shell.ctx, 1);
+      expect([store.num("source.usb-main-a.digitalGain", 0), store.num("ch.ch1.level", 0), store.num("scene.current", -1)]).toEqual([-12, -3, recalled]);
+    },
+  );
+
+  // A stored record names each scene memory's mixer by its place in `shared`.
+  const NAMED: [string, string[], number, number][] = [
+    ["a place holding nothing", [], -3, 0],
+    ["the place holding its mixer", [toJson({ "ch.ch1.level": -9 })], -9, 1],
+  ];
+  const unitText = (values: Record<string, unknown>, shared: string[]): string => JSON.stringify({ version: 1, model: "URX44V", values, shared });
+
+  it.each(NAMED)("recalls a scene memory a stored record names by %s as that place has it", async (_, shared, level, current) => {
+    const shell = await mount();
+    const store = shell.ctx.store;
+    await store.set("ch.ch1.level", -3);
+    // A value that is no scene memory, naming a place that holds nothing, is not put back.
+    const values = { "scene.Standard.1.title": "Live", "scene.Standard.1.state": { shared: 0 }, "ch.ch1.level": { shared: 5 } };
+    await restore(store, "URX44V", { token: null, model: "URX44V", unit: unitText(values, shared) });
+    expect(store.get<ParamValue>("ch.ch1.level", 0), "CH 1 as it was").toBe(-3);
+    await recallScene(shell.ctx, 1);
+    expect([store.num("ch.ch1.level", 0), store.num("scene.current", -1)]).toEqual([level, current]);
+  });
+
+  it.each(NAMED)("recalls a scene memory a settings file on the card in a stored record names by %s as that place has it", async (_, shared, level, current) => {
+    const shell = await mount();
+    const store = shell.ctx.store;
+    const entry: CardEntry = { name: "Live.urxf", kind: "data", seconds: 0, tracks: 0, stamp: "", dir: "/" };
+    await writeCard(store, [entry]);
+    const file = { "scene.Standard.1.title": "Live", "scene.Standard.1.state": { shared: 0 } };
+    await restore(store, "URX44V", { token: null, model: "URX44V", unit: unitText({ "sd.card": store.str("sd.card", ""), [filePath(entry)]: file }, shared) });
+    await applySettings(store, fromJson(store.str(filePath(entry), "")) as Record<string, ParamValue>);
+    await store.set("ch.ch1.level", -3);
+    await store.set("scene.current", 0);
+    await recallScene(shell.ctx, 1);
+    expect([store.num("ch.ch1.level", 0), store.num("scene.current", -1)]).toEqual([level, current]);
+  });
+
+  it("recalls a stored copy holding an infinite ratio, which is a mixer", async () => {
+    const shell = await mount();
+    const store = shell.ctx.store;
+    await store.set("scene.Standard.1.title", "top");
+    await store.set("scene.Standard.1.state", toJson({ "ch.ch1.level": -9, "ch.ch1.ssmcs.comp.ratio": Number.POSITIVE_INFINITY }));
+    await recallScene(shell.ctx, 1);
+    expect([store.num("ch.ch1.level", 0), store.num("ch.ch1.ssmcs.comp.ratio", 0), store.num("scene.current", -1)]).toEqual([-9, Number.POSITIVE_INFINITY, 1]);
+  });
+
+  it("still marks a number holding a title and no stored copy as recalled, and puts nothing back", async () => {
+    const shell = await mount();
+    const store = shell.ctx.store;
+    await store.set("scene.Standard.1.title", "a title alone");
+    await store.set("ch.ch1.level", -3);
+    expect(store.num("scene.current", -1), "another scene recalled before").not.toBe(1);
+    await recallScene(shell.ctx, 1);
+    expect([store.num("ch.ch1.level", 0), store.num("scene.current", -1)]).toEqual([-3, 1]);
+  });
 });
 
 describe("what SCENE LIST's rows tell assistive technology", () => {

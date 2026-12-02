@@ -176,11 +176,14 @@ function statePath(bank: string, no: number): string {
  * copy. A source whose digital gain the scene does not name comes back to 0 dB,
  * a BALANCE it does not name to the centre, and a GATE, COMP or DUCKER time or an
  * SSMCS frequency, Attack or Release it holds off its stops on the stop nearest it.
- * A value the unit does not hold is not put back.
+ * A value the unit does not hold is not put back. A number whose stored copy
+ * cannot be read as a mixer is not recalled: the mixer and the scene marked as
+ * recalled stay as they are.
  */
 export async function recallScene(ctx: AppContext, no: number): Promise<void> {
   const bank = storedBank(ctx, no);
   const state = bank ? readScene(ctx.store, statePath(bank, no)) : isFactoryLocked(no) ? shippedScene(ctx.model, isPreset(no) ? no - PRESET_BASE : 0) : undefined;
+  if (bank && !state && ctx.store.get<ParamValue>(statePath(bank, no), "") !== "") return;
   const pairs = pairStates(ctx);
   if (state) await applyScene(ctx.store, withoutKept(ctx, onSsmcsStops(onDynamicsTimeStops(onPitchMidiControl(asPutBack(ctx.store, onlyHeld(ctx.model, state)))))));
   followRecall(ctx, pairs);
