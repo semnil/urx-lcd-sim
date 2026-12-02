@@ -196,8 +196,8 @@ Where the browser refuses to read the record as either starts the unit again, th
 no record is kept, as a change on a page started that way is. Where the page initialized was started without the
 browser reading the record, the card and the scene memories it leaves in place are the record's, read as it starts again.
 
-A tab that hears of another tab's write, or finds at its own write that the record has moved on, stops writing, so as
-not to write over the other tab's unit, and says so on the same banner, which, once closed, comes back at the next
+A tab that hears of another tab's write, or finds at its own write that the record has moved on, and finds a unit there
+other than the one it holds, stops writing, so as not to write over the other tab's unit, and says so on the same banner, which, once closed, comes back at the next
 change to the unit. It writes again once it starts again, on a reload, a switch of model or either initialization control. What a
 tab left on leaving the page is taken in by the next start only where the record still holds the token that tab read
 or wrote last, or the token of its write still under way; otherwise it is dropped, and that start says on the banner

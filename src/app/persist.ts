@@ -623,7 +623,9 @@ export interface From {
  * or what this tab last wrote, in one step with looking at it. Once another tab
  * has written the unit, this tab stops writing, so as not to write over it,
  * and tells `onElsewhere`: at the first write that finds the record moved on,
- * or as soon as the other tab says it wrote. A write carries the model, which
+ * or as soon as the other tab says it wrote. Where the record still holds the
+ * unit this tab holds, a model picked in the other tab, it takes that write's
+ * token and goes on. A write carries the model, which
  * the simulator opens as next time; a model picked is kept the same way.
  *
  * A page that is going cannot wait for a write, so `leave` writes what is
