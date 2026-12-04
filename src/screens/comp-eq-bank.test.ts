@@ -503,4 +503,36 @@ describe("the EQ screen's readout bar", () => {
     await open(shell, "ch.eq", "ch1");
     expect(labels(shell)).toEqual(want);
   });
+
+  // The unit's knob takes a band's Q a twelfth of an octave a detent, and down to a wider bell turned to the right.
+  it("turns a band's Q down the stops of twelve an octave, the way the unit's knob turns it", async () => {
+    const { shell, store } = await mount();
+    await store.set("ui.eqBand", "lowMid");
+    await open(shell, "channel-view", "ch1");
+    await open(shell, "ch.eq", "ch1");
+    const q = (): HTMLElement | undefined =>
+      [...shell.root.querySelectorAll<HTMLElement>(".knob-cell")].find((c) => c.querySelector(".knob-cell-label")?.textContent === "L-MID Q");
+    const turn = async (key: string, times = 1): Promise<string[]> => {
+      const read: string[] = [];
+      for (let i = 0; i < times; i++) {
+        q()?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+        await flush();
+        read.push(q()?.querySelector(".knob-cell-value")?.textContent ?? "");
+      }
+      return read;
+    };
+    expect(q()?.querySelector(".knob-cell-value")?.textContent).toBe("0.71");
+    expect(await turn("ArrowRight", 4), "a detent to the right, a stop wider").toEqual(["0.67", "0.63", "0.59", "0.56"]);
+    expect(await turn("ArrowLeft", 11), "and to the left, a stop narrower").toEqual(
+      ["0.59", "0.63", "0.67", "0.71", "0.75", "0.79", "0.84", "0.89", "0.94", "1.00", "1.06"],
+    );
+    expect(store.num("ch.ch1.eq.lowMid.q", 0), "the value kept is the stop shown").toBe(1.06);
+    expect([...(await turn("Home")), ...(await turn("End"))], "the travel starts at the narrowest").toEqual(["16.00", "0.50"]);
+    expect([q()?.getAttribute("aria-valuemin"), q()?.getAttribute("aria-valuemax")]).toEqual(["0.5", "16"]);
+
+    // A value the stops do not hold, as a scene the unit saved can carry, turns a stop on from the stop nearest it.
+    await store.set("ch.ch1.eq.lowMid.q", 0.7);
+    await flush();
+    expect([...(await turn("ArrowRight")), ...(await turn("ArrowLeft"))]).toEqual(["0.67", "0.71"]);
+  });
 });

@@ -27,7 +27,7 @@ import { type SsmcsBand, ssmcsBand, ssmcsEqResponse } from "../model/channel-eq"
 import { aimed, el, formatHz, hzUnit, setPressed, writing } from "../ui/dom";
 import { Icons } from "../ui/icons";
 import type { NumericSpec } from "../ui/param-spec";
-import { compRatioSpec, fineGainSpec, freqSpec, round, steps, stopsTravel } from "../ui/param-spec";
+import { Q_STOPS, compRatioSpec, fineGainSpec, freqSpec, round, steps, stopsTravel } from "../ui/param-spec";
 import { attachDrag, knobControl, markFocus, meter, pickerGrid, pickerSheet, pulldown, toggle, valueBox } from "../ui/widgets";
 import {
   NS,
@@ -62,8 +62,6 @@ import type { ScreenBody, ScreenDef } from "./types";
 const DRIVE_STOPS = steps(201, (i) => round(i / 20, 2));
 /** The Sweet Spot Data's own scale: one stop per point between its five settings. */
 const MORPHING_STOPS = steps(121, (i) => i);
-/** The bell's width, from wide open to its narrowest. */
-const Q_STOPS = steps(61, (i) => round(0.5 * 32 ** (i / 60), 2));
 /** The R40 series of preferred numbers: forty to a decade, each to three figures. */
 const R40 = [
   1, 1.06, 1.12, 1.18, 1.25, 1.32, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2, 2.12, 2.24, 2.36, 2.5, 2.65, 2.8, 3,

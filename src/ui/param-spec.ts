@@ -104,6 +104,13 @@ export const steps = (count: number, at: (i: number) => number): number[] => Arr
 export const round = (v: number, digits: number): number => Number(v.toFixed(digits));
 
 /**
+ * A bell's width, from wide open to its narrowest: twelve stops an octave of Q, 0.50 to 16.00, each to two
+ * places (0.71 is the sixth stop below 1). The unit's knob steps an EQ band's Q through these (confirmed on a
+ * URX44V: CH 1's L-MID Q read 0.56, 0.59, 0.63, 0.67, 0.71, 0.75, 0.79, 0.84, 0.89, 0.94, 1.00 and 1.06 a detent apart).
+ */
+export const Q_STOPS = steps(61, (i) => round(0.5 * 2 ** (i / 12), 2));
+
+/**
  * The rotary's travel, in degrees clockwise from 12 o'clock. The track leaves a
  * gap centred on the bottom, so its two ends sit at the same height.
  */
