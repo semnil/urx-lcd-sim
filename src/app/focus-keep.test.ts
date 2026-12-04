@@ -6,7 +6,7 @@ import { factoryState } from "../model/defaults";
 import { unitById } from "../model/units";
 import { buildRegistry } from "../screens";
 import type { ScreenDef } from "../screens/types";
-import { el } from "../ui/dom";
+import { aimed, el } from "../ui/dom";
 import { Shell } from "./shell";
 import { spoken } from "../ui/spoken";
 
@@ -562,6 +562,31 @@ describe("the focus through a redraw", () => {
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     await flush();
     expect([shell.ctx.nav.current.id, document.activeElement?.getAttribute("aria-label")], "HOME's microSD icon, dotted").toEqual(["home", "microSD, recording"]);
+  });
+
+  it("goes back onto no control where two now open the screen and neither is the one that opened it by name or place", async () => {
+    const twins: ScreenDef = {
+      id: "twins",
+      toolbar: "sub",
+      build: (ctx) => {
+        // Coming back, the two trade places and take a mark, as the recorder marks the control that opened its screen.
+        const marked = ctx.store.bool("ui.twinsMarked", false);
+        const pair = ["A", "B"].map((label) =>
+          el("button", { class: marked ? "twin is-marked marked" : "twin", attrs: { "aria-label": marked ? `${label}*` : label }, onTap: aimed(() => ctx.nav.push({ id: "setup" }), { kind: "screen", id: "setup" }) }),
+        );
+        return { main: el("div", { children: marked ? pair.reverse() : pair }) };
+      },
+    };
+    const shell = await mount(buildRegistry().register(twins));
+    shell.ctx.nav.push({ id: "twins" });
+    await flush();
+    shell.root.querySelector<HTMLElement>('.twin[aria-label="A"]')?.focus();
+    await press("Enter");
+    expect(shell.ctx.nav.current.id).toBe("setup");
+    await shell.ctx.store.set("ui.twinsMarked", true);
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await flush();
+    expect([shell.ctx.nav.current.id, shell.root.contains(document.activeElement)]).toEqual(["twins", false]);
   });
 
   it("goes back onto the toolbar button that opened a top-level screen", async () => {

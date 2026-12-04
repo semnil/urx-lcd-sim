@@ -330,4 +330,127 @@ describe("a pressed control", () => {
     window.dispatchEvent(new Event("blur"));
     expect([banded.classList.contains("is-pressed"), second.classList.contains("is-pressed")]).toEqual([false, false]);
   });
+
+  describe("taken by a mouse near its top", () => {
+    /** The pointer capture the browser keeps, which jsdom has none of: by pointer, the element holding it. */
+    const captures = new Map<number, Element>();
+    const proto = Element.prototype as unknown as Record<string, unknown>;
+    const kept = { set: proto["setPointerCapture"], has: proto["hasPointerCapture"], release: proto["releasePointerCapture"] };
+    afterEach(() => {
+      captures.clear();
+      proto["setPointerCapture"] = kept.set;
+      proto["hasPointerCapture"] = kept.has;
+      proto["releasePointerCapture"] = kept.release;
+    });
+    const withCapture = (refuse = false): void => {
+      proto["setPointerCapture"] = function (this: Element, id: number): void {
+        if (refuse) throw new DOMException("No active pointer", "NotFoundError");
+        captures.set(id, this);
+      };
+      proto["hasPointerCapture"] = function (this: Element, id: number): boolean {
+        return captures.get(id) === this;
+      };
+      proto["releasePointerCapture"] = function (this: Element, id: number): void {
+        if (captures.get(id) === this) captures.delete(id);
+      };
+    };
+    /** The banded control's box at rest: 100 by 50 from the top left of the window. */
+    const atRest = (node: HTMLElement): void => {
+      node.getBoundingClientRect = () => new DOMRect(0, 0, 100, 50);
+    };
+    const pointer = (type: string, node: EventTarget, x: number, y: number, pointerType = "mouse"): void => {
+      node.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, pointerType, clientX: x, clientY: y }));
+    };
+
+    it("holds the pointer while it stands in the box the control had at rest, and takes it back on return", () => {
+      withCapture();
+      const { banded } = mount();
+      atRest(banded);
+      pointer("pointerdown", banded.firstElementChild!, 50, 2);
+      expect(captures.get(1), "taken at the press").toBe(banded);
+      pointer("pointermove", window, 50, 80);
+      expect(captures.has(1), "let go below the box").toBe(false);
+      pointer("pointermove", window, 50, 2);
+      expect(captures.get(1), "taken again on return").toBe(banded);
+      pointer("pointerup", window, 50, 2);
+    });
+
+    it("answers no click once let go outside the box, and the next click as ever", async () => {
+      withCapture();
+      const { banded } = mount();
+      atRest(banded);
+      let clicks = 0;
+      banded.addEventListener("click", () => clicks++);
+      pointer("pointerdown", banded.firstElementChild!, 50, 2);
+      pointer("pointermove", window, 150, 80);
+      pointer("pointerup", window, 150, 80);
+      banded.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      expect(clicks, "the click an engine still sends to it").toBe(0);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      banded.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      expect(clicks, "a later click").toBe(1);
+      pointer("pointerdown", banded.firstElementChild!, 50, 2);
+      pointer("pointerup", window, 50, 2);
+      banded.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      expect(clicks, "a click after a release inside").toBe(2);
+    });
+
+    it("keeps the pointer through moves inside the box, and takes it back only while the control stands on the glass", () => {
+      withCapture();
+      const { banded } = mount();
+      atRest(banded);
+      pointer("pointerdown", banded.firstElementChild!, 50, 2);
+      pointer("pointermove", window, 60, 10);
+      expect(captures.get(1), "a move inside").toBe(banded);
+      pointer("pointermove", window, 50, 80);
+      banded.remove();
+      pointer("pointermove", window, 50, 2);
+      expect(captures.has(1), "a control taken off the glass").toBe(false);
+      pointer("pointerup", window, 50, 2);
+    });
+
+    it("answers no click after either of two releases outside it before the page runs anything else", async () => {
+      withCapture();
+      const { banded } = mount();
+      atRest(banded);
+      let clicks = 0;
+      banded.addEventListener("click", () => clicks++);
+      for (let i = 0; i < 2; i++) {
+        pointer("pointerdown", banded.firstElementChild!, 50, 2);
+        pointer("pointermove", window, 150, 80);
+        pointer("pointerup", window, 150, 80);
+      }
+      banded.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      banded.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      expect(clicks).toBe(1);
+    });
+
+    it("sinks and takes nothing for a press sent from words rather than an element", () => {
+      withCapture();
+      const { banded } = mount();
+      const words = banded.firstElementChild!.appendChild(document.createTextNode("ON"));
+      pointer("pointerdown", words, 50, 2);
+      expect([banded.classList.contains("is-pressed"), captures.size]).toEqual([false, 0]);
+    });
+
+    it("takes no pointer a touch presses with, one another element took, or one the browser will not give", () => {
+      withCapture();
+      const { banded, root } = mount();
+      atRest(banded);
+      pointer("pointerdown", banded.firstElementChild!, 50, 2, "touch");
+      expect(captures.has(1), "a touch").toBe(false);
+      pointer("pointerup", window, 50, 2, "touch");
+      root.addEventListener("pointerdown", () => captures.set(1, root), { capture: true, once: true });
+      pointer("pointerdown", banded.firstElementChild!, 50, 2);
+      expect(captures.get(1), "taken by the box around it").toBe(root);
+      pointer("pointerup", window, 50, 2);
+      captures.clear();
+      withCapture(true);
+      pointer("pointerdown", banded.firstElementChild!, 50, 2);
+      pointer("pointermove", window, 50, 80);
+      expect([captures.size, banded.classList.contains("is-pressed")], "refused, and still down").toEqual([0, true]);
+      pointer("pointerup", window, 50, 80);
+    });
+  });
 });
