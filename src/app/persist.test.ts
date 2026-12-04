@@ -624,6 +624,68 @@ describe("what a reload carries over", () => {
     expect(await keeper.read()).toEqual(next);
   });
 
+  it.each(["deleted", "closed"] as const)("opens its database again for the next write once the connection is %s", async (how) => {
+    const next: Kept = { token: "t", model: MODEL, unit: null };
+    expect(await keeper.write(undefined, next)).toBe("written");
+    idb.lose("urx-lcd-sim", how);
+    expect(await keeper.write(undefined, next), "the next write").toBe("written");
+    expect(await keeper.read(), "read back from the database opened again").toEqual(next);
+  });
+
+  it("writes where no record is kept, whatever token the write names", async () => {
+    const next: Kept = { token: "t", model: MODEL, unit: null };
+    expect(await keeper.write("gone", next)).toBe("written");
+    expect(await keeper.write("other", { ...next, token: "u" }), "a record kept under another token").toBe("moved");
+  });
+
+  it("opens as ever where the database was let go before anything opened it", async () => {
+    idb.lose("urx-lcd-sim", "closed");
+    expect(await keeper.write(undefined, { token: "t", model: MODEL, unit: null })).toBe("written");
+  });
+
+  it("leaves the open that took a connection's place alone when the old connection says late that it closed", async () => {
+    const requests: IDBOpenDBRequest[] = [];
+    const factory = {
+      open: (name: string, version?: number): IDBOpenDBRequest => {
+        const request = idb.factory.open(name, version);
+        requests.push(request);
+        return request;
+      },
+    } as unknown as IDBFactory;
+    const watched = openKeeper(factory) as Keeper;
+    const next: Kept = { token: "t", model: MODEL, unit: null };
+    expect(await watched.write(undefined, next)).toBe("written");
+    idb.lose("urx-lcd-sim", "deleted");
+    expect(await watched.write(undefined, next), "the next write, on a connection opened again").toBe("written");
+    const first = requests[0]?.result as IDBDatabase;
+    first.onclose?.call(first, new Event("close"));
+    expect(await watched.write(undefined, { ...next, token: "u" }), "the write after the late word").toBe("written");
+    expect(requests.length, "no third open").toBe(2);
+  });
+
+  it("refuses a write and rejects a read on a connection closed without telling it", async () => {
+    const next: Kept = { token: "t", model: MODEL, unit: null };
+    expect(await keeper.write(undefined, next)).toBe("written");
+    idb.lose("urx-lcd-sim", "closed unannounced");
+    expect(await keeper.write(undefined, next)).toBe("refused");
+    await expect(keeper.read()).rejects.toMatchObject({ name: "InvalidStateError" });
+  });
+
+  it("settles as refused, and writes again on the next change, where the keeper's write throws", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const store = await unit();
+    let throwing = true;
+    const write: Keeper["write"] = (...args) => (throwing ? Promise.reject(new Error("closing")) : keeper.write(...args));
+    const tab = await start(store, MODEL, { keeper: { read: keeper.read, write } });
+    await store.set("ch.ch1.level", -9);
+    expect(await tab.saving.settle()).toBe("refused");
+    throwing = false;
+    await store.set("ch.ch1.level", -8);
+    expect(await tab.saving.settle()).toBe("kept");
+    expect(tab.took).toEqual([false, true]);
+    expect((await stored())?.["ch.ch1.level"]).toBe(-8);
+  });
+
   it("opens on nothing stored where the browser refuses to touch its local storage", async () => {
     const blocked = vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
       throw new DOMException("The browser blocks storage", "SecurityError");

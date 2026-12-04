@@ -292,6 +292,18 @@ describe("[Initialize All Memories]", () => {
     ]);
   });
 
+  it.each(["reset", "current"] as const)("takes the %s question back as [Cancel] does once the focus moves out of [Device], leaving the focus where it moved", async (operation) => {
+    const app = await open(SAVED);
+    chooseDevice(operation);
+    expect(app.querySelector(".chrome-reset-ask"), "it asks").not.toBeNull();
+    const setup = app.querySelector<HTMLElement>('.lcd .icon-btn[aria-label="SETUP"]')!;
+    setup.focus();
+    await flush();
+    expect(app.querySelector(".chrome-reset-ask"), "the question is gone").toBeNull();
+    expect(document.activeElement, "the focus stays where it moved").toBe(setup);
+    expect(window.localStorage.getItem(KEY), "the unit is still stored").toBe(SAVED);
+  });
+
   it("leaves Escape alone on [Device] while it asks nothing", async () => {
     await open(SAVED);
     const ask = deviceControl();
@@ -853,7 +865,7 @@ describe("a browser that does not take the unit", () => {
     await until("the notice to go", () => notice()?.hidden === true);
   });
 
-  it("closes on [Close], and comes back at the next write the browser refuses", async () => {
+  it("closes on [Close], stays closed while the browser refuses the same unit again, and comes back at a refused write of a later change", async () => {
     await openPage();
     const allow = refuseWrites();
     try {
@@ -861,6 +873,10 @@ describe("a browser that does not take the unit", () => {
       await until("the notice", () => notice()?.hidden === false);
       noticeClose().click();
       expect(notice()?.hidden, "closed").toBe(true);
+      const before = idb.refusals;
+      // The page writes the refused unit again every 400 ms.
+      await until("the unit written again and refused", () => idb.refusals >= before + 2);
+      expect(notice()?.hidden, "the writes made again leave it closed").toBe(true);
       await nudge();
       await until("the notice again", () => notice()?.hidden === false);
     } finally {
@@ -888,6 +904,46 @@ describe("a browser that does not take the unit", () => {
     } finally {
       allow();
     }
+  });
+});
+
+describe("a database the browser lets go of while the page is open", () => {
+  it.each(["deleted", "closed"] as const)("keeps the model selector working, and stores the unit, after the database is %s", async (how) => {
+    await openPage();
+    await chooseModel("URX44");
+    idb.lose("urx-lcd-sim", how);
+    await chooseModel("URX22");
+    await chooseModel("URX44V");
+    expect([modelSelect()?.disabled, deviceControl().getAttribute("aria-disabled")], "the selector and [Device] are back").toEqual([false, null]);
+    await nudgeLevel("URX44V");
+  });
+
+  it.each(["deleted", "closed"] as const)("stores a change made after the database is %s on the same page, and says no other tab stored the unit", async (how) => {
+    await openPage();
+    await nudgeLevel("URX44V");
+    idb.lose("urx-lcd-sim", how);
+    await nudgeLevel("URX44V");
+    expect(notice()?.hidden, "nothing to tell").toBe(true);
+  });
+
+  it.each(["deleted", "closed"] as const)("brings back a change made after the database is %s that the page left before writing it", async (how) => {
+    await openPage();
+    await nudgeLevel("URX44V");
+    idb.lose("urx-lcd-sim", how);
+    const level = await nudge();
+    await openPage();
+    expect(shownLevel()).toBe(level);
+    expect(notice()?.textContent ?? "", "nothing was dropped").not.toMatch(/Another tab|not kept/);
+  });
+
+  it.each(["deleted", "closed"] as const)("keeps a change made after the database is %s through a model picked before it was written", async (how) => {
+    await openPage();
+    await nudgeLevel("URX44V");
+    idb.lose("urx-lcd-sim", how);
+    const level = await nudge();
+    await chooseModel("URX22");
+    await chooseModel("URX44V");
+    expect(shownLevel()).toBe(level);
   });
 });
 

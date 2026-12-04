@@ -138,8 +138,9 @@ async function boot(
   // until a write is taken again; another tab having stored the unit, until the
   // unit starts again; the browser giving the simulator nowhere to keep it. It
   // lies over the page, so showing it moves nothing else. [×] or Escape closes
-  // it; the browser's refusal brings it back at the next write it refuses, the
-  // other tab at the next change to the unit.
+  // it; the browser's refusal brings it back at the next write it refuses that
+  // carries a change made after the banner was closed, the other tab at the next
+  // change to the unit.
   const noticeText = el("p", { attrs: { role: "status" } });
   const notice = el("div", {
     class: "chrome-notice",
@@ -155,6 +156,8 @@ async function boot(
   });
   notice.hidden = true;
   let storedElsewhere = false;
+  /** The store's revision when the refusal was closed, until a write carrying a later change is refused. */
+  let refusalClosedAt: number | null = null;
   let lost: string[] = [];
   let now: string | null = null;
   const render = (): void => {
@@ -167,6 +170,7 @@ async function boot(
   };
   const closeNotice = (): void => {
     const hadFocus = notice.contains(document.activeElement);
+    if (now === UNKEPT_TEXT) refusalClosedAt = store.revision;
     lost = [];
     notice.hidden = true;
     if (hadFocus) modelSelect.focus();
@@ -180,9 +184,13 @@ async function boot(
     undefined,
     (taken) => {
       if (!taken) {
+        // The writes made again with nothing changed since the refusal was closed leave it closed.
+        if (refusalClosedAt === store.revision) return;
+        refusalClosedAt = null;
         showNotice(UNKEPT_TEXT);
         return;
       }
+      refusalClosedAt = null;
       if (now === UNKEPT_TEXT || now === NO_STORE_TEXT) now = null;
       lost = lost.filter((text) => text !== CARRIED_TEXT);
       render();
@@ -380,8 +388,9 @@ async function boot(
   document.addEventListener("pointerdown", dismissDevice);
   deviceBox.addEventListener("focusout", (ev) => {
     if (ev.relatedTarget instanceof Node && deviceBox.contains(ev.relatedTarget)) return;
+    // The menu and either question close as the focus moves outside Device, the question as [Cancel] closes it.
     queueMicrotask(() => {
-      if (active !== "menu" || deviceBox.contains(document.activeElement)) return;
+      if (active === null || active === "starting" || deviceBox.contains(document.activeElement)) return;
       active = null;
       drawDevice();
     });

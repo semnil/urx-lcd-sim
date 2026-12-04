@@ -1,30 +1,41 @@
 // Hand the unit's meters and clock to the parts of the glass that read them.
 //
-// One unit is mounted on a page at a time: the meters and the clock read
-// whatever unit was handed over last, until its release puts the simulated
-// unit's back.
+// The meters and the clock read whatever unit was handed over last and is not
+// released yet. Releasing it puts back the one handed over before it, or the
+// simulated unit's where none is left.
 
 import type { UnitServices } from "../device/unit";
 import { setClockSource } from "../model/clock";
 import { setClipSafeSource, setMeterSource } from "../screens/meters";
 
-/** Make `unit`'s meters and clock the ones the glass reads. Returns the release. */
-export function useUnit(unit: UnitServices): () => void {
-  const levels = unit.levels;
-  if (levels.kind === "device") {
+/** The units handed over and not released, each in a holder of its own, the last one handed over at the end. */
+const handed: { unit: UnitServices }[] = [];
+
+/** Make `unit`'s meters and clock, or the simulated unit's for none, the ones the glass reads. */
+function read(unit: UnitServices | undefined): void {
+  const levels = unit?.levels;
+  if (levels?.kind === "device") {
     setMeterSource(levels.read);
     setClipSafeSource((n) => levels.clipSafe(n));
   } else {
     setMeterSource(null);
     setClipSafeSource(null);
   }
-  setClockSource(unit.clock);
+  setClockSource(unit?.clock ?? null);
+}
+
+/** Make `unit`'s meters and clock the ones the glass reads. Returns the release. */
+export function useUnit(unit: UnitServices): () => void {
+  const entry = { unit };
+  handed.push(entry);
+  read(unit);
   let released = false;
   return () => {
     if (released) return;
     released = true;
-    setMeterSource(null);
-    setClipSafeSource(null);
-    setClockSource(null);
+    const at = handed.indexOf(entry);
+    const last = at === handed.length - 1;
+    handed.splice(at, 1);
+    if (last) read(handed.at(-1)?.unit);
   };
 }

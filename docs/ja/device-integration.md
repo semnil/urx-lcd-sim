@@ -68,8 +68,9 @@ export interface DeviceLink {
 再生を止める。`device` の本体のレコーダーと再生は、その値が知らせるとおりにだけ動き、カウンターは何も書かない。
 画面が値を編集するのは、どの種類の本体でも `params` の役目のまま。
 
-`useUnit()` (`src/app/unit.ts`) は本体のメーターと時計を、メーターと時計に渡す。1 つのページにつなぐ本体は
-同時に 1 つだけ。本体のメーターは `setMeterSource()` と `setClipSafeSource()` (`src/screens/meters.ts`) を通して
+`useUnit()` (`src/app/unit.ts`) は本体のメーターと時計を、メーターと時計に渡す。1 つのページに画面を 2 つ以上
+付けたときは、メーターと時計は最後に付けた画面の本体を読む。その画面を外すと 1 つ前に付けた画面の本体に戻り、
+ほかの画面を外しても変わらない。本体のメーターは `setMeterSource()` と `setClipSafeSource()` (`src/screens/meters.ts`) を通して
 メーターに届き、その id は下の「組み込み手順」に書く。
 
 ## 別のページへの埋め込み

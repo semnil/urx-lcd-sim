@@ -78,18 +78,29 @@ export interface FakeIndexedDb {
   release: () => void;
   /** Whether a transaction that puts anything is refused, as by a browser out of room. */
   refuse: boolean;
+  /** How many transactions `refuse` has refused. */
+  readonly refusals: number;
   /** Whether opening a database is refused, as by a browser that blocks storage. */
   blocked: boolean;
   /** What a database's store holds under `key`, as committed. */
   peek: (database: string, store: string, key: string) => unknown;
   /** Resolves once nothing is left to run but what is held. */
   idle: () => Promise<void>;
+  /**
+   * Let a database go with every connection open on it: `"deleted"` as another
+   * page's `deleteDatabase` does, telling each connection of the version change
+   * and deleting it; `"closed"` as the browser does when its
+   * site data is cleared, closing each connection and telling it so;
+   * `"closed unannounced"` closing each connection and telling it nothing.
+   */
+  lose: (database: string, how: "deleted" | "closed" | "closed unannounced") => void;
 }
 
 /** A fresh set of databases, empty, shared by everything that opens one of them through `factory`. */
 export function fakeIndexedDb(): FakeIndexedDb {
   const databases = new Map<string, { version: number; stores: Stores }>();
   const waiting: (() => void)[] = [];
+  let refusals = 0;
   let holding = false;
   /** Steps set to run that have not run or been held yet. */
   let due = 0;
@@ -117,6 +128,7 @@ export function fakeIndexedDb(): FakeIndexedDb {
       }
     }
     if (!tx.aborted && handle.refuse && tx.puts.size > 0) {
+      refusals++;
       tx.error = new DOMException("The browser is out of room", "QuotaExceededError");
       tx.aborted = true;
     }
@@ -129,20 +141,40 @@ export function fakeIndexedDb(): FakeIndexedDb {
     tx.oncomplete?.(event("complete"));
   };
 
-  const database = (stores: Stores): unknown => ({
-    onversionchange: null,
-    close: () => {},
-    objectStoreNames: { contains: (name: string) => stores.has(name) },
-    createObjectStore: (name: string) => {
-      stores.set(name, new Map());
-      return {};
-    },
-    transaction: (names: string | string[], mode: IDBTransactionMode = "readonly") => {
-      const tx = new FakeTransaction(stores, Array.isArray(names) ? names : [names], mode);
-      later(() => run(tx, stores));
-      return tx;
-    },
-  });
+  /** The connections open on each database, which a deletion or the browser closes. */
+  const connections = new Map<string, Set<FakeConnection>>();
+  interface FakeConnection {
+    onversionchange: Handler;
+    onclose: Handler;
+    closed: boolean;
+    close: () => void;
+  }
+  const database = (name: string, stores: Stores): FakeConnection => {
+    const connection = {
+      onversionchange: null as Handler,
+      onclose: null as Handler,
+      closed: false,
+      close: () => {
+        connection.closed = true;
+        connections.get(name)?.delete(connection);
+      },
+      objectStoreNames: { contains: (store: string) => stores.has(store) },
+      createObjectStore: (store: string) => {
+        stores.set(store, new Map());
+        return {};
+      },
+      transaction: (names: string | string[], mode: IDBTransactionMode = "readonly") => {
+        if (connection.closed) throw new DOMException("The database connection is closing.", "InvalidStateError");
+        const tx = new FakeTransaction(stores, Array.isArray(names) ? names : [names], mode);
+        later(() => run(tx, stores));
+        return tx;
+      },
+    };
+    let open = connections.get(name);
+    if (!open) connections.set(name, (open = new Set()));
+    open.add(connection);
+    return connection;
+  };
 
   const factory = {
     open: (name: string, version = 1) => {
@@ -156,7 +188,7 @@ export function fakeIndexedDb(): FakeIndexedDb {
         let entry = databases.get(name);
         const upgrade = !entry || entry.version < version;
         if (!entry) databases.set(name, (entry = { version, stores: new Map() }));
-        request.result = database(entry.stores);
+        request.result = database(name, entry.stores);
         if (upgrade) {
           entry.version = version;
           request.onupgradeneeded?.(event("upgradeneeded"));
@@ -177,8 +209,21 @@ export function fakeIndexedDb(): FakeIndexedDb {
       for (const step of waiting.splice(0)) step();
     },
     refuse: false,
+    get refusals() {
+      return refusals;
+    },
     blocked: false,
     peek: (name, store, key) => databases.get(name)?.stores.get(store)?.get(key),
+    lose: (name, how) => {
+      for (const connection of [...(connections.get(name) ?? [])]) {
+        if (how === "deleted") connection.onversionchange?.(event("versionchange"));
+        else {
+          connection.close();
+          if (how === "closed") connection.onclose?.(event("close"));
+        }
+      }
+      databases.delete(name);
+    },
     idle: async () => {
       // Twice in a row, so a step queued by what the last one resolved is counted.
       for (let i = 0, quiet = 0; i < 1000; i++) {

@@ -180,13 +180,15 @@ holds it. A stored unit without `shared` is read with its settings files and sce
 and takes this shape the next time it is written. When the browser refuses a write (it is full, or stores nothing),
 it keeps the unit it last took; for as long as that lasts, a banner over the top centre of the page says the
 browser is not keeping the unit, and it goes once a write is taken again. Where the browser has no IndexedDB or
-refuses to open it, the banner says so from the start, and nothing is written. The banner lies over the page, so it
-moves no other control and not the glass. [Close] (`×`) or Escape closes it, and the next write the browser refuses
-brings it back.
+refuses to open it, the banner says so from the start, and nothing is written. Where the browser closes the
+database while the page is open (another page deletes it, or the site's data is cleared), the next read or write
+opens it again. The banner lies over the page, so it moves no other control and not the glass. [Close] (`×`) or
+Escape closes it. The page goes on writing the refused unit again, and those writes leave the banner closed; the next
+refused write that carries a change made after the banner was closed brings it back.
 
 Each write of the unit gives the record a new token. A tab's start reads the record once and puts the unit back
 from that read, and the tab writes only where the record still holds the token of that read or of its own last
-write. The look at the record and the write are one readwrite transaction, which the browser runs whole before any
+write, or where no record is kept, as after the browser let the database go. The look at the record and the write are one readwrite transaction, which the browser runs whole before any
 other tab's, so no tab writes over a unit another tab stored after what it read, even while it is still putting the
 unit back. A tab tells the others the token of each write on a `BroadcastChannel` named `urx-lcd-sim.state`. A model
 picked is a write like any other, under a token of its own. A tab that hears of a write and finds the record still
@@ -200,7 +202,7 @@ A tab that hears of another tab's write, or finds at its own write that the reco
 other than the one it holds, stops writing, so as not to write over the other tab's unit, and says so on the same banner, which, once closed, comes back at the next
 change to the unit. It writes again once it starts again, on a reload, a switch of model or either initialization control. What a
 tab left on leaving the page is taken in by the next start only where the record still holds the token that tab read
-or wrote last, or the token of its write still under way; otherwise it is dropped, and that start says on the banner
+or wrote last, or the token of its write still under way, or where nothing is kept at all; otherwise it is dropped, and that start says on the banner
 that the last changes made before it were not kept. Where the browser refuses to take it in, it stays where it was left,
 the start shows it, and the banner says it is not stored yet until the next write the browser takes stores it. A change
 left unwritten at a switch of model, because another tab stored the unit first or the browser refused it, is told on
@@ -351,7 +353,8 @@ with only initialization actions in its menu. A GitHub link, drawn as the logo a
 and returns focus to Device; a pointer or focus outside the Device control also closes it. Choosing an action
 replaces the menu with its confirmation.
 `Escape` takes either initialization question back as
-[Cancel] does, and the focus returns to Device. Once [Initialize] starts the unit again, the focus
+[Cancel] does, and the focus returns to Device; the focus moving outside the Device control also takes it back, and
+leaves the focus where it moved. Once [Initialize] starts the unit again, the focus
 stands on Device; a change of model keeps it on the model selector.
 
 On-screen controls keep the unit's dimensions (26px-high buttons on the 4.3-inch panel, and so on).
