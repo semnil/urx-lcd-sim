@@ -3899,4 +3899,20 @@ describe("a reader who asks for less motion", () => {
     }
     expect(stops, "the sheets carry stops to check").toBeGreaterThan(0);
   });
+
+  it("has each animation the sheets start stopped, or swapped for one that holds still", () => {
+    const reduce = (within: string): boolean => /prefers-reduced-motion:\s*reduce/.test(within);
+    const running: string[] = [];
+    for (const file of ["lcd.css", "app.css"]) {
+      const rules = placedRules(readStyle(file));
+      for (const rule of rules) {
+        if (reduce(rule.within) || rule.body["animation"] === undefined || rule.body["animation"] === "none") continue;
+        for (const selector of rule.selectors) {
+          const stopped = rules.some((r) => reduce(r.within) && r.selectors.includes(selector) && r.body["animation"] !== undefined);
+          if (!stopped) running.push(`${file} ${selector}`);
+        }
+      }
+    }
+    expect(running, "an animation no rule stops where the reader asks for less motion").toEqual([]);
+  });
 });

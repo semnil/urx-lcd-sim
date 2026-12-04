@@ -8508,6 +8508,13 @@
   animation: focus-mark-blink 2s ease-in-out infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .geq-box.is-held::before,
+  .geq-box.is-held::after {
+    animation: none;
+  }
+}
+
 .geq-box.is-held::before {
   top: -14px;
   border-bottom: 6px solid var(--accent-focus);
