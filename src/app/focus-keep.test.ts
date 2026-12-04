@@ -528,6 +528,35 @@ describe("the focus through a redraw", () => {
     expect(seen).toEqual(["step.b A", "step.a A", "step.b off the glass"]);
   });
 
+  it.each(["the back arrow", "Escape"] as const)("goes back onto the control that opened a screen, by %s", async (how) => {
+    const shell = await mount();
+    shell.ctx.nav.push({ id: "setup" });
+    await flush();
+    const name = (node: Element | null): string | null | undefined => node?.getAttribute("aria-label") ?? node?.textContent;
+    const version = [...shell.root.querySelectorAll<HTMLElement>(".main button, .main [role='button']")].find((n) => name(n) === "Version")!;
+    version.focus();
+    await press("Enter");
+    expect(shell.ctx.nav.current.id).toBe("setup.version");
+    if (how === "Escape") {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+      await flush();
+    } else {
+      shell.root.querySelector<HTMLElement>('.toolbar [aria-label="Back"]')?.focus();
+      await press("Enter");
+    }
+    expect([shell.ctx.nav.current.id, name(document.activeElement)]).toEqual(["setup", "Version"]);
+  });
+
+  it("goes back onto the toolbar button that opened a top-level screen", async () => {
+    const shell = await mount();
+    shell.root.querySelector<HTMLElement>('.icon-btn[aria-label="SETUP"]')?.focus();
+    await press("Enter");
+    expect(shell.ctx.nav.current.id).toBe("setup");
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await flush();
+    expect([shell.ctx.nav.current.id, document.activeElement?.getAttribute("aria-label")]).toEqual(["home", "SETUP"]);
+  });
+
   it("leaves the focus on the page when the press opens another screen", async () => {
     const shell = await mount();
     shell.ctx.nav.push({ id: "setup" });
