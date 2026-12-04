@@ -353,7 +353,8 @@ with only initialization actions in its menu. A GitHub link, drawn as the logo a
 and returns focus to Device; a pointer or focus outside the Device control also closes it. Choosing an action
 replaces the menu with its confirmation.
 `Escape` takes either initialization question back as
-[Cancel] does, and the focus returns to Device. Once [Initialize] starts the unit again, the focus
+[Cancel] does, and the focus returns to Device; the focus moving outside the Device control also takes it back, and
+leaves the focus where it moved. Once [Initialize] starts the unit again, the focus
 stands on Device; a change of model keeps it on the model selector.
 
 On-screen controls keep the unit's dimensions (26px-high buttons on the 4.3-inch panel, and so on).

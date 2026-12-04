@@ -292,6 +292,18 @@ describe("[Initialize All Memories]", () => {
     ]);
   });
 
+  it.each(["reset", "current"] as const)("takes the %s question back as [Cancel] does once the focus moves out of [Device], leaving the focus where it moved", async (operation) => {
+    const app = await open(SAVED);
+    chooseDevice(operation);
+    expect(app.querySelector(".chrome-reset-ask"), "it asks").not.toBeNull();
+    const setup = app.querySelector<HTMLElement>('.lcd .icon-btn[aria-label="SETUP"]')!;
+    setup.focus();
+    await flush();
+    expect(app.querySelector(".chrome-reset-ask"), "the question is gone").toBeNull();
+    expect(document.activeElement, "the focus stays where it moved").toBe(setup);
+    expect(window.localStorage.getItem(KEY), "the unit is still stored").toBe(SAVED);
+  });
+
   it("leaves Escape alone on [Device] while it asks nothing", async () => {
     await open(SAVED);
     const ask = deviceControl();

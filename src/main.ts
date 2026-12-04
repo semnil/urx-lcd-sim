@@ -388,8 +388,9 @@ async function boot(
   document.addEventListener("pointerdown", dismissDevice);
   deviceBox.addEventListener("focusout", (ev) => {
     if (ev.relatedTarget instanceof Node && deviceBox.contains(ev.relatedTarget)) return;
+    // The menu and either question close as the focus moves outside Device, the question as [Cancel] closes it.
     queueMicrotask(() => {
-      if (active !== "menu" || deviceBox.contains(document.activeElement)) return;
+      if (active === null || active === "starting" || deviceBox.contains(document.activeElement)) return;
       active = null;
       drawDevice();
     });
