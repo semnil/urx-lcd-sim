@@ -534,5 +534,24 @@ describe("the EQ screen's readout bar", () => {
     await store.set("ch.ch1.eq.lowMid.q", 0.7);
     await flush();
     expect([...(await turn("ArrowRight")), ...(await turn("ArrowLeft"))]).toEqual(["0.67", "0.71"]);
+
+    // A drag from it leaves it as it is until the drag reaches a stop other than the one nearest it (0.71), and
+    // then takes it the drag's way: a stop is 3.2px past the 4px slop, and 16px with Shift.
+    const drag = async (dy: number, shiftKey = false): Promise<number> => {
+      await store.set("ch.ch1.eq.lowMid.q", 0.7);
+      await flush();
+      q()?.dispatchEvent(new MouseEvent("pointerdown", { clientX: 100, clientY: 100, bubbles: true }));
+      window.dispatchEvent(new MouseEvent("pointermove", { clientX: 100, clientY: 100 + dy, shiftKey, bubbles: true }));
+      await flush();
+      const held = store.num("ch.ch1.eq.lowMid.q", 0);
+      window.dispatchEvent(new MouseEvent("pointerup", { clientX: 100, clientY: 100 + dy, bubbles: true }));
+      await flush();
+      return held;
+    };
+    const drags: number[] = [];
+    for (const [dy, shift] of [[-5, false], [-6, false], [5, false], [6, false], [-6, true], [-13, true], [6, true], [13, true]] as const) {
+      drags.push(await drag(dy, shift));
+    }
+    expect(drags, "up and down 5px and 6px, then with Shift 6px and 13px").toEqual([0.7, 0.67, 0.7, 0.75, 0.7, 0.67, 0.7, 0.75]);
   });
 });

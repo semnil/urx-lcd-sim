@@ -789,7 +789,15 @@ export function attachDrag(ctx: AppContext, node: HTMLElement, spec: NumericSpec
         return;
       }
       if (travel) {
-        put(travel.valueAt(clamp(travel.position(anchorValue) + reach, 0, 1)));
+        const at = travel.position(anchorValue);
+        const to = travel.valueAt(clamp(at + reach, 0, 1));
+        // A value held off the stops, as a scene can hold one, stays as it is until the drag reaches a stop
+        // other than the one nearest it, rather than jumping onto that one against the drag.
+        if (to === travel.valueAt(at)) {
+          if (ctx.store.num(spec.path, spec.fallback) !== anchorValue) put(anchorValue);
+          return;
+        }
+        put(to);
         return;
       }
       if (spec.turn) {
