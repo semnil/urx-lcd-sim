@@ -173,6 +173,8 @@ export const monitorLevelScreen: ScreenDef = {
       const source = `monitor.${n}`;
       return el("div", {
         class: "mon-strip",
+        // The strip names the controls it holds for a screen reader, each strip's [ON] apart from the other's.
+        attrs: { role: "group", "aria-label": `Monitor ${n}` },
         children: [
           el("div", { class: "mon-head", text: String(n) }),
           el("div", { class: "mon-meter", children: [meter({ levels: drawnLevels(ctx.store, source, 2), source })] }),

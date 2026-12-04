@@ -18,7 +18,7 @@ import { inkOn } from "../ui/color";
 import type { LockTarget } from "../ui/locks";
 import { Icons } from "../ui/icons";
 import type { NumericSpec } from "../ui/param-spec";
-import { compRatioSpec, faderSpec, fineGainSpec, freqSpec, intSpec, logFreqSpec, msSpec, panSpec, stoppedMsSpec, wholeDbSpec } from "../ui/param-spec";
+import { compRatioSpec, faderSpec, fineGainSpec, formatValue, freqSpec, intSpec, logFreqSpec, msSpec, panSpec, stoppedMsSpec, wholeDbSpec } from "../ui/param-spec";
 import { attachDrag, attachSpin, knobControl, markFocus, meter, pickerSheet, pulldown, setAriaValue, toggle, unbuilt, valueBox } from "../ui/widgets";
 import { type GrSpec, type LampState, blockReduction, drawnLevels, inputMeterId, markBlockLamps, markClipSafe, markLevelBar, markReduction, showBlockLamps } from "./meters";
 import { DELAY_MAX_MS, type Tap, compSpec, duckerSources, duckerSpec, gateSpec, stripTap, tapId } from "./signal-flow";
@@ -34,7 +34,7 @@ import { hasSend, openSend, sendScreenOf } from "./send";
 import { toggleCue } from "./cue";
 import { COMP_EQ_SSMCS, channelLabel, eqShut, phasePath, runsSsmcs, selectStrip, selectedStripId, sendsTarget, stepChannel, steppedChannel, stripColor, stripLane, stripLanes } from "./strip-state";
 import type { ScreenBody, ScreenDef } from "./types";
-import { setSpokenAttr } from "../ui/spoken";
+import { labelWithName, setSpokenAttr } from "../ui/spoken";
 import { EQ_TYPES, GEQ_BANDS, GEQ_LIMITS, carriesGeq, geqBandPath, geqLimitPath, geqOnPath, geqOverRate, type EqType } from "../model/geq";
 import { eqTypeOf, geqLimitOf, geqSide, runsGeq, setEqType, setGeqLimit } from "./geq";
 
@@ -194,6 +194,8 @@ export function channelSelector(
   // On an FX channel the sampling frequency has put out of reach the box carries
   // no colour and names the channel alone.
   const colour = shut ? "var(--surface)" : stripColor(ctx, strip);
+  const id = channelLabel(strip, stripLane(ctx, strip), narrow);
+  const name = shut ? "" : ctx.store.str(`ch.${strip.id}.name`, "");
   return el("div", {
     class: "ch-selector",
     children: [
@@ -201,15 +203,15 @@ export function channelSelector(
       el("button", {
         class: `ch-chip${narrow ? " is-narrow" : ""}`,
         style: { "--rail": colour },
-        ...(opens ? {} : { attrs: { "aria-disabled": "true" } }),
+        attrs: { "aria-label": labelWithName(id.replace(/\s*\n\s*/g, " "), name), ...(opens ? {} : { "aria-disabled": "true" }) },
         onTap: opens ? aimed(() => ctx.nav.push({ id: "ch.setting", strip: strip.id }), { kind: "screen", id: "ch.setting" }) : () => undefined,
         children: [
           el("span", { class: "ch-chip-icon", style: { background: colour } }),
           el("span", {
             class: "ch-chip-labels",
             children: [
-              el("span", { class: "ch-chip-id", text: channelLabel(strip, stripLane(ctx, strip), narrow) }),
-              el("span", { class: "ch-chip-name", text: shut ? "" : ctx.store.str(`ch.${strip.id}.name`, "") }),
+              el("span", { class: "ch-chip-id", text: id }),
+              el("span", { class: "ch-chip-name", text: name }),
             ],
           }),
           // The copy mark stands beside the name on the screen a channel opens
@@ -227,7 +229,9 @@ export function channelSelector(
  * an `inert` block's name switches nothing, and a touch on it is the block's own.
  * A block with a value the knob turns takes the focus at the first touch, framing
  * `knob.frame`, and opens the screen that sets it at the next; a block with none
- * opens the screen at once.
+ * opens the screen at once. A screen reader is handed the block by its title and
+ * the value the knob turns as its value reads ("GATE -48dB"), and the switch by
+ * the title and "on".
  */
 export function block(
   ctx: AppContext,
@@ -243,13 +247,13 @@ export function block(
   const on = ctx.store.bool(onPath, fallback);
   const badge = inert
     ? el("span", { class: `badge badge-${kind} badge-switch${on ? " is-on" : ""}`, text: title })
-    : el("button", { class: `badge badge-${kind} badge-switch`, text: title, onTap: writing(onPath, () => void ctx.store.set(onPath, !on)) });
+    : el("button", { class: `badge badge-${kind} badge-switch`, text: title, attrs: { "aria-label": `${title} on` }, onTap: writing(onPath, () => void ctx.store.set(onPath, !on)) });
   if (!inert) setPressed(badge, on);
   const key = knob ? (knob.spec.focusKey ?? knob.spec.path) : "";
   const node = el("div", {
     class: `cv-block cv-block-${kind}`,
     onTap: () => (knob && !ctx.focus.holds(key) ? ctx.focus.take(knob.spec) : onTap()),
-    attrs: { "aria-label": title },
+    attrs: { "aria-label": knob ? `${title} ${formatValue(knob.spec, ctx.store.num(knob.spec.path, knob.spec.fallback))}` : title },
     children: [badge, body],
   });
   for (const aim of aimOf(onTap)) lockable(node, aim);
@@ -990,6 +994,7 @@ export const inputScreen: ScreenDef = {
                 el("span", { class: "input-caption", text: "Input Source" }),
                 el("button", {
                   class: "input-source-btn",
+                  attrs: { "aria-label": sourceBoxLabel(ctx, ctx.store.str(`${base}.source`, "MIC/LINE")).replace(/\s*\n\s*/g, " ") },
                   onTap: writing(`ch.${strip.id}.source`, () => void inputSourceSheet(ctx, strip)),
                   children: [
                     el("span", { text: sourceBoxLabel(ctx, ctx.store.str(`${base}.source`, "MIC/LINE")) }),

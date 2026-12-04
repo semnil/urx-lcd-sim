@@ -42,7 +42,7 @@ import type { SubmenuSpec } from "../screens/submenu";
 import type { AppContext, KnobReadout } from "./context";
 import { Navigator } from "./navigator";
 import type { Route, RouteChange } from "./navigator";
-import { setSpokenAttr } from "../ui/spoken";
+import { nameAsSpoken, setSpokenAttr } from "../ui/spoken";
 
 /** Divisions the multi-function readout bar has. */
 const KNOB_CELLS = 4;
@@ -457,7 +457,11 @@ export class Shell {
 
     const center = el("div", { class: "toolbar-center" });
     if (body.headerCenter) center.appendChild(body.headerCenter);
-    else if (title) center.appendChild(el("h1", { class: "toolbar-title", text: title }));
+    else if (title) {
+      const heading = el("h1", { class: "toolbar-title", text: title });
+      nameAsSpoken(heading, title);
+      center.appendChild(heading);
+    }
 
     if (!exits) {
       this.toolbarNode.append(left, center);
@@ -838,7 +842,7 @@ export class Shell {
         spec.label,
         spec.locked === true ? "is-driven" : "",
       );
-      this.turnCell(cell, spec, spec.label, spec.locked === true ? undefined : () => this.ctx.focus.take(spec));
+      this.turnCell(cell, spec, spec.said ?? spec.label, spec.locked === true ? undefined : () => this.ctx.focus.take(spec));
       this.knobStripNode.appendChild(cell);
     }
     // More parameters than divisions: a step sits in the label band at each end

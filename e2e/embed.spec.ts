@@ -4,6 +4,7 @@
 // other, and the glass's dialogs, drags, scale and fonts work as they do alone.
 
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { spoken } from "../src/ui/spoken";
 import { TOUR, reach } from "./tour";
 
 /** Rules a page around the glass could carry. */
@@ -259,7 +260,7 @@ test("draws a held Date / Time value box with its band darkened and the padlock 
   const glass = page.locator(".urx-lcd-sim .lcd[data-screen]:not([inert])");
   await glass.getByRole("button", { name: "SETUP", exact: true }).click();
   const setup = page.locator('.urx-lcd-sim .lcd[data-screen="setup"]:not([inert])');
-  await setup.getByRole("button", { name: "Date/Time", exact: true }).click();
+  await setup.getByRole("button", { name: spoken("Date/Time"), exact: true }).click();
   const box = page.locator('.urx-lcd-sim .lcd[data-screen="setup.datetime"]:not([inert]) .dt-value').first();
   await expect(box).toHaveAttribute("aria-disabled", "true");
   const drawn = await box.evaluate((v) => {

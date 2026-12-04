@@ -66,9 +66,12 @@ export async function bank(page: Page, name: string): Promise<void> {
   await tapInto(page, button(page, name), "home");
 }
 
-/** A block of the channel view, touched where the block itself answers: off the switches and value boxes inside it. */
+/**
+ * A block of the channel view, touched where the block itself answers: off the switches and value boxes inside it.
+ * A block is named by its title and the value its knob turns ("GATE -50dB"), its switch by its title and "on".
+ */
 export async function block(page: Page, name: string | RegExp, id: string): Promise<void> {
-  const node = button(page, name, true);
+  const node = button(page, typeof name === "string" ? new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?: (?!on$).*)?$`) : name, true);
   const at = await node.evaluate((n) => {
     // The glass may be drawn in a shadow tree, whose elements the document's own lookup does not reach.
     const root = n.getRootNode() as Document | ShadowRoot;
@@ -165,7 +168,7 @@ export const TOUR: Stop[] = [
   { id: "microsd.name", from: "microsd.saveload", go: (page) => tapInto(page, button(page, "Save as"), "microsd.name") },
 
   to("channel-view", undefined, "CH 1 settings"),
-  to("ch.setting", "channel-view", "CH 1 ch 1"),
+  to("ch.setting", "channel-view", "CH 1", true),
   { id: "ch.input", from: "channel-view", go: (page) => block(page, /^A\.Gain /, "ch.input") },
   { id: "ch.gate", from: "channel-view", go: (page) => block(page, "GATE", "ch.gate") },
   { id: "ch.comp", from: "channel-view", go: (page) => block(page, "COMP", "ch.comp") },
@@ -185,7 +188,7 @@ export const TOUR: Stop[] = [
     id: "ch.ssmcs",
     go: async (page) => {
       await tapInto(page, button(page, "CH 1 settings"), "channel-view");
-      await tapInto(page, button(page, "CH 1 ch 1"), "ch.setting");
+      await tapInto(page, button(page, "CH 1", true), "ch.setting");
       await pick(page, "COMP / EQ", "SSMCS");
       await tapInto(page, button(page, "Back", true), "channel-view");
       await block(page, "SSMCS", "ch.ssmcs");

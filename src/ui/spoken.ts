@@ -43,3 +43,17 @@ export function spoken(text: string): string {
 export function setSpokenAttr(node: Element, name: string, value: string): void {
   node.setAttribute(name, SPOKEN_ATTRS.has(name) ? spoken(value) : value);
 }
+
+/**
+ * Name `node` by the words `text`, in the form a screen reader is handed, where
+ * they hold a mark; elsewhere the words the node holds name it as they are.
+ */
+export function nameAsSpoken(node: Element, text: string): void {
+  const words = text.replace(/\s*\n\s*/g, " ").trim();
+  if (holdsMark(words)) setSpokenAttr(node, "aria-label", words);
+}
+
+/** A channel's label with its name, as one name: the label alone where the name reads as the label does. */
+export function labelWithName(label: string, name: string): string {
+  return name.trim() === "" || spoken(name).toLowerCase() === spoken(label).toLowerCase() ? label : `${label} ${name}`;
+}

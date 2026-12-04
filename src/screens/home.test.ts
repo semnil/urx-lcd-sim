@@ -1209,7 +1209,8 @@ describe("the menus that change with the model", () => {
       shell.ctx.nav.openTop({ id: "setup" });
       await flush();
       expect(names(".menu-btn"), "SETUP's menu").toContain("Version");
-      expect(names(".menu-btn").includes("Date/Time"), "SETUP's Date/Time").toBe(row.dateTime);
+      // A screen reader is handed the slash as its word.
+      expect(names(".menu-btn").includes("Date slash Time"), "SETUP's Date/Time").toBe(row.dateTime);
       // The URX22 leaves Date/Time's place empty, and Software Integration stays at the end of its row.
       expect([...shell.root.querySelectorAll(".setup-menu > *")].map((n) => (n.textContent ?? "").replace("\n", " ")), "SETUP's places").toEqual([
         "User Defined Knobs", "", "", "Sampling Frequency", "Output Patch", "Peripheral", "Power Management", row.dateTime ? "Date/Time" : "",
@@ -7203,9 +7204,9 @@ describe("the control the knob turns", () => {
     const shell = await mount();
     shell.ctx.nav.openTop({ id: "channel-view", strip: "ch1" });
     await flush();
-    const gate = (): HTMLElement | null => shell.root.querySelector<HTMLElement>('.cv-block[aria-label="GATE"]');
+    const gate = (): HTMLElement | null => shell.root.querySelector<HTMLElement>('.cv-block-gate');
     // INS FX opens at the first touch, so nothing about it is held back.
-    const insFx = shell.root.querySelector<HTMLElement>('.cv-block[aria-label="INS FX"]');
+    const insFx = shell.root.querySelector<HTMLElement>('.cv-block-insfx');
     expect([gate()?.getAttribute("data-press"), insFx?.getAttribute("data-press")]).toEqual(["none", null]);
 
     gate()?.click();
@@ -7224,7 +7225,7 @@ describe("the control the knob turns", () => {
     for (const [strip, title, screen] of cases) {
       shell.ctx.nav.openTop({ id: "channel-view", strip });
       await flush();
-      const blockOf = (): HTMLElement | null => shell.root.querySelector<HTMLElement>(`.cv-block[aria-label="${title}"]`);
+      const blockOf = (): HTMLElement | null => shell.root.querySelector<HTMLElement>(`.cv-block-${title.toLowerCase().replace(" ", "")}`);
       expect(blockOf()?.querySelector(".is-focused"), `${title} opens unframed`).toBeNull();
       blockOf()?.click();
       await flush();
@@ -7242,7 +7243,7 @@ describe("the control the knob turns", () => {
     for (const [title, screen] of [["EQ", "ch.eq"], ["INS FX", "ch.insfx"]] as const) {
       shell.ctx.nav.openTop({ id: "channel-view", strip: "ch1" });
       await flush();
-      shell.root.querySelector<HTMLElement>(`.cv-block[aria-label="${title}"]`)?.click();
+      shell.root.querySelector<HTMLElement>(`.cv-block-${title.toLowerCase().replace(" ", "")}`)?.click();
       await flush();
       expect(shell.ctx.nav.current.id, title).toBe(screen);
     }
@@ -7253,10 +7254,24 @@ describe("the control the knob turns", () => {
     shell.ctx.nav.push({ id: "channel-view", strip: "ch1" });
     await flush();
     const before = shell.ctx.store.num("ch.ch1.gate.threshold", 0);
-    shell.root.querySelector<HTMLElement>('.cv-block[aria-label="GATE"]')?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }));
+    shell.root.querySelector<HTMLElement>('.cv-block-gate')?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }));
     await flush();
     expect(shell.ctx.store.num("ch.ch1.gate.threshold", 0)).toBe(before + 1);
-    expect(shell.root.querySelector('.cv-block[aria-label="GATE"] .cv-block-value')?.classList.contains("is-focused")).toBe(true);
+    expect(shell.root.querySelector('.cv-block-gate .cv-block-value')?.classList.contains("is-focused")).toBe(true);
+  });
+
+  it("names a block by its title and the value its knob turns, as the value moves, and its switch apart from it", async () => {
+    const shell = await mount();
+    shell.ctx.nav.push({ id: "channel-view", strip: "ch1" });
+    await flush();
+    const names = (): (string | null | undefined)[] =>
+      [".cv-block-gate", ".cv-block-gate .badge-switch", ".cv-block-eq", ".cv-block-eq .badge-switch"].map((s) => shell.root.querySelector(s)?.getAttribute("aria-label"));
+    expect(names()).toEqual(["GATE -50dB", "GATE on", "EQ", "EQ on"]);
+    for (let i = 0; i < 2; i++) {
+      shell.root.querySelector<HTMLElement>(".cv-block-gate")?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }));
+      await flush();
+    }
+    expect(names()[0]).toBe("GATE -48dB");
   });
 
   it("gives the knob 1-knob's depth on a block 1-knob turns", async () => {
@@ -7267,11 +7282,11 @@ describe("the control the knob turns", () => {
     await shell.ctx.store.set("ch.ch1.eq.oneKnob.level", 50);
     shell.ctx.nav.push({ id: "channel-view", strip: "ch1" });
     await flush();
-    const comp = (): HTMLElement | null => shell.root.querySelector<HTMLElement>('.cv-block[aria-label="COMP"]');
+    const comp = (): HTMLElement | null => shell.root.querySelector<HTMLElement>('.cv-block-comp');
     expect(comp()?.querySelector(".cv-oneknob-mark")?.textContent, "COMP carries the circled 1").toBe("1");
     expect(comp()?.querySelector(".cv-block-value")?.textContent, "and its depth").toBe("33%");
     expect(comp()?.querySelector(".comp-thresh"), "with no threshold marked").toBeNull();
-    const eq = (): HTMLElement | null => shell.root.querySelector<HTMLElement>('.cv-block[aria-label="EQ"]');
+    const eq = (): HTMLElement | null => shell.root.querySelector<HTMLElement>('.cv-block-eq');
     expect(eq()?.querySelector(".cv-eq-depth")?.textContent, "EQ prints its depth over the curve").toBe("50%");
 
     eq()?.click();

@@ -8,8 +8,11 @@ import { TOUR, button, reach, screenOf } from "./tour";
 
 const go = (page: Page, id: string): Promise<void> => reach(page, TOUR.find((s) => s.id === id)!);
 
+/** The channel view's GATE block, named by its title and its threshold. */
+const GATE_BLOCK = /^GATE -?\d/;
+
 /** A tap at `dy` CSS pixels above the foot of `node`'s box, down and up at once. */
-async function tapAtFoot(page: Page, name: string, dy: number, exact = true): Promise<void> {
+async function tapAtFoot(page: Page, name: string | RegExp, dy: number, exact = true): Promise<void> {
   const box = (await button(page, name, exact).boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height - dy);
 }
@@ -22,10 +25,10 @@ for (const dy of FOOT) {
   test(`a quick tap ${dy}px above a channel-view block's foot opens its screen`, async ({ page }) => {
     await go(page, "channel-view");
     // The first touch brings the focus to GATE's value and does not sink the block.
-    await tapAtFoot(page, "GATE", dy);
+    await tapAtFoot(page, GATE_BLOCK, dy);
     expect(await screenOf(page)).toBe("channel-view");
     await page.waitForTimeout(100);
-    await tapAtFoot(page, "GATE", dy);
+    await tapAtFoot(page, GATE_BLOCK, dy);
     await expect(page.locator('.lcd[data-screen="ch.gate"]:not([inert])')).toHaveCount(1);
   });
 
