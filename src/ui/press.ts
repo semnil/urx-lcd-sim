@@ -119,11 +119,11 @@ export function attachPress(root: HTMLElement): Press {
   const taken = new Map<number, { node: HTMLElement; rest: DOMRect }>();
   const inside = (ev: PointerEvent, rest: DOMRect): boolean =>
     ev.clientX >= rest.left && ev.clientX < rest.right && ev.clientY >= rest.top && ev.clientY < rest.bottom;
-  const capture = (ev: PointerEvent, rest: DOMRect | undefined): void => {
+  const capture = (ev: PointerEvent, from: Element | null, rest: DOMRect | undefined): void => {
     const node = held.get(ev.pointerId);
     if (!node || !rest || ev.pointerType === "touch" || !node.classList.contains("is-pressed")) return;
     // A control that takes the pointer itself keeps it.
-    for (let n = ev.target instanceof Element ? ev.target : null; n; n = n.parentElement) if (n.hasPointerCapture?.(ev.pointerId)) return;
+    for (let n = from; n; n = n.parentElement) if (n.hasPointerCapture?.(ev.pointerId)) return;
     try {
       node.setPointerCapture(ev.pointerId);
     } catch {
@@ -132,10 +132,10 @@ export function attachPress(root: HTMLElement): Press {
     taken.set(ev.pointerId, { node, rest });
   };
   const onPointer = (ev: PointerEvent): void => {
-    const target = ev.target instanceof Element ? ev.target.closest<HTMLElement>(INTERACTIVE) : null;
-    const rest = target?.getBoundingClientRect();
+    const from = ev.target instanceof Element ? ev.target : null;
+    const rest = from?.closest<HTMLElement>(INTERACTIVE)?.getBoundingClientRect();
     sink(ev.pointerId, ev.target);
-    capture(ev, rest);
+    capture(ev, from, rest);
   };
   // Out of the box the control lets the pointer go, and back in it takes it again.
   const onPointerMove = (ev: PointerEvent): void => {

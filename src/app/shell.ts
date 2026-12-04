@@ -644,8 +644,7 @@ export class Shell {
         taken = false;
         this.submenuOpen = true;
         this.render();
-        const menu = this.lcd.querySelector(":scope > .submenu-layer > .submenu");
-        (menu?.querySelector<HTMLElement>(".submenu-btn") ?? menu?.querySelector<HTMLElement>(".submenu-close"))?.focus({ preventScroll: true });
+        this.lcd.querySelector<HTMLElement>(":scope > .submenu-layer > .submenu .submenu-btn")?.focus({ preventScroll: true });
       });
       layer.appendChild(tab);
       return layer;
