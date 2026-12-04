@@ -503,4 +503,74 @@ describe("the EQ screen's readout bar", () => {
     await open(shell, "ch.eq", "ch1");
     expect(labels(shell)).toEqual(want);
   });
+
+  // The unit's knob takes a band's Q a twelfth of an octave a detent, and down to a wider bell turned to the right.
+  it("turns a band's Q down the stops of twelve an octave, the way the unit's knob turns it", async () => {
+    const { shell, store } = await mount();
+    await store.set("ui.eqBand", "lowMid");
+    await open(shell, "channel-view", "ch1");
+    await open(shell, "ch.eq", "ch1");
+    const q = (): HTMLElement | undefined =>
+      [...shell.root.querySelectorAll<HTMLElement>(".knob-cell")].find((c) => c.querySelector(".knob-cell-label")?.textContent === "L-MID Q");
+    const turn = async (key: string, times = 1): Promise<string[]> => {
+      const read: string[] = [];
+      for (let i = 0; i < times; i++) {
+        q()?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+        await flush();
+        read.push(q()?.querySelector(".knob-cell-value")?.textContent ?? "");
+      }
+      return read;
+    };
+    expect(q()?.querySelector(".knob-cell-value")?.textContent).toBe("0.71");
+    expect(await turn("ArrowRight", 4), "a detent to the right, a stop wider").toEqual(["0.67", "0.63", "0.59", "0.56"]);
+    expect(await turn("ArrowLeft", 11), "and to the left, a stop narrower").toEqual(
+      ["0.59", "0.63", "0.67", "0.71", "0.75", "0.79", "0.84", "0.89", "0.94", "1.00", "1.06"],
+    );
+    expect(store.num("ch.ch1.eq.lowMid.q", 0), "the value kept is the stop shown").toBe(1.06);
+    expect([...(await turn("Home")), ...(await turn("End"))], "the travel starts at the narrowest").toEqual(["16.00", "0.50"]);
+    expect([q()?.getAttribute("aria-valuemin"), q()?.getAttribute("aria-valuemax")]).toEqual(["0.5", "16"]);
+
+    // A value the stops do not hold, as a scene the unit saved can carry, turns a stop on from the stop nearest it.
+    await store.set("ch.ch1.eq.lowMid.q", 0.7);
+    await flush();
+    expect([...(await turn("ArrowRight")), ...(await turn("ArrowLeft"))]).toEqual(["0.67", "0.71"]);
+
+    // A drag from it leaves it as it is until the drag reaches a stop other than the one nearest it (0.71), and
+    // then takes it the drag's way: a stop is 3.2px past the 4px slop, and 16px with Shift.
+    const drag = async (dy: number, shiftKey = false, from = 0.7): Promise<number> => {
+      await store.set("ch.ch1.eq.lowMid.q", from);
+      await flush();
+      q()?.dispatchEvent(new MouseEvent("pointerdown", { clientX: 100, clientY: 100, bubbles: true }));
+      window.dispatchEvent(new MouseEvent("pointermove", { clientX: 100, clientY: 100 + dy, shiftKey, bubbles: true }));
+      await flush();
+      const held = store.num("ch.ch1.eq.lowMid.q", 0);
+      window.dispatchEvent(new MouseEvent("pointerup", { clientX: 100, clientY: 100 + dy, bubbles: true }));
+      await flush();
+      return held;
+    };
+    const drags: number[] = [];
+    for (const [dy, shift] of [[-5, false], [-6, false], [5, false], [6, false], [-6, true], [-13, true], [6, true], [13, true]] as const) {
+      drags.push(await drag(dy, shift));
+    }
+    expect(drags, "up and down 5px and 6px, then with Shift 6px and 13px").toEqual([0.7, 0.67, 0.7, 0.75, 0.7, 0.67, 0.7, 0.75]);
+    // Next to an end, as 15.90 that the 0.1 steps of an earlier version could save: the drag reaches that end.
+    const ends: number[] = [];
+    for (const [dy, shift] of [[5, false], [6, false], [200, false], [13, true], [-6, false], [-13, true]] as const) {
+      ends.push(await drag(dy, shift, 15.9));
+    }
+    expect(ends, "down 5px, 6px and 200px, down 13px with Shift, then up 6px and up 13px with Shift").toEqual([15.9, 16, 16, 16, 15.1, 15.1]);
+    // Taken a stop and brought back inside it in the same drag, it goes back to the value it was pressed at.
+    await store.set("ch.ch1.eq.lowMid.q", 0.7);
+    await flush();
+    q()?.dispatchEvent(new MouseEvent("pointerdown", { clientX: 100, clientY: 100, bubbles: true }));
+    const back: number[] = [];
+    for (const dy of [-6, -5]) {
+      window.dispatchEvent(new MouseEvent("pointermove", { clientX: 100, clientY: 100 + dy, bubbles: true }));
+      await flush();
+      back.push(store.num("ch.ch1.eq.lowMid.q", 0));
+    }
+    window.dispatchEvent(new MouseEvent("pointerup", { clientX: 100, clientY: 95, bubbles: true }));
+    await flush();
+    expect(back, "up 6px, then back to 5px").toEqual([0.67, 0.7]);
+  });
 });

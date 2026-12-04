@@ -18,7 +18,7 @@ import { inkOn } from "../ui/color";
 import type { LockTarget } from "../ui/locks";
 import { Icons } from "../ui/icons";
 import type { NumericSpec } from "../ui/param-spec";
-import { compRatioSpec, faderSpec, fineGainSpec, formatValue, freqSpec, intSpec, logFreqSpec, msSpec, panSpec, stoppedMsSpec, wholeDbSpec } from "../ui/param-spec";
+import { Q_STOPS, compRatioSpec, faderSpec, fineGainSpec, formatValue, freqSpec, intSpec, logFreqSpec, msSpec, panSpec, stopsTravel, stoppedMsSpec, wholeDbSpec } from "../ui/param-spec";
 import { attachDrag, attachSpin, knobControl, markFocus, meter, pickerSheet, pulldown, setAriaValue, toggle, unbuilt, valueBox } from "../ui/widgets";
 import { type GrSpec, type LampState, blockReduction, drawnLevels, inputMeterId, markBlockLamps, markClipSafe, markLevelBar, markReduction, showBlockLamps } from "./meters";
 import { DELAY_MAX_MS, type Tap, compSpec, duckerSources, duckerSpec, gateSpec, stripTap, tapId } from "./signal-flow";
@@ -1901,10 +1901,18 @@ function shapeBox(node: HTMLElement, shape: string, open: boolean): HTMLElement 
 }
 
 
+/**
+ * A band's Q turned the way the unit's knob turns it: a detent to the right takes it a stop down the table, to a
+ * wider bell (confirmed on a URX44V: CH 1's L-MID Q from 0.71 to 0.67 a detent to the right, and back a detent to
+ * the left). The travel runs from the narrowest stop to the widest, so a key, the wheel or a drag up turns it down
+ * as well, and Home takes it to 16.00.
+ */
+const EQ_Q_TRAVEL = stopsTravel([...Q_STOPS].reverse());
+
 /** A band's Q, frequency and gain, named as the readout bar names them. */
 function eqBandSpecs(base: string, band: (typeof EQ_BANDS)[number]): NumericSpec[] {
   return [
-    { ...intSpec(`${base}.eq.${band.key}.q`, `${band.box} Q`, 0.5, 16, 0.71), format: (v: number) => v.toFixed(2), step: 0.1 },
+    { ...intSpec(`${base}.eq.${band.key}.q`, `${band.box} Q`, 0.5, 16, 0.71), format: (v: number) => v.toFixed(2), step: 0.01, travel: EQ_Q_TRAVEL },
     logFreqSpec(`${base}.eq.${band.key}.freq`, `${band.box} Freq.`, EQ_HZ_MIN, EQ_HZ_MAX, 1000),
     { ...fineGainSpec(`${base}.eq.${band.key}.gain`, `${band.box} Gain`, -18, 18, 0), format: (v: number) => v.toFixed(1) },
   ];

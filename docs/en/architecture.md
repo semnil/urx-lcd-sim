@@ -290,7 +290,9 @@ or a pen let go anywhere in the box the control had at rest lands on it, the str
 (`makeTappable`). Value boxes are `role="spinbutton"`
 and HOME's level readouts are `role="slider"`; both move by drag, wheel or arrow keys (`attachSpin`
 takes drag, wheel and arrow keys in one place). A drag moves the value not at all over its first 4px and
-covers the whole range by 196px from where it is pressed (1/5 of that with Shift), and the wheel and arrow
+covers the whole range by 196px from where it is pressed (1/5 of that with Shift); a value that stops on a table
+and is held off it, as a scene can hold an EQ band's Q of 0.70, stays as it is until the drag has gone a stop, and
+then moves a stop at a time on from the stop nearest it, to either end. The wheel and arrow
 keys move one detent (with Shift, the finer `fastStep` of a value the unit's knob turns finer while it is
 pushed in as it turns, such as EQ's, COMP's and SSMCS's gains, and the same detent on any other value); Home
 and End take the value to

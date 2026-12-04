@@ -74,6 +74,8 @@ export interface Travel {
   valueAt(position: number): number;
   /** `value` moved `detents` stops along the travel. */
   step(value: number, detents: number): number;
+  /** The steps between the two ends, where the travel stops on a table of its own. */
+  stops?: number;
 }
 
 const clamp01 = (p: number): number => Math.min(1, Math.max(0, p));
@@ -94,6 +96,7 @@ export function stopsTravel(values: readonly number[]): Travel {
     position: (value) => indexOf(value) / last,
     valueAt: (p) => at(Math.round(clamp01(p) * last)),
     step: (value, detents) => at(indexOf(value) + detents),
+    stops: last,
   };
 }
 
@@ -102,6 +105,13 @@ export const steps = (count: number, at: (i: number) => number): number[] => Arr
 
 /** A stop the table holds exactly, so a value read back sits on it. */
 export const round = (v: number, digits: number): number => Number(v.toFixed(digits));
+
+/**
+ * A bell's width, from wide open to its narrowest: twelve stops an octave of Q, 0.50 to 16.00, each to two
+ * places (0.71 is the sixth stop below 1). The unit's knob steps an EQ band's Q through these (confirmed on a
+ * URX44V: CH 1's L-MID Q read 0.56, 0.59, 0.63, 0.67, 0.71, 0.75, 0.79, 0.84, 0.89, 0.94, 1.00 and 1.06 a detent apart).
+ */
+export const Q_STOPS = steps(61, (i) => round(0.5 * 2 ** (i / 12), 2));
 
 /**
  * The rotary's travel, in degrees clockwise from 12 o'clock. The track leaves a
