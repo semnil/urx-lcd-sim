@@ -917,6 +917,34 @@ describe("a database the browser lets go of while the page is open", () => {
     expect([modelSelect()?.disabled, deviceControl().getAttribute("aria-disabled")], "the selector and [Device] are back").toEqual([false, null]);
     await nudgeLevel("URX44V");
   });
+
+  it.each(["deleted", "closed"] as const)("stores a change made after the database is %s on the same page, and says no other tab stored the unit", async (how) => {
+    await openPage();
+    await nudgeLevel("URX44V");
+    idb.lose("urx-lcd-sim", how);
+    await nudgeLevel("URX44V");
+    expect(notice()?.hidden, "nothing to tell").toBe(true);
+  });
+
+  it.each(["deleted", "closed"] as const)("brings back a change made after the database is %s that the page left before writing it", async (how) => {
+    await openPage();
+    await nudgeLevel("URX44V");
+    idb.lose("urx-lcd-sim", how);
+    const level = await nudge();
+    await openPage();
+    expect(shownLevel()).toBe(level);
+    expect(notice()?.textContent ?? "", "nothing was dropped").not.toMatch(/Another tab|not kept/);
+  });
+
+  it.each(["deleted", "closed"] as const)("keeps a change made after the database is %s through a model picked before it was written", async (how) => {
+    await openPage();
+    await nudgeLevel("URX44V");
+    idb.lose("urx-lcd-sim", how);
+    const level = await nudge();
+    await chooseModel("URX22");
+    await chooseModel("URX44V");
+    expect(shownLevel()).toBe(level);
+  });
 });
 
 describe("a browser with nowhere to keep the unit", () => {

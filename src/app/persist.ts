@@ -214,7 +214,7 @@ export interface Keeper {
   read: () => Promise<Kept | null>;
   /**
    * Put `next` in the record's place in one step with looking at it: only
-   * where its token is still `basis` (null: no record), or over whatever it
+   * where no record is kept or its token is still `basis`, or over whatever it
    * holds where `basis` is undefined; where `whereNone` is set, only where no
    * record is kept, whatever its token.
    */
@@ -300,7 +300,8 @@ export function openKeeper(factory: IDBFactory | undefined = window.indexedDB): 
         const got = records.get(RECORD);
         got.onsuccess = () => {
           const now = isKept(got.result) ? got.result.token : null;
-          if (whereNone ? isKept(got.result) : basis !== undefined && now !== basis) outcome = "moved";
+          // No record kept is no other tab's write: the browser let the database go.
+          if (whereNone ? isKept(got.result) : basis !== undefined && isKept(got.result) && now !== basis) outcome = "moved";
           else records.put(next, RECORD);
         };
         tx.oncomplete = () => resolve(outcome);
@@ -446,7 +447,9 @@ export async function openKept(keeper: Keeper | null): Promise<Opened> {
       forget(key);
       continue;
     }
-    if (kept.token !== left.basis && (left.inFlight === null || kept.token !== left.inFlight)) {
+    // Where nothing is kept at all, the browser let the record go, and what the tab left is taken in.
+    const nothingKept = !recorded && kept.unit === null;
+    if (!nothingKept && kept.token !== left.basis && (left.inFlight === null || kept.token !== left.inFlight)) {
       dropped = true;
       forget(key);
       continue;

@@ -632,6 +632,12 @@ describe("what a reload carries over", () => {
     expect(await keeper.read(), "read back from the database opened again").toEqual(next);
   });
 
+  it("writes where no record is kept, whatever token the write names", async () => {
+    const next: Kept = { token: "t", model: MODEL, unit: null };
+    expect(await keeper.write("gone", next)).toBe("written");
+    expect(await keeper.write("other", { ...next, token: "u" }), "a record kept under another token").toBe("moved");
+  });
+
   it("refuses a write and rejects a read on a connection closed without telling it", async () => {
     const next: Kept = { token: "t", model: MODEL, unit: null };
     expect(await keeper.write(undefined, next)).toBe("written");
