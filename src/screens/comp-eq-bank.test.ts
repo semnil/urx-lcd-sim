@@ -559,5 +559,18 @@ describe("the EQ screen's readout bar", () => {
       ends.push(await drag(dy, shift, 15.9));
     }
     expect(ends, "down 5px, 6px and 200px, down 13px with Shift, then up 6px and up 13px with Shift").toEqual([15.9, 16, 16, 16, 15.1, 15.1]);
+    // Taken a stop and brought back inside it in the same drag, it goes back to the value it was pressed at.
+    await store.set("ch.ch1.eq.lowMid.q", 0.7);
+    await flush();
+    q()?.dispatchEvent(new MouseEvent("pointerdown", { clientX: 100, clientY: 100, bubbles: true }));
+    const back: number[] = [];
+    for (const dy of [-6, -5]) {
+      window.dispatchEvent(new MouseEvent("pointermove", { clientX: 100, clientY: 100 + dy, bubbles: true }));
+      await flush();
+      back.push(store.num("ch.ch1.eq.lowMid.q", 0));
+    }
+    window.dispatchEvent(new MouseEvent("pointerup", { clientX: 100, clientY: 95, bubbles: true }));
+    await flush();
+    expect(back, "up 6px, then back to 5px").toEqual([0.67, 0.7]);
   });
 });
