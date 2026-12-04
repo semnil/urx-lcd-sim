@@ -611,7 +611,7 @@ export const recorderScreen: ScreenDef = {
     // and Record and Edit take the face of a tab that cannot be used.
     const tabs = (["Record", "Play", "Edit"] as const).map((t) => {
       const shut = held && t !== "Play";
-      const node = sideTab(t, tab === t, () => (sdTabOpens(ctx, t) ? openSdTab(ctx, tab, t) : undefined), SD_TAB_ICON[t]?.(), t === "Record" ? "" : "is-name-raised");
+      const node = sideTab(t, tab === t, () => (sdTabOpens(ctx, t) ? openSdTab(ctx, tab, t) : undefined), SD_TAB_ICON[t]?.(), t === "Record" ? "" : "is-name-raised", `${t} tab`);
       return markShut(node, shut);
     });
 

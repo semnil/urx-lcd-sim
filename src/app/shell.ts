@@ -842,7 +842,7 @@ export class Shell {
         spec.label,
         spec.locked === true ? "is-driven" : "",
       );
-      this.turnCell(cell, spec, spec.label, spec.locked === true ? undefined : () => this.ctx.focus.take(spec));
+      this.turnCell(cell, spec, spec.said ?? spec.label, spec.locked === true ? undefined : () => this.ctx.focus.take(spec));
       this.knobStripNode.appendChild(cell);
     }
     // More parameters than divisions: a step sits in the label band at each end

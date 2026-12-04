@@ -30,6 +30,7 @@ import { aimed, el, writing } from "../ui/dom";
 import { Icons } from "../ui/icons";
 import { faderSpec, panSpec } from "../ui/param-spec";
 import { panSlider, sideTab, toggle, valueBox } from "../ui/widgets";
+import { labelWithName } from "../ui/spoken";
 import { channelSelector, noBlock, noChannel, notAvailable, routeStrip, titleBox } from "./channel";
 import { fxShutOut } from "./effect-params";
 import { FIXED_LEVEL_TEXT, sendLocks, sendPanPath } from "./mix-bus";
@@ -136,6 +137,8 @@ function sendCard(ctx: AppContext, from: Strip, to: Strip, head: Strip): HTMLEle
   const on = (): boolean => ctx.store.bool(onPath, sendShipsOn(from, to));
   return el("div", {
     class: "sendto-cell",
+    // The card names the controls it holds for a screen reader, each card's [ON] apart from the next one's.
+    attrs: { role: "group", "aria-label": labelWithName(head.label, shut ? "" : ctx.store.str(`ch.${head.id}.name`, "")) },
     children: [
       el("div", {
         class: "sendto-head",
@@ -167,15 +170,16 @@ function sendCard(ctx: AppContext, from: Strip, to: Strip, head: Strip): HTMLEle
 }
 
 /**
- * What the knob under a card turns: the send's level. The stereo bus takes a
- * channel at its own fader, with no level of its own; a fixed bus takes its sends
- * at one level, read as `Fixed` with nothing to turn.
+ * What the knob under a card turns: the send's level, handed to a screen reader
+ * under the name of the card's `head`. The stereo bus takes a channel at its own
+ * fader, with no level of its own; a fixed bus takes its sends at one level, read
+ * as `Fixed` with nothing to turn.
  */
-function sendLevel(ctx: AppContext, from: Strip, to: Strip): ReturnType<typeof faderSpec> | { label: string; text: string } | null {
+function sendLevel(ctx: AppContext, from: Strip, to: Strip, head: Strip): ReturnType<typeof faderSpec> | { label: string; text: string } | null {
   const shut = (to.kind === "fx" && fxShutOut(ctx, to)) || (from.kind === "fx" && fxShutOut(ctx, from));
   if (to.kind === "stereo" || shut) return null;
   if (sendLocks(ctx, to).busFixed) return { label: "Level", text: FIXED_LEVEL_TEXT };
-  return faderSpec(`ch.${from.id}.send.${to.id}.level`, "Level");
+  return { ...faderSpec(`ch.${from.id}.send.${to.id}.level`, "Level"), said: `${head.label} Level` };
 }
 
 /** The round arrow at an end of the page, stepping to the page beside it. */
@@ -239,7 +243,10 @@ function sendScreen(asked: SendView): ScreenDef {
       const page = Math.min(pages.length - 1, Math.max(0, Math.trunc(ctx.store.num(pageAt, 0))));
       const cards = pages[page] ?? [];
       const pairs = cards.map((other): [Strip, Strip] => (shown === "to" ? [strip, other] : [other, strip]));
-      ctx.setKnobs(Array.from({ length: 4 }, (_, i) => (pairs[i] ? sendLevel(ctx, ...pairs[i]) : null)));
+      ctx.setKnobs(Array.from({ length: 4 }, (_, i) => {
+        const pair = pairs[i];
+        return pair ? sendLevel(ctx, ...pair, shown === "to" ? pair[1] : pair[0]) : null;
+      }));
       return {
         main: el("div", {
           class: "sendto-screen",

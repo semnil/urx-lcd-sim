@@ -366,6 +366,9 @@ its two halves with "slash" between them (`Play slash Pause`), a slash on its ow
 "dot", and the polarity mark as "Phase". What the glass prints is left as the unit prints it. `el()` and every
 place that sets `aria-label` or `aria-description` itself go through `setSpokenAttr`, and a control or a heading named
 by printed words that hold such a mark carries them as its `aria-label` in their readings (`nameAsSpoken`). A
-channel named as it ships ("ch 1") is named by its label alone (`labelWithName`). A channel-view block is named by
-its title and the value its knob turns (`GATE -48dB`), and its switch by the title and "on". `e2e/spoken.spec.ts`
-walks every screen for a name the browser works out still in its printed form.
+channel named as it ships ("ch 1") is named by its label alone (`labelWithName`). Controls that print the same name
+side by side are told apart: a HOME strip, a SEND card and a MONITOR LEVEL strip are each a group named after its
+channel or bus, a readout-bar division names what it turns where its printed label does not (`20 band Gain`,
+`C H 1 Level`), the recorder's side tabs are named as tabs, and a channel-view block is named by its title and the
+value its knob turns (`GATE -48dB`) and its switch by the title and "on". `e2e/spoken.spec.ts` walks every screen for
+a name the browser works out still in its printed form, and for two controls of one role and name in one group.

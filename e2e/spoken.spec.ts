@@ -1,7 +1,8 @@
 // Every screen, reached by touches alone, hands a screen reader no mark in its printed form:
 // each name and description on the glass carries "CH", an a/b pair, a slash, the middle dot
 // and the polarity mark in their readings (src/ui/spoken.ts). A name is read as the browser
-// works it out, from a label or from the words a control holds.
+// works it out, from a label or from the words a control holds, and no two controls of one
+// role on a screen carry the same name in the same group.
 
 import { expect, test } from "@playwright/test";
 import { holdsMark } from "../src/ui/spoken";
@@ -25,7 +26,7 @@ function namesIn(snapshot: string): { role: string; name: string; within: string
 }
 
 for (const stop of TOUR) {
-  test(`${stop.id}: no name read in its printed form`, async ({ page }) => {
+  test(`${stop.id}: no name read in its printed form, and no two alike`, async ({ page }) => {
     await reach(page, stop);
     const read = await page.evaluate(() => {
       const out: string[] = [];
@@ -43,5 +44,12 @@ for (const stop of TOUR) {
 
     const names = namesIn(await page.locator(".lcd[data-screen]:not([inert])").ariaSnapshot());
     expect.soft(names.filter((n) => holdsMark(n.name)).map((n) => `${n.role} "${n.name}"`), "names the browser works out").toEqual([]);
+    const seen = new Map<string, number>();
+    for (const n of names) {
+      if (!["button", "slider", "spinbutton", "checkbox", "switch", "tab", "menuitem", "option", "combobox"].includes(n.role)) continue;
+      const key = `${n.within} | ${n.role} "${n.name}"`;
+      seen.set(key, (seen.get(key) ?? 0) + 1);
+    }
+    expect.soft([...seen].filter(([, count]) => count > 1).map(([key, count]) => `${key} x${count}`), "controls of one role and name in one group").toEqual([]);
   });
 }

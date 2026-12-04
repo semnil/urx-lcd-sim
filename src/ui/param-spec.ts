@@ -11,6 +11,11 @@ export interface NumericSpec {
   path: ParamPath;
   /** Short label under the multi-function knob, e.g. "A.Gain". */
   label: string;
+  /**
+   * The name a screen reader is handed for the knob's division, where the label
+   * printed under it does not tell it from the others the bar shows ("20 band Gain").
+   */
+  said?: string;
   min: number;
   max: number;
   /** Value change for one encoder detent. */

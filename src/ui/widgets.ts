@@ -281,7 +281,8 @@ export const LIST_THUMB_MIN_PX = 15;
 
 /**
  * A tab down the side rail. The unit draws a glyph above the name, so the tab
- * takes one rather than being text alone.
+ * takes one rather than being text alone. `said`, where given, is the name a
+ * screen reader is handed in place of the one printed.
  */
 export function sideTab(
   label: string,
@@ -289,6 +290,7 @@ export function sideTab(
   onTap: () => void,
   icon?: SVGSVGElement,
   extraClass = "",
+  said?: string,
 ): HTMLElement {
   // The glyph's space is kept whether or not the tab has one, so a tab without
   // sets its name at the same height as the tabs beside it.
@@ -300,7 +302,8 @@ export function sideTab(
       el("span", { class: "side-tab-label", text: label }),
     ],
   });
-  nameAsSpoken(node, label);
+  if (said === undefined) nameAsSpoken(node, label);
+  else setSpokenAttr(node, "aria-label", said);
   setPressed(node, on);
   return node;
 }
