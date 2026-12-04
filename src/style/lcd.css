@@ -58,7 +58,8 @@
 /* The keys' place is marked by the simulator's own ring, drawn over the glass by
  * `src/ui/focus-ring.ts`, so no control draws one of its own. The unit's palette
  * spends every hue on a meaning of its own, so the ring carries none: a pale
- * dashed line, a dash the unit draws nowhere else. */
+ * dashed line, a dash the unit draws nowhere else, with a black line along its
+ * inside, so one of the two stands out on a pale face and on a dark one alike. */
 .lcd :focus-visible {
   outline: none;
 }
@@ -68,6 +69,7 @@
   z-index: 11;
   pointer-events: none;
   border: 1px dashed var(--focus-ring);
+  box-shadow: inset 0 0 0 1px #000;
 }
 
 /* --- Bands -------------------------------------------------------------- */

@@ -313,8 +313,9 @@ scrolls inside of. While the control is held down the ring stays where the contr
 corners a pixel at a time carries no `border-radius`, so the ring reads how wide they run from the 1px cells its
 `::after` lays down; only the side tabs, whose corners are drawn by a box at each end, name theirs in `--ring-corners`
 as four lengths. The unit's palette gives a
-meaning to nearly every hue, so the ring carries none: one pale dashed line (`--focus-ring`), a dash the unit
-draws nowhere else. The ring follows the backlight's brightness: lowering Screen on SETUP's BRIGHTNESS dims it
+meaning to nearly every hue, so the ring carries none: a pale dashed line (`--focus-ring`), a dash the unit
+draws nowhere else, with a black line along its inside, so one of the two stands out on a pale face and on a dark
+one alike. The ring follows the backlight's brightness: lowering Screen on SETUP's BRIGHTNESS dims it
 with the rest of the glass.
 
 Every change draws the screen again, and while the screen stays the same the focus goes back to the

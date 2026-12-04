@@ -3457,8 +3457,7 @@ describe("the marks on the control holding the focus", () => {
     expect(declarations(CSS, ".lcd :focus-visible")["outline"], "no control draws its own").toBe("none");
     const ring = declarations(CSS, ".focus-ring");
     expect([ring["position"], ring["z-index"], ring["pointer-events"], ring["border"]]).toEqual(["absolute", "11", "none", "1px dashed var(--focus-ring)"]);
-    expect(ring["box-shadow"], "the dash carries the mark, with no line beside it").toBeUndefined();
-    expect(TOKENS, "so no second colour is kept for one").not.toContain("--focus-ring-edge");
+    expect(ring["box-shadow"], "a black line along the inside of the dash").toBe("inset 0 0 0 1px #000");
   });
 
   it("sinks a pressed control's face over its band, its foot keeping the corners of its head", () => {

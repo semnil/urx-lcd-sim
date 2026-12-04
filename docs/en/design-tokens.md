@@ -203,7 +203,7 @@ PY
 | `--accent-sends-fx` | `#5a9aff` | The [Sends] button, the lit row of the destination list and the level rotary's arc while FX 1 / FX 2 is the Sends destination, and an assigned FX box on OSCILLATOR's Assign. No figure shows FX selected |
 | `--accent-focus` | `#ff009c` | The TOUCH AND TURN focus ring (the A.Gain value box in p095-1) |
 | `--accent-focus-fill` | `#5a284a` | The same, inside the ring |
-| `--focus-ring` | `#f2f4f7` | The simulator's own mark for where the keys act (a pale dashed line). Not taken from the unit |
+| `--focus-ring` | `#f2f4f7` | The simulator's own mark for where the keys act (a pale dashed line, with a black line along its inside). Not taken from the unit |
 | `--send-off` | `#5a6169` | A send switched off on the SEND screen, as a HOME strip shows it: the knob's face and arc. No figure shows it; the simulator's own value |
 | `--send-off-ink` | `#8c949c` | The same, its value. No figure shows it; the simulator's own value, 4.5:1 over the value box's well (`--surface-well`) |
 | `--accent-bank-in` | `#429a29` | The INPUT channel bank button |
