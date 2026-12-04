@@ -27,11 +27,12 @@ export default defineConfig({
       testIgnore: "embed.spec.ts",
       use: { ...devices["Desktop Chrome"], ...(executablePath ? { launchOptions: { executablePath } } : {}) },
     },
-    // WebKit paints differently from Chromium where the CSS it supports differs;
-    // it runs only the tests about that (`pnpm exec playwright install webkit` once first).
+    // WebKit paints differently from Chromium where the CSS it supports differs, and
+    // sends a click elsewhere where a control takes the pointer; it runs only the
+    // tests about those (`pnpm exec playwright install webkit` once first).
     {
       name: "webkit",
-      testMatch: /clip\.spec\.ts/,
+      testMatch: /(clip|press-reach)\.spec\.ts/,
       use: { ...devices["Desktop Safari"] },
     },
     {

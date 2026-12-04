@@ -1,6 +1,7 @@
 // A control drawn with a band under its face sinks while a pointer or the Enter
 // or Space key holds it down: the face slides down the depth of the band and
-// covers it.
+// covers it. A mouse or a pen let go anywhere in the box the control had at
+// rest lands on it.
 
 import { activeIn } from "./active";
 import { INTERACTIVE, placeOf } from "./dom";
@@ -111,8 +112,66 @@ export function attachPress(root: HTMLElement): Press {
     }
     held.set(holder, node);
   };
-  const onPointer = (ev: PointerEvent): void => sink(ev.pointerId, ev.target);
-  const onPointerEnd = (ev: PointerEvent): void => release(ev.pointerId);
+  // The box at rest of the sunk control each mouse or pen pointer was given to. The face slides down
+  // out of that box, so a mouse or a pen let go on the strip the face left at its top would land on what
+  // lies behind. The sunk control takes the pointer while it stands in that box, so a release anywhere
+  // in the box lands on the control. A touch is taken by the element it went down on already.
+  const taken = new Map<number, { node: HTMLElement; rest: DOMRect }>();
+  const inside = (ev: PointerEvent, rest: DOMRect): boolean =>
+    ev.clientX >= rest.left && ev.clientX < rest.right && ev.clientY >= rest.top && ev.clientY < rest.bottom;
+  const capture = (ev: PointerEvent, from: Element | null, rest: DOMRect | undefined): void => {
+    const node = held.get(ev.pointerId);
+    if (!node || !rest || ev.pointerType === "touch" || !node.classList.contains("is-pressed")) return;
+    // A control that takes the pointer itself keeps it.
+    for (let n = from; n; n = n.parentElement) if (n.hasPointerCapture?.(ev.pointerId)) return;
+    try {
+      node.setPointerCapture(ev.pointerId);
+    } catch {
+      return;
+    }
+    taken.set(ev.pointerId, { node, rest });
+  };
+  const onPointer = (ev: PointerEvent): void => {
+    const from = ev.target instanceof Element ? ev.target : null;
+    const rest = from?.closest<HTMLElement>(INTERACTIVE)?.getBoundingClientRect();
+    sink(ev.pointerId, ev.target);
+    capture(ev, from, rest);
+  };
+  // Out of the box the control lets the pointer go, and back in it takes it again.
+  const onPointerMove = (ev: PointerEvent): void => {
+    const take = taken.get(ev.pointerId);
+    if (!take || held.get(ev.pointerId) !== take.node) return;
+    const has = take.node.hasPointerCapture?.(ev.pointerId) === true;
+    if (inside(ev, take.rest) === has) return;
+    try {
+      if (has) take.node.releasePointerCapture(ev.pointerId);
+      else if (take.node.isConnected) take.node.setPointerCapture(ev.pointerId);
+    } catch {
+      // A pointer the browser no longer counts as down takes no capture.
+    }
+  };
+  // A control a pointer was given to and then let go outside it answers no click: some engines (WebKit)
+  // still send the click to it.
+  let refused: HTMLElement | null = null;
+  const onClick = (ev: MouseEvent): void => {
+    // The glass may stand in a shadow tree, whose nodes the window hears the click from its host.
+    const target = ev.composedPath()[0];
+    if (!refused || !(target instanceof Node) || !refused.contains(target)) return;
+    ev.stopImmediatePropagation();
+    ev.preventDefault();
+  };
+  const onPointerEnd = (ev: PointerEvent): void => {
+    const take = taken.get(ev.pointerId);
+    taken.delete(ev.pointerId);
+    if (take && !inside(ev, take.rest)) {
+      const node = (refused = take.node);
+      // The click a release brings is sent before any timer runs.
+      setTimeout(() => {
+        if (refused === node) refused = null;
+      }, 0);
+    }
+    release(ev.pointerId);
+  };
   // The keyed control sinks while it holds the focus. Once a redraw has replaced
   // it, the element the focus lands on takes its place.
   const follow = (focused: Element | null): void => {
@@ -141,6 +200,8 @@ export function attachPress(root: HTMLElement): Press {
   root.addEventListener("keydown", onKeyDown);
   root.addEventListener("focusin", onFocus);
   window.addEventListener("keyup", onKeyUp);
+  window.addEventListener("pointermove", onPointerMove);
+  window.addEventListener("click", onClick, true);
   window.addEventListener("pointerup", onPointerEnd);
   window.addEventListener("pointercancel", onPointerEnd);
   window.addEventListener("blur", onBlur);
@@ -172,6 +233,8 @@ export function attachPress(root: HTMLElement): Press {
     root.removeEventListener("keydown", onKeyDown);
     root.removeEventListener("focusin", onFocus);
     window.removeEventListener("keyup", onKeyUp);
+    window.removeEventListener("pointermove", onPointerMove);
+    window.removeEventListener("click", onClick, true);
     window.removeEventListener("pointerup", onPointerEnd);
     window.removeEventListener("pointercancel", onPointerEnd);
     window.removeEventListener("blur", onBlur);

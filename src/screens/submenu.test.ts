@@ -128,6 +128,7 @@ describe("the submenu's buttons", () => {
   async function press(shell: Shell, label: string, sub?: string): Promise<void> {
     const tab = shell.root.querySelector<HTMLElement>(".submenu-tab");
     tab?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    tab?.dispatchEvent(new KeyboardEvent("keyup", { key: "Enter", bubbles: true }));
     await flush();
     const node = [...shell.root.querySelectorAll<HTMLElement>(".submenu-btn")].find(
       (n) => n.querySelector(".submenu-label")?.textContent === label && (n.querySelector(".submenu-sub")?.textContent ?? undefined) === sub,
@@ -263,6 +264,7 @@ describe("the submenu's buttons", () => {
     await flush();
     expect(open()).toBe(false);
     tab().dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
+    tab().dispatchEvent(new KeyboardEvent("keyup", { key: " ", bubbles: true }));
     await flush();
     shell.root.querySelector<HTMLElement>(".submenu-catch")!.click();
     await flush();
@@ -328,6 +330,29 @@ describe("the submenu's buttons", () => {
     expect(store.num(gain)).toBe(0);
   });
 
+  it("opens on no key let go after the tab lost the focus, and puts the submenu away once for Escape held down", async () => {
+    const shell = await mount();
+    document.body.appendChild(shell.root);
+    await at(shell, "channel-view", "ch1");
+    const tab = (): HTMLElement => shell.root.querySelector<HTMLElement>(".submenu-tab")!;
+    tab().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    tab().dispatchEvent(new FocusEvent("blur"));
+    tab().dispatchEvent(new KeyboardEvent("keyup", { key: "Enter", bubbles: true }));
+    await flush();
+    expect(shell.root.querySelector(".submenu"), "the key went down elsewhere").toBeNull();
+    tab().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    tab().dispatchEvent(new KeyboardEvent("keyup", { key: "Enter", bubbles: true }));
+    await flush();
+    expect(shell.root.querySelector(".submenu"), "open").not.toBeNull();
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", repeat: true }));
+    await flush();
+    expect([shell.root.querySelector(".submenu") !== null, shell.ctx.nav.current.id], "a repeat puts nothing away and steps nothing back").toEqual([true, "channel-view"]);
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await flush();
+    expect([shell.root.querySelector(".submenu"), shell.ctx.nav.current.id, document.activeElement === tab()], "put away onto [<]").toEqual([null, "channel-view", true]);
+    shell.root.remove();
+  });
+
   it("leaves the tab to a press of another button and to keys but Enter and Space", async () => {
     const shell = await mount();
     await at(shell, "channel-view", "ch1");
@@ -335,6 +360,7 @@ describe("the submenu's buttons", () => {
     tab.dispatchEvent(Object.assign(new MouseEvent("pointerdown", { clientX: 470, bubbles: true, button: 2 }), { pointerId: 1 }));
     window.dispatchEvent(Object.assign(new MouseEvent("pointermove", { clientX: 400, bubbles: true }), { pointerId: 1 }));
     tab.dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true }));
+    tab.dispatchEvent(new KeyboardEvent("keyup", { key: "a", bubbles: true }));
     await flush();
     expect(shell.root.querySelector(".submenu")).toBeNull();
   });

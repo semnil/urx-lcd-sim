@@ -374,7 +374,7 @@
   --accent-focus: #ff009c; /* TOUCH AND TURN focus border */
 
   /* The simulator's own mark for where the keys are, carrying no meaning the unit
-   * gives a colour: a pale dashed line. */
+   * gives a colour: a pale dashed line, a black line along its inside. */
   --focus-ring: #f2f4f7;
   --accent-focus-fill: #5a284a;
   --accent-bank-in: #429a29; /* INPUT channel-bank button */

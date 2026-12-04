@@ -47,6 +47,12 @@ import { nameAsSpoken, setSpokenAttr } from "../ui/spoken";
 /** Divisions the multi-function readout bar has. */
 const KNOB_CELLS = 4;
 
+/** A control's kind: its tag and its classes, less the ones naming its state. */
+const kindOf = (node: Element): string => [node.tagName, ...[...node.classList].filter((c) => !c.startsWith("is-"))].join(" ");
+
+/** A control's name: its label, or else its words. */
+const nameOf = (node: Element): string | null => node.getAttribute("aria-label") ?? node.textContent;
+
 /** How much black the glass carries at the bottom of the brightness range. */
 const DIMMEST = 0.7;
 
@@ -98,6 +104,12 @@ export class Shell {
   private drawnStrip: string | undefined;
   /** How the stack has moved since the glass last drew. */
   private moves: RouteChange[] = [];
+  /**
+   * For each screen on the stack, by its place, the step that puts the focus on
+   * the control that opened the screen over it, once the back arrow or Escape
+   * comes back onto it.
+   */
+  private openers: ((() => void) | undefined)[] = [];
   /** What is layered over the screen, by its closer and bottom first, so nothing is dropped unclosed. */
   private readonly overlays = new Map<() => void, { node: HTMLElement; modal: Modal | undefined }>();
   private readonly onTab: (ev: KeyboardEvent) => void;
@@ -190,6 +202,7 @@ export class Shell {
 
     nav.onChange((route, change) => {
       this.moves.push(change);
+      this.keepOpener(change);
       focus.release();
       this.knobPage = 0;
       this.submenuOpen = false;
@@ -297,6 +310,8 @@ export class Shell {
       return;
     }
     const refocus = this.focusPlace();
+    // The back arrow or Escape coming back onto a screen puts the focus on the control that opened the screen left.
+    const back = this.moves.at(-1) === "back";
     // The same screen of the same strip drawn again keeps down what is held down.
     const repress = this.drawn === route.id && this.drawnStrip === route.strip ? this.press.carry() : () => undefined;
     const rescroll = this.scrollPlace();
@@ -364,6 +379,51 @@ export class Shell {
     repress();
     rescroll();
     refocus();
+    if (back) this.openers[this.ctx.nav.depth - 1]?.();
+  }
+
+  /**
+   * Keep, as the stack moves, the control that opened each screen: the one whose
+   * touch or key opened it, or else the one holding the focus. A jump to a
+   * top-level screen keeps HOME's; every other move lets go of what stood for the
+   * screens it takes away.
+   */
+  private keepOpener(change: RouteChange): void {
+    const depth = this.ctx.nav.depth;
+    if (change === "push" || (change === "openTop" && depth === 2)) {
+      this.openers.length = depth - 2;
+      const tapped = tappedControl();
+      const opener = tapped?.isConnected === true && this.lcd.contains(tapped) ? tapped : activeIn(this.lcd);
+      this.openers[depth - 2] = opener && opener !== this.lcd && this.lcd.contains(opener) ? this.markControl(opener) : undefined;
+    } else this.openers.length = Math.min(this.openers.length, change === "back" ? depth : depth - 1);
+  }
+
+  /**
+   * The step that, on a screen drawn anew, puts the focus on the control standing
+   * for `node`: the one control of its kind with its name, or else the control of
+   * its kind at its place, or else the one control of its tag that opens the same
+   * screen (`data-lock-screen`), for a control the unit has marked since.
+   */
+  private markControl(node: Element): () => void {
+    const was = kindOf(node);
+    const said = nameOf(node);
+    const opens = node.getAttribute("data-lock-screen");
+    const path: number[] = [];
+    for (let n: Element = node; n !== this.root && n.parentElement; n = n.parentElement) path.unshift([...n.parentElement.children].indexOf(n));
+    return () => {
+      const alike = [...this.root.querySelectorAll(node.tagName)].filter((n) => kindOf(n) === was && nameOf(n) === said);
+      let next: Element | undefined = alike.length === 1 ? alike[0] : undefined;
+      if (!next) {
+        let there: Element | undefined = this.root;
+        for (const i of path) there = there?.children[i];
+        if (there && there !== this.root && kindOf(there) === was) next = there;
+      }
+      if (!next && opens !== null) {
+        const same = [...this.root.querySelectorAll(node.tagName)].filter((n) => n.getAttribute("data-lock-screen") === opens);
+        if (same.length === 1) next = same[0];
+      }
+      if (next instanceof HTMLElement && next.matches(INTERACTIVE) && !next.closest("[inert]")) next.focus({ preventScroll: true });
+    };
   }
 
   /**
@@ -391,28 +451,27 @@ export class Shell {
    * else the one control of that kind with the same words, or else, for a page step,
    * the one step the other way, or else the control that now stands at that place.
    * A screen put in place of this one takes the focus onto its one control of the
-   * same kind and name, or else, for a page step, its one step the other way. Any
-   * other screen leaves the focus where the rebuild left it. The control it starts
-   * from is `active`, the one holding the focus unless another is named.
+   * same kind and name, or else, for a page step, its one step the other way. A
+   * screen come back onto takes it onto the control that opened the screen left
+   * (`keepOpener`); any other screen leaves the focus where the rebuild left it.
+   * The control it starts from is `active`, the one holding the focus unless
+   * another is named.
    */
   private focusPlace(active: Element | null = activeIn(this.root)): () => void {
     if (!active || active === this.root || !this.root.contains(active)) return () => undefined;
-    // A control's kind is its tag and its classes, less the ones naming its state.
-    const kind = (node: Element): string => [node.tagName, ...[...node.classList].filter((c) => !c.startsWith("is-"))].join(" ");
-    const was = kind(active);
+    const was = kindOf(active);
     // A page step carries its way in its classes, as `-prev` or `-next`.
     const turned = was.replace(/-(prev|next)\b/g, (_step, way: string) => (way === "prev" ? "-next" : "-prev"));
     const otherWay = (): Element | undefined => {
       if (turned === was) return undefined;
-      const steps = [...this.root.querySelectorAll(active.tagName)].filter((n) => kind(n) === turned);
+      const steps = [...this.root.querySelectorAll(active.tagName)].filter((n) => kindOf(n) === turned);
       return steps.length === 1 ? steps[0] : undefined;
     };
     if (this.drawn !== this.ctx.nav.current.id) {
       if (this.moves.length === 0 || this.moves.some((move) => move !== "replace")) return () => undefined;
-      const name = (node: Element): string | null => node.getAttribute("aria-label") ?? node.textContent;
-      const said = name(active);
+      const said = nameOf(active);
       return () => {
-        const alike = [...this.root.querySelectorAll(active.tagName)].filter((n) => kind(n) === was && name(n) === said);
+        const alike = [...this.root.querySelectorAll(active.tagName)].filter((n) => kindOf(n) === was && nameOf(n) === said);
         const node = alike.length === 1 ? alike[0] : otherWay();
         if (node) (node as HTMLElement).focus({ preventScroll: true });
       };
@@ -425,8 +484,8 @@ export class Shell {
       let node: Element | undefined = this.root;
       for (const i of path) node = node?.children[i];
       const there = node !== this.root ? node : undefined;
-      if (!node || node === this.root || kind(node) !== was) {
-        const alike = [...this.root.querySelectorAll(active.tagName)].filter((n) => kind(n) === was && n.textContent === active.textContent);
+      if (!node || node === this.root || kindOf(node) !== was) {
+        const alike = [...this.root.querySelectorAll(active.tagName)].filter((n) => kindOf(n) === was && n.textContent === active.textContent);
         node = alike.length === 1 ? alike[0] : (otherWay() ?? (there?.matches(INTERACTIVE) ? there : undefined));
       }
       if (node && "focus" in node) (node as HTMLElement).focus({ preventScroll: true });
@@ -546,14 +605,13 @@ export class Shell {
   /**
    * The submenu's [<] tab at the right edge, or the submenu out over the right
    * half of the glass. The tab answers a swipe to the left and not a tap; the
-   * submenu goes on a tap outside it or on its own [>] tab.
+   * submenu goes on a tap outside it or on its own [>] tab. Opened from the keys,
+   * it takes the focus onto its first button; put away while the focus stands in
+   * it, it hands the focus back to [<].
    */
   private buildSubmenu(spec: SubmenuSpec): HTMLElement {
     const layer = el("div", { class: "submenu-layer" });
-    const shut = (): void => {
-      this.submenuOpen = false;
-      this.render();
-    };
+    const shut = (): void => this.shutSubmenu();
     if (!this.submenuOpen) {
       const tab = el("div", { class: "submenu-tab", attrs: { role: "button", tabindex: "0", "aria-label": "Submenu" }, children: [Icons.chevronLeft()] });
       tab.addEventListener("pointerdown", (down) => {
@@ -573,12 +631,24 @@ export class Shell {
         window.addEventListener("pointerup", stop);
         window.addEventListener("pointercancel", stop);
       });
-      // The keys have no swipe: Enter or Space stands in for it.
+      // The keys have no swipe: Enter or Space stands in for it, acting when it is let go, so a key held
+      // down does not go on to press the button the submenu opens onto.
+      let taken = false;
       tab.addEventListener("keydown", (ev) => {
         if (ev.key !== "Enter" && ev.key !== " ") return;
         ev.preventDefault();
+        taken = true;
+      });
+      tab.addEventListener("blur", () => {
+        taken = false;
+      });
+      tab.addEventListener("keyup", (ev) => {
+        if ((ev.key !== "Enter" && ev.key !== " ") || !taken) return;
+        ev.preventDefault();
+        taken = false;
         this.submenuOpen = true;
         this.render();
+        this.lcd.querySelector<HTMLElement>(":scope > .submenu-layer > .submenu .submenu-btn")?.focus({ preventScroll: true });
       });
       layer.appendChild(tab);
       return layer;
@@ -603,8 +673,7 @@ export class Shell {
       if (b.act === "flat" && spec.flat) {
         const { question, gains, strip } = spec.flat;
         const head = `ch.${strip}.`;
-        this.submenuOpen = false;
-        this.render();
+        this.shutSubmenu();
         this.ctx.overlay(
           dialog({
             message: question,
@@ -677,8 +746,7 @@ export class Shell {
       } else if (b.act === "default" && strip !== undefined && blocks) {
         const head = `ch.${strip}`;
         // The submenu goes as the question comes up, and a [Cancel] leaves it gone.
-        this.submenuOpen = false;
-        this.render();
+        this.shutSubmenu();
         this.ctx.overlay(
           dialog({
             message: `Return to default ${copy.name} Setting?`,
@@ -726,6 +794,15 @@ export class Shell {
     catcher.addEventListener("click", shut);
     layer.append(catcher, el("div", { class: "submenu", attrs: { role: "menu", "aria-label": "Submenu" }, children: [close, column(spec.left), column(spec.right)] }));
     return layer;
+  }
+
+  /** Put the submenu away; where the focus stood in it, or `toTab` says so, [<] takes it. */
+  private shutSubmenu(toTab = false): void {
+    const focused = activeIn(this.lcd);
+    const inside = focused !== null && this.lcd.querySelector(":scope > .submenu-layer")?.contains(focused) === true;
+    this.submenuOpen = false;
+    this.render();
+    if (inside || toTab) this.lcd.querySelector<HTMLElement>(":scope > .submenu-layer > .submenu-tab")?.focus({ preventScroll: true });
   }
 
   /**
@@ -919,8 +996,9 @@ export class Shell {
    * Escape does what the toolbar's back arrow does, on every screen. Anything
    * layered over the screen owns the key while it is up: it cancels the dialog,
    * the sheet or the list on top wherever on the glass the focus stands, or with
-   * nothing focused. A field being typed into keeps it for the edit in hand — an
-   * IME composition included. A control of the page around the glass keeps it whole.
+   * nothing focused. The submenu out is put away, and the screen stays. A field
+   * being typed into keeps it for the edit in hand — an IME composition included.
+   * A control of the page around the glass keeps it whole.
    */
   private buildEscapeHandler(): (ev: KeyboardEvent) => void {
     // On the window: a screen that draws no exits leaves focus on the document.
@@ -939,6 +1017,11 @@ export class Shell {
       }
       if (target?.closest("input, textarea, [contenteditable], [role='textbox']")) return;
       ev.preventDefault();
+      // The submenu out puts it away, and nothing more.
+      if (this.submenuOpen) {
+        if (!ev.repeat) this.shutSubmenu(true);
+        return;
+      }
       // A key held down goes back once, as the back arrow held down does.
       if (ev.repeat) return;
       this.ctx.nav.back();

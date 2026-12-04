@@ -6,7 +6,7 @@ import { factoryState } from "../model/defaults";
 import { unitById } from "../model/units";
 import { buildRegistry } from "../screens";
 import type { ScreenDef } from "../screens/types";
-import { el } from "../ui/dom";
+import { aimed, el } from "../ui/dom";
 import { Shell } from "./shell";
 import { spoken } from "../ui/spoken";
 
@@ -526,6 +526,77 @@ describe("the focus through a redraw", () => {
     await press("Enter");
     seen.push(at());
     expect(seen).toEqual(["step.b A", "step.a A", "step.b off the glass"]);
+  });
+
+  it.each(["the back arrow", "Escape"] as const)("goes back onto the control that opened a screen, by %s", async (how) => {
+    const shell = await mount();
+    shell.ctx.nav.push({ id: "setup" });
+    await flush();
+    const name = (node: Element | null): string | null | undefined => node?.getAttribute("aria-label") ?? node?.textContent;
+    const version = [...shell.root.querySelectorAll<HTMLElement>(".main button, .main [role='button']")].find((n) => name(n) === "Version")!;
+    version.focus();
+    await press("Enter");
+    expect(shell.ctx.nav.current.id).toBe("setup.version");
+    if (how === "Escape") {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+      await flush();
+    } else {
+      shell.root.querySelector<HTMLElement>('.toolbar [aria-label="Back"]')?.focus();
+      await press("Enter");
+    }
+    expect([shell.ctx.nav.current.id, name(document.activeElement)]).toEqual(["setup", "Version"]);
+  });
+
+  it("goes back onto the control that opened a screen when the recorder has marked it since", async () => {
+    const shell = await mount();
+    shell.root.querySelector<HTMLElement>('.icon-btn[aria-label="microSD"]')?.focus();
+    await press("Enter");
+    const recorder = [...shell.root.querySelectorAll<HTMLElement>(".main .menu-btn")].find((n) => n.textContent === "Recorder")!;
+    recorder.focus();
+    await press("Enter");
+    expect(shell.ctx.nav.current.id).toBe("microsd.recorder");
+    await shell.ctx.store.set("sd.rec", "armed");
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await flush();
+    expect([shell.ctx.nav.current.id, document.activeElement?.getAttribute("aria-label")], "the Recorder entry, dotted").toEqual(["microsd", "Recorder, recording"]);
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await flush();
+    expect([shell.ctx.nav.current.id, document.activeElement?.getAttribute("aria-label")], "HOME's microSD icon, dotted").toEqual(["home", "microSD, recording"]);
+  });
+
+  it("goes back onto no control where two now open the screen and neither is the one that opened it by name or place", async () => {
+    const twins: ScreenDef = {
+      id: "twins",
+      toolbar: "sub",
+      build: (ctx) => {
+        // Coming back, the two trade places and take a mark, as the recorder marks the control that opened its screen.
+        const marked = ctx.store.bool("ui.twinsMarked", false);
+        const pair = ["A", "B"].map((label) =>
+          el("button", { class: marked ? "twin is-marked marked" : "twin", attrs: { "aria-label": marked ? `${label}*` : label }, onTap: aimed(() => ctx.nav.push({ id: "setup" }), { kind: "screen", id: "setup" }) }),
+        );
+        return { main: el("div", { children: marked ? pair.reverse() : pair }) };
+      },
+    };
+    const shell = await mount(buildRegistry().register(twins));
+    shell.ctx.nav.push({ id: "twins" });
+    await flush();
+    shell.root.querySelector<HTMLElement>('.twin[aria-label="A"]')?.focus();
+    await press("Enter");
+    expect(shell.ctx.nav.current.id).toBe("setup");
+    await shell.ctx.store.set("ui.twinsMarked", true);
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await flush();
+    expect([shell.ctx.nav.current.id, shell.root.contains(document.activeElement)]).toEqual(["twins", false]);
+  });
+
+  it("goes back onto the toolbar button that opened a top-level screen", async () => {
+    const shell = await mount();
+    shell.root.querySelector<HTMLElement>('.icon-btn[aria-label="SETUP"]')?.focus();
+    await press("Enter");
+    expect(shell.ctx.nav.current.id).toBe("setup");
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await flush();
+    expect([shell.ctx.nav.current.id, document.activeElement?.getAttribute("aria-label")]).toEqual(["home", "SETUP"]);
   });
 
   it("leaves the focus on the page when the press opens another screen", async () => {
