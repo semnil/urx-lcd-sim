@@ -18,7 +18,7 @@ import { inkOn } from "../ui/color";
 import type { LockTarget } from "../ui/locks";
 import { Icons } from "../ui/icons";
 import type { NumericSpec } from "../ui/param-spec";
-import { compRatioSpec, faderSpec, fineGainSpec, freqSpec, intSpec, logFreqSpec, msSpec, panSpec, stoppedMsSpec, wholeDbSpec } from "../ui/param-spec";
+import { compRatioSpec, faderSpec, fineGainSpec, formatValue, freqSpec, intSpec, logFreqSpec, msSpec, panSpec, stoppedMsSpec, wholeDbSpec } from "../ui/param-spec";
 import { attachDrag, attachSpin, knobControl, markFocus, meter, pickerSheet, pulldown, setAriaValue, toggle, unbuilt, valueBox } from "../ui/widgets";
 import { type GrSpec, type LampState, blockReduction, drawnLevels, inputMeterId, markBlockLamps, markClipSafe, markLevelBar, markReduction, showBlockLamps } from "./meters";
 import { DELAY_MAX_MS, type Tap, compSpec, duckerSources, duckerSpec, gateSpec, stripTap, tapId } from "./signal-flow";
@@ -229,7 +229,9 @@ export function channelSelector(
  * an `inert` block's name switches nothing, and a touch on it is the block's own.
  * A block with a value the knob turns takes the focus at the first touch, framing
  * `knob.frame`, and opens the screen that sets it at the next; a block with none
- * opens the screen at once.
+ * opens the screen at once. A screen reader is handed the block by its title and
+ * the value the knob turns as its value reads ("GATE -48dB"), and the switch by
+ * the title and "on".
  */
 export function block(
   ctx: AppContext,
@@ -245,13 +247,13 @@ export function block(
   const on = ctx.store.bool(onPath, fallback);
   const badge = inert
     ? el("span", { class: `badge badge-${kind} badge-switch${on ? " is-on" : ""}`, text: title })
-    : el("button", { class: `badge badge-${kind} badge-switch`, text: title, onTap: writing(onPath, () => void ctx.store.set(onPath, !on)) });
+    : el("button", { class: `badge badge-${kind} badge-switch`, text: title, attrs: { "aria-label": `${title} on` }, onTap: writing(onPath, () => void ctx.store.set(onPath, !on)) });
   if (!inert) setPressed(badge, on);
   const key = knob ? (knob.spec.focusKey ?? knob.spec.path) : "";
   const node = el("div", {
     class: `cv-block cv-block-${kind}`,
     onTap: () => (knob && !ctx.focus.holds(key) ? ctx.focus.take(knob.spec) : onTap()),
-    attrs: { "aria-label": title },
+    attrs: { "aria-label": knob ? `${title} ${formatValue(knob.spec, ctx.store.num(knob.spec.path, knob.spec.fallback))}` : title },
     children: [badge, body],
   });
   for (const aim of aimOf(onTap)) lockable(node, aim);

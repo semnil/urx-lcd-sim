@@ -66,9 +66,12 @@ export async function bank(page: Page, name: string): Promise<void> {
   await tapInto(page, button(page, name), "home");
 }
 
-/** A block of the channel view, touched where the block itself answers: off the switches and value boxes inside it. */
+/**
+ * A block of the channel view, touched where the block itself answers: off the switches and value boxes inside it.
+ * A block is named by its title and the value its knob turns ("GATE -50dB"), its switch by its title and "on".
+ */
 export async function block(page: Page, name: string | RegExp, id: string): Promise<void> {
-  const node = button(page, name, true);
+  const node = button(page, typeof name === "string" ? new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?: (?!on$).*)?$`) : name, true);
   const at = await node.evaluate((n) => {
     // The glass may be drawn in a shadow tree, whose elements the document's own lookup does not reach.
     const root = n.getRootNode() as Document | ShadowRoot;
