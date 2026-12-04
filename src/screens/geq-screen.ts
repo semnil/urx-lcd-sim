@@ -81,7 +81,7 @@ export function geqBandSpec(ctx: Pick<AppContext, "store" | "model">, strip: Str
   const path = geqBandPath(`ch.${strip.id}`, side, band);
   const range = (): readonly [number, number] =>
     geqBandShut(ctx, strip, side, band) ? [0, 0] : geqLimitRange(geqLimitOf(ctx, strip, side));
-  return Object.defineProperties({ ...dbSpec(path, "Gain", 0, 0, 0, GEQ_STEP_DB, 1), said: `${GEQ_BANDS[band] ?? ""} band Gain` }, {
+  return Object.defineProperties({ ...dbSpec(path, "Gain", 0, 0, 0, GEQ_STEP_DB, 1), said: `${GEQ_BANDS[band]} band Gain` }, {
     min: { get: () => range()[0], enumerable: true },
     max: { get: () => range()[1], enumerable: true },
   });
