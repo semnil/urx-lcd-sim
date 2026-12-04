@@ -263,7 +263,7 @@ export function openKeeper(factory: IDBFactory | undefined = window.indexedDB): 
       request.onerror = () => reject(request.error);
     }).catch((e: unknown) => {
       // An open the browser refused, at once or by its error, is let go, so the next read or write opens again.
-      if (opened === opening) opened = null;
+      opened = null;
       throw e;
     });
     return (opened = opening);
