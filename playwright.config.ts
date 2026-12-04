@@ -48,7 +48,8 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: `pnpm exec vite --port ${EMBED_PORT} --strictPort`,
+      // `--bypass-lock` lets it start beside a dev server already running on this checkout.
+      command: `pnpm exec vite --port ${EMBED_PORT} --strictPort --bypass-lock`,
       url: `http://localhost:${EMBED_PORT}/`,
       reuseExistingServer: false,
       timeout: 120_000,
