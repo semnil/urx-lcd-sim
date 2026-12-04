@@ -542,14 +542,13 @@ export class Shell {
   /**
    * The submenu's [<] tab at the right edge, or the submenu out over the right
    * half of the glass. The tab answers a swipe to the left and not a tap; the
-   * submenu goes on a tap outside it or on its own [>] tab.
+   * submenu goes on a tap outside it or on its own [>] tab. Opened from the keys,
+   * it takes the focus onto its first button; put away while the focus stands in
+   * it, it hands the focus back to [<].
    */
   private buildSubmenu(spec: SubmenuSpec): HTMLElement {
     const layer = el("div", { class: "submenu-layer" });
-    const shut = (): void => {
-      this.submenuOpen = false;
-      this.render();
-    };
+    const shut = (): void => this.shutSubmenu();
     if (!this.submenuOpen) {
       const tab = el("div", { class: "submenu-tab", attrs: { role: "button", tabindex: "0", "aria-label": "Submenu" }, children: [Icons.chevronLeft()] });
       tab.addEventListener("pointerdown", (down) => {
@@ -569,12 +568,25 @@ export class Shell {
         window.addEventListener("pointerup", stop);
         window.addEventListener("pointercancel", stop);
       });
-      // The keys have no swipe: Enter or Space stands in for it.
+      // The keys have no swipe: Enter or Space stands in for it, acting when it is let go, so a key held
+      // down does not go on to press the button the submenu opens onto.
+      let taken = false;
       tab.addEventListener("keydown", (ev) => {
         if (ev.key !== "Enter" && ev.key !== " ") return;
         ev.preventDefault();
+        taken = true;
+      });
+      tab.addEventListener("blur", () => {
+        taken = false;
+      });
+      tab.addEventListener("keyup", (ev) => {
+        if ((ev.key !== "Enter" && ev.key !== " ") || !taken) return;
+        ev.preventDefault();
+        taken = false;
         this.submenuOpen = true;
         this.render();
+        const menu = this.lcd.querySelector(":scope > .submenu-layer > .submenu");
+        (menu?.querySelector<HTMLElement>(".submenu-btn") ?? menu?.querySelector<HTMLElement>(".submenu-close"))?.focus({ preventScroll: true });
       });
       layer.appendChild(tab);
       return layer;
@@ -722,6 +734,15 @@ export class Shell {
     catcher.addEventListener("click", shut);
     layer.append(catcher, el("div", { class: "submenu", attrs: { role: "menu", "aria-label": "Submenu" }, children: [close, column(spec.left), column(spec.right)] }));
     return layer;
+  }
+
+  /** Put the submenu away; where the focus stood in it, or `toTab` says so, [<] takes it. */
+  private shutSubmenu(toTab = false): void {
+    const focused = activeIn(this.lcd);
+    const inside = focused !== null && this.lcd.querySelector(":scope > .submenu-layer")?.contains(focused) === true;
+    this.submenuOpen = false;
+    this.render();
+    if (inside || toTab) this.lcd.querySelector<HTMLElement>(":scope > .submenu-layer > .submenu-tab")?.focus({ preventScroll: true });
   }
 
   /**
@@ -915,8 +936,9 @@ export class Shell {
    * Escape does what the toolbar's back arrow does, on every screen. Anything
    * layered over the screen owns the key while it is up: it cancels the dialog,
    * the sheet or the list on top wherever on the glass the focus stands, or with
-   * nothing focused. A field being typed into keeps it for the edit in hand — an
-   * IME composition included. A control of the page around the glass keeps it whole.
+   * nothing focused. The submenu out is put away, and the screen stays. A field
+   * being typed into keeps it for the edit in hand — an IME composition included.
+   * A control of the page around the glass keeps it whole.
    */
   private buildEscapeHandler(): (ev: KeyboardEvent) => void {
     // On the window: a screen that draws no exits leaves focus on the document.
@@ -935,6 +957,11 @@ export class Shell {
       }
       if (target?.closest("input, textarea, [contenteditable], [role='textbox']")) return;
       ev.preventDefault();
+      // The submenu out puts it away, and nothing more.
+      if (this.submenuOpen) {
+        if (!ev.repeat) this.shutSubmenu(true);
+        return;
+      }
       // A key held down goes back once, as the back arrow held down does.
       if (ev.repeat) return;
       this.ctx.nav.back();

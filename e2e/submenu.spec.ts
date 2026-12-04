@@ -3,7 +3,7 @@
 // [Paste] and [Compare] on every channel's screen of the same kind.
 
 import { expect, test, type Page } from "@playwright/test";
-import { TOUR, bank, block, button, lcd, reach, tapInto } from "./tour";
+import { TOUR, bank, block, button, lcd, reach, screenOf, tapInto } from "./tour";
 
 const tab = (page: Page) => lcd(page).locator(".submenu-tab");
 const menu = (page: Page) => lcd(page).getByRole("menu", { name: "Submenu" });
@@ -298,4 +298,36 @@ test("the keyboard's ring stands over the submenu's buttons", async ({ page }) =
     return z(".lcd .focus-ring") > z(".lcd .submenu");
   });
   expect(above).toBe(true);
+});
+
+test("Enter on [<] opens the submenu onto its first button, and Escape puts it away onto [<], the screen staying", async ({ page }) => {
+  await reach(page, TOUR.find((s) => s.id === "ch.gate")!);
+  await tab(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(menu(page)).toBeVisible();
+  await expect(item(page, "Copy")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Escape");
+  await expect(menu(page)).toHaveCount(0);
+  expect(await screenOf(page)).toBe("ch.gate");
+  await expect(tab(page)).toBeFocused();
+
+  // Enter held down on [<] opens the submenu once it is let go, and presses nothing in it.
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await expect(menu(page)).toHaveCount(0);
+  await page.keyboard.up("Enter");
+  await expect(item(page, "Copy")).toBeFocused();
+  await page.waitForTimeout(100);
+  await expect(lcd(page).getByRole("status")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(tab(page)).toBeFocused();
+
+  // [>] from the keys hands the focus back to [<] as well.
+  await page.keyboard.press("Enter");
+  await lcd(page).getByRole("button", { name: "Close the submenu" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(menu(page)).toHaveCount(0);
+  await expect(tab(page)).toBeFocused();
 });

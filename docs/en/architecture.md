@@ -254,7 +254,7 @@ How the screens connect is drawn in [screen-map.md](screen-map.md).
 button: `back()` goes back one level and `home()` goes back to HOME. `openTop()` places a screen
 directly above HOME, so a single back from SETUP or MONITOR returns to HOME. A channel screen's arrows
 call `stepStrip()`, which moves that screen and every channel screen stacked under it onto the strip
-stepped to. `Escape` calls `back()` on every screen.
+stepped to. `Escape` calls `back()` on every screen, save while the submenu is out.
 
 ## Coordinate system
 
@@ -346,7 +346,9 @@ of the same face do, and nothing goes in while an IME is composing (`isComposing
 
 `Escape` does the same as the back arrow. A screen that shows no back arrow in its toolbar is left
 with the same key. While a dialog, a picker sheet or a pulldown's list is open, cancelling it takes precedence, and while a text
-input has focus (IME composition included) the input receives the key. Held down, the key acts once, as
+input has focus (IME composition included) the input receives the key. While the submenu is out, the key puts it away and
+the screen stays, the focus on [<]. Opened from the keys, the submenu takes the focus onto its first button; put away with
+the focus in it, it hands the focus to [<]. Held down, the key acts once, as
 the back arrow held down does: a press that cancels a dialog leaves the screen behind it where it is. While a control off the glass has focus (the
 model and display scale selectors at the top of the page, Device and its menu or confirmation) that control
 receives it, and the screen stays. Device uses the selector style immediately to the left of the link indicator,

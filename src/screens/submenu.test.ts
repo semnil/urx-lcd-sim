@@ -128,6 +128,7 @@ describe("the submenu's buttons", () => {
   async function press(shell: Shell, label: string, sub?: string): Promise<void> {
     const tab = shell.root.querySelector<HTMLElement>(".submenu-tab");
     tab?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    tab?.dispatchEvent(new KeyboardEvent("keyup", { key: "Enter", bubbles: true }));
     await flush();
     const node = [...shell.root.querySelectorAll<HTMLElement>(".submenu-btn")].find(
       (n) => n.querySelector(".submenu-label")?.textContent === label && (n.querySelector(".submenu-sub")?.textContent ?? undefined) === sub,
@@ -263,6 +264,7 @@ describe("the submenu's buttons", () => {
     await flush();
     expect(open()).toBe(false);
     tab().dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
+    tab().dispatchEvent(new KeyboardEvent("keyup", { key: " ", bubbles: true }));
     await flush();
     shell.root.querySelector<HTMLElement>(".submenu-catch")!.click();
     await flush();
@@ -335,6 +337,7 @@ describe("the submenu's buttons", () => {
     tab.dispatchEvent(Object.assign(new MouseEvent("pointerdown", { clientX: 470, bubbles: true, button: 2 }), { pointerId: 1 }));
     window.dispatchEvent(Object.assign(new MouseEvent("pointermove", { clientX: 400, bubbles: true }), { pointerId: 1 }));
     tab.dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true }));
+    tab.dispatchEvent(new KeyboardEvent("keyup", { key: "a", bubbles: true }));
     await flush();
     expect(shell.root.querySelector(".submenu")).toBeNull();
   });
