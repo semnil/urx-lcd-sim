@@ -105,6 +105,24 @@ describe("the RECORDER track count", () => {
   });
 });
 
+describe("the record-track source buttons", () => {
+  it("name the tracks they record to, apart from one another where two record the same source", async () => {
+    const shell = await mount();
+    await shell.ctx.store.set("sd.track.1", shell.ctx.store.str("sd.track.0", ""));
+    await shell.ctx.store.set("sd.track.2", "None");
+    await shell.ctx.store.set("sd.track.3", "None");
+    await flush();
+    const names = [...shell.root.querySelectorAll(".rec-slot-src")].map((n) => n.getAttribute("aria-label"));
+    expect(names.slice(0, 4)).toEqual([
+      spoken(`1/2 Source: ${shell.ctx.store.str("sd.track.0", "")}`),
+      spoken(`3/4 Source: ${shell.ctx.store.str("sd.track.0", "")}`),
+      "5 slash 6 Source: None",
+      "7 slash 8 Source: None",
+    ]);
+    expect(new Set(names).size, "no two alike").toBe(names.length);
+  });
+});
+
 describe("the record-track source sheet", () => {
   it("covers the RECORDER rather than replacing it, and names the track", async () => {
     const shell = await mount();

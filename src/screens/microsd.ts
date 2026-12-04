@@ -681,16 +681,18 @@ export const recorderScreen: ScreenDef = {
     const pairs = Array.from({ length: Math.max(1, tracks / 2) }, (_, i) => {
       const key = `sd.track.${i}`;
       const source = ctx.store.str(key, "None");
+      const slot = `${2 * i + 1}/${2 * i + 2}`;
       const src = el("button", {
         class: "btn rec-slot-src",
-        attrs: { "aria-label": source },
+        // Named by the tracks it records to and its source, as Output Patch names its buttons: two tracks may take one source.
+        attrs: { "aria-label": `${slot} Source: ${source}` },
         onTap: writing(key, () => (busy ? undefined : void recordSourceSheet(ctx, i))),
         children: [el("span", { text: source }), el("span", { class: "rec-slot-copy", children: [Icons.copySoft()] })],
       });
       return el("div", {
         class: "rec-slot",
         children: [
-          el("span", { class: "rec-slot-id", text: `${2 * i + 1}/${2 * i + 2}` }),
+          el("span", { class: "rec-slot-id", text: slot }),
           el("span", { class: "rec-slot-caption", text: "Source" }),
           src,
           // What the source is carrying, recording or not, down the right edge of the slot.
