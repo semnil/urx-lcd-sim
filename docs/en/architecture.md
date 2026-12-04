@@ -282,7 +282,9 @@ scale.
 The unit is a touch panel with no keyboard, but the simulator runs in a browser, so the touch
 targets can be reached with Tab and activated with Enter / Space, save the rotaries, scroll bars and title keys
 below. As a finger acts when it leaves the glass, a key acts when it is let go, and only where the control it went
-down on is the one it is let go on. A tap or a key on a control inside a pressable area works that control alone
+down on is the one it is let go on. A control drawn with a band under its face sinks while it is held, and a mouse
+or a pen let go anywhere in the box the control had at rest lands on it, the strip the face left at its top included
+(`src/ui/press.ts`). A tap or a key on a control inside a pressable area works that control alone
 (`makeTappable`). Value boxes are `role="spinbutton"`
 and HOME's level readouts are `role="slider"`; both move by drag, wheel or arrow keys (`attachSpin`
 takes drag, wheel and arrow keys in one place). A drag moves the value not at all over its first 4px and

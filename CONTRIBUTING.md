@@ -94,7 +94,8 @@ address that was not verified against a connected unit
   adds a menu, a dialog or a sheet adds an end-to-end test under `e2e/` that opens it and answers it
   by clicks. A new screen adds a way onto it to `e2e/tour.ts`; `pnpm test` fails until it does.
   `e2e/clip.spec.ts` also runs in WebKit, for what WebKit paints differently because it lacks
-  CSS that Chromium has. `e2e/embed.spec.ts` runs as its own `embed` project on a second dev
+  CSS that Chromium has, and so does `e2e/press-reach.spec.ts`, for where WebKit sends a click
+  after a control has taken the pointer. `e2e/embed.spec.ts` runs as its own `embed` project on a second dev
   server, for the glass mounted into another page (`src/embed.ts`).
 
 By contributing, you agree that your work is licensed under the [MIT license](LICENSE).
