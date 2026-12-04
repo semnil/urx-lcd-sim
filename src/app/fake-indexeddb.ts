@@ -89,7 +89,7 @@ export interface FakeIndexedDb {
   /**
    * Let a database go with every connection open on it: `"deleted"` as another
    * page's `deleteDatabase` does, telling each connection of the version change
-   * and deleting it once they close; `"closed"` as the browser does when its
+   * and deleting it; `"closed"` as the browser does when its
    * site data is cleared, closing each connection and telling it so;
    * `"closed unannounced"` closing each connection and telling it nothing.
    */
@@ -222,7 +222,7 @@ export function fakeIndexedDb(): FakeIndexedDb {
           if (how === "closed") connection.onclose?.(event("close"));
         }
       }
-      if (how !== "deleted" || (connections.get(name)?.size ?? 0) === 0) databases.delete(name);
+      databases.delete(name);
     },
     idle: async () => {
       // Twice in a row, so a step queued by what the last one resolved is counted.

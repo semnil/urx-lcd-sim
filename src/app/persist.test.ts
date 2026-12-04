@@ -638,6 +638,31 @@ describe("what a reload carries over", () => {
     expect(await keeper.write("other", { ...next, token: "u" }), "a record kept under another token").toBe("moved");
   });
 
+  it("opens as ever where the database was let go before anything opened it", async () => {
+    idb.lose("urx-lcd-sim", "closed");
+    expect(await keeper.write(undefined, { token: "t", model: MODEL, unit: null })).toBe("written");
+  });
+
+  it("leaves the open that took a connection's place alone when the old connection says late that it closed", async () => {
+    const requests: IDBOpenDBRequest[] = [];
+    const factory = {
+      open: (name: string, version?: number): IDBOpenDBRequest => {
+        const request = idb.factory.open(name, version);
+        requests.push(request);
+        return request;
+      },
+    } as unknown as IDBFactory;
+    const watched = openKeeper(factory) as Keeper;
+    const next: Kept = { token: "t", model: MODEL, unit: null };
+    expect(await watched.write(undefined, next)).toBe("written");
+    idb.lose("urx-lcd-sim", "deleted");
+    expect(await watched.write(undefined, next), "the next write, on a connection opened again").toBe("written");
+    const first = requests[0]?.result as IDBDatabase;
+    first.onclose?.call(first, new Event("close"));
+    expect(await watched.write(undefined, { ...next, token: "u" }), "the write after the late word").toBe("written");
+    expect(requests.length, "no third open").toBe(2);
+  });
+
   it("refuses a write and rejects a read on a connection closed without telling it", async () => {
     const next: Kept = { token: "t", model: MODEL, unit: null };
     expect(await keeper.write(undefined, next)).toBe("written");
