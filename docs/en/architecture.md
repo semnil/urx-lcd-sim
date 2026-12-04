@@ -346,9 +346,7 @@ of the same face do, and nothing goes in while an IME is composing (`isComposing
 
 `Escape` does the same as the back arrow. A screen that shows no back arrow in its toolbar is left
 with the same key. While a dialog, a picker sheet or a pulldown's list is open, cancelling it takes precedence, and while a text
-input has focus (IME composition included) the input receives the key. While the submenu is out, the key puts it away and
-the screen stays, the focus on [<]. Opened from the keys, the submenu takes the focus onto its first button; put away with
-the focus in it, it hands the focus to [<]. Held down, the key acts once, as
+input has focus (IME composition included) the input receives the key. Held down, the key acts once, as
 the back arrow held down does: a press that cancels a dialog leaves the screen behind it where it is. While a control off the glass has focus (the
 model and display scale selectors at the top of the page, Device and its menu or confirmation) that control
 receives it, and the screen stays. Device uses the selector style immediately to the left of the link indicator,
@@ -362,8 +360,8 @@ stands on Device; a change of model keeps it on the model selector.
 On-screen controls keep the unit's dimensions (26px-high buttons on the 4.3-inch panel, and so on).
 The desktop GUI minimum touch target of 36x36 is met by the default `--scale` of 2 combined with a
 display scale of 100%. The parts the unit draws under 18 screen pixels, the readout bar's page steps, the
-USER DEFINED KNOBS bank steps and a list's scroll bar and thumb, draw as they are and take a touch over
-18x18 screen pixels, ahead of what they reach over. Below 100%, the actual size shrinks in proportion.
+USER DEFINED KNOBS bank steps, a list's scroll bar and thumb, and the submenu's [<], draw as they are and take a
+touch over 18x18 screen pixels, ahead of what they reach over. Below 100%, the actual size shrinks in proportion.
 
 A name or a description handed to a screen reader carries the marks a screen reader reads as something other than
 what they are in readings of their own (`src/ui/spoken.ts`): "CH" letter by letter (`C H 1 LEVEL`), an a/b pair as

@@ -41,7 +41,7 @@
    * the glass keep the unit's own geometry — a 26px-tall button on a 4.3-inch
    * panel — and the scale is what carries them past the 36px target minimum;
    * a part drawn under 18px takes a touch over 18px all the same (the page
-   * steps, the bank steps and a list's bar and thumb).
+   * steps, the bank steps, a list's bar and thumb, and the submenu's [<]).
    * The display zoom multiplies in here too, so the glass is scaled by this one
    * transform. */
   transform: scale(calc(var(--scale) * var(--zoom, 1)));
@@ -11397,6 +11397,18 @@
   opacity: 0.8;
   touch-action: none;
   cursor: grab;
+}
+
+/* A touch reaches [<] over 18 screen pixels across, 36 at the default scale, while it
+ * draws only its own 7: in from the glass's edge, over the edge of what lies under it,
+ * where the tab takes the touch. */
+.submenu-tab::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 18px;
+  height: 100%;
 }
 
 .submenu-tab svg,

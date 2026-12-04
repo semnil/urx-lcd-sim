@@ -331,3 +331,29 @@ test("Enter on [<] opens the submenu onto its first button, and Escape puts it a
   await expect(menu(page)).toHaveCount(0);
   await expect(tab(page)).toBeFocused();
 });
+
+test("[<] takes a touch over 18 screen pixels in from the glass's edge, and a swipe from there opens the submenu", async ({ page }) => {
+  await reach(page, TOUR.find((s) => s.id === "ch.gate")!);
+  const reachOf = await tab(page).evaluate((node) => {
+    const glass = node.closest(".lcd")!.getBoundingClientRect();
+    const k = glass.width / 480;
+    const r = node.getBoundingClientRect();
+    const root = node.getRootNode() as Document | ShadowRoot;
+    // Each screen pixel in from the glass's right edge, at the top, middle and foot of the tab.
+    const hits = [];
+    for (let px = 1; px <= 18; px++) {
+      for (const y of [r.top + k / 2, (r.top + r.bottom) / 2, r.bottom - k / 2]) hits.push(root.elementFromPoint(glass.right - (px - 0.5) * k, y)?.closest(".submenu-tab") === node);
+    }
+    return { all: hits.every(Boolean), beyond: root.elementFromPoint(glass.right - 19.5 * k, (r.top + r.bottom) / 2)?.closest(".submenu-tab") === node, k };
+  });
+  expect(reachOf.all, "every point 18 screen pixels in").toBe(true);
+  expect(reachOf.beyond, "the 19th is what lies under it").toBe(false);
+
+  const glass = (await lcd(page).boundingBox())!;
+  const box = (await tab(page).boundingBox())!;
+  await page.mouse.move(glass.x + glass.width - 16 * reachOf.k, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(glass.x + glass.width - 60 * reachOf.k, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(menu(page)).toBeVisible();
+});
