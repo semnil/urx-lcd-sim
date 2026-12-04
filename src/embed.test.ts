@@ -136,6 +136,20 @@ describe("the embedded glass", () => {
     expect(clockParts(sim.store).year, "and the computer's clock runs it again").toBe(new Date().getUTCFullYear());
   });
 
+  it("keeps reading a glass's unit when another glass mounted before it is let go, and the earlier one's when the later one goes first", async () => {
+    const at = (year: number): number => Date.UTC(year, 0, 1);
+    const { sim: first } = await mount(simulated({ clock: { now: () => at(2030) } }));
+    const { sim: second } = await mount(simulated({ clock: { now: () => at(2040) } }));
+    expect(clockParts(second.store).year, "the glass mounted last").toBe(2040);
+    first.dispose();
+    expect(clockParts(second.store).year, "the earlier glass let go").toBe(2040);
+    const { sim: third } = await mount(simulated({ clock: { now: () => at(2050) } }));
+    third.dispose();
+    expect(clockParts(second.store).year, "the later glass let go").toBe(2040);
+    second.dispose();
+    expect(clockParts(second.store).year, "none left").toBe(new Date().getUTCFullYear());
+  });
+
   it("draws the unit's meters from the first paint, the synthetic signal never", async () => {
     const { sim } = await mount(simulated({ levels: { kind: "device", read: (_id, channels) => Array.from({ length: channels }, () => Number.NaN), clipSafe: () => false } }));
     const bars = [...tree(sim).querySelectorAll<HTMLElement>('[data-meter-source="bus.stereo"] .meter-bar')];

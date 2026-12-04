@@ -71,8 +71,9 @@ and a file at its end, on the counters' clock; a `device` unit's recorder and pl
 values report them, and the counters write nothing. The edits a screen makes to values stay `params`'
 business, as they are on every kind of unit.
 
-`useUnit()` (`src/app/unit.ts`) hands a unit's levels and clock to the meters and the clock; one unit is
-mounted on a page at a time. A unit's levels reach the meters through `setMeterSource()` and
+`useUnit()` (`src/app/unit.ts`) hands a unit's levels and clock to the meters and the clock. Where a page mounts
+more than one glass, the meters and the clock read the unit of the glass mounted last; letting it go puts back the
+unit of the one mounted before it, and letting go of any other leaves them as they are. A unit's levels reach the meters through `setMeterSource()` and
 `setClipSafeSource()` (`src/screens/meters.ts`), whose ids are described under "Wiring it up" below.
 
 ## Embedding the glass in another page
