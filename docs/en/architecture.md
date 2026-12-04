@@ -364,5 +364,7 @@ A name or a description handed to a screen reader carries the marks a screen rea
 what they are in readings of their own (`src/ui/spoken.ts`): "CH" letter by letter (`C H 1 LEVEL`), an a/b pair as
 its two halves with "slash" between them (`Play slash Pause`), a slash on its own as "slash", the middle dot as
 "dot", and the polarity mark as "Phase". What the glass prints is left as the unit prints it. `el()` and every
-place that sets `aria-label` or `aria-description` itself go through `setSpokenAttr`, and `e2e/spoken.spec.ts`
-walks every screen for a name still in its printed form.
+place that sets `aria-label` or `aria-description` itself go through `setSpokenAttr`, and a control or a heading named
+by printed words that hold such a mark carries them as its `aria-label` in their readings (`nameAsSpoken`). A
+channel named as it ships ("ch 1") is named by its label alone (`labelWithName`). `e2e/spoken.spec.ts` walks every
+screen for a name the browser works out still in its printed form.

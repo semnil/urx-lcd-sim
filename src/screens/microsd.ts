@@ -683,6 +683,7 @@ export const recorderScreen: ScreenDef = {
       const source = ctx.store.str(key, "None");
       const src = el("button", {
         class: "btn rec-slot-src",
+        attrs: { "aria-label": source },
         onTap: writing(key, () => (busy ? undefined : void recordSourceSheet(ctx, i))),
         children: [el("span", { text: source }), el("span", { class: "rec-slot-copy", children: [Icons.copySoft()] })],
       });

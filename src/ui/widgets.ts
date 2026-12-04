@@ -14,7 +14,7 @@ import { LOCKED_CLASS, OFF_MARK, aimOf, aimed, drawnScale, el, fromInnerControl,
 import { Icons } from "./icons";
 import type { NumericSpec } from "./param-spec";
 import { KNOB_SIZE, KNOB_START_DEG, KNOB_SWEEP_DEG, formatValue, rangeAttrs, unitOf } from "./param-spec";
-import { setSpokenAttr } from "./spoken";
+import { nameAsSpoken, setSpokenAttr } from "./spoken";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -31,12 +31,15 @@ export function menuGrid(children: HTMLElement[], extraClass = ""): HTMLElement 
 export function menuButton(label: string, onTap: () => void): HTMLElement {
   // A name on one line stands a pixel higher than the middle of two.
   const lines = label.includes("\n") ? "" : " is-one-line";
-  return el("button", { class: `menu-btn${lines}`, onTap, children: [el("span", { text: label })] });
+  const node = el("button", { class: `menu-btn${lines}`, onTap, children: [el("span", { text: label })] });
+  nameAsSpoken(node, label);
+  return node;
 }
 
 /** A latching button: brighter when on, faint when off (user guide, Buttons). */
 export function toggle(label: string, on: boolean, onTap: () => void, extraClass = ""): HTMLElement {
   const node = el("button", { class: `btn btn-toggle ${extraClass}`.trim(), text: label, onTap });
+  nameAsSpoken(node, label);
   setPressed(node, on);
   return node;
 }
@@ -297,6 +300,7 @@ export function sideTab(
       el("span", { class: "side-tab-label", text: label }),
     ],
   });
+  nameAsSpoken(node, label);
   setPressed(node, on);
   return node;
 }
@@ -542,7 +546,11 @@ export function pickDialog(spec: PickDialogSpec): HTMLElement {
     children: [
       button("Cancel", spec.onCancel, "pick-dialog-btn pick-dialog-cancel"),
       button("OK", spec.onOk, "pick-dialog-btn pick-dialog-ok"),
-      el("h1", { class: "pick-dialog-title", text: spec.title }),
+      (() => {
+        const title = el("h1", { class: "pick-dialog-title", text: spec.title });
+        nameAsSpoken(title, spec.title);
+        return title;
+      })(),
       ...(spec.sub ? [el("p", { class: "pick-dialog-sub", text: spec.sub })] : []),
       ...spec.body,
     ],

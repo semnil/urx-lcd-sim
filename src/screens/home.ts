@@ -41,7 +41,7 @@ import {
 } from "./strip-state";
 import { CUE_METER, drawnLevels, homeMeterTap, lampState, lampTap, simulatedLevel, tapId } from "./meters";
 import { nameCursorScene } from "./scene";
-import { setSpokenAttr } from "../ui/spoken";
+import { labelWithName, setSpokenAttr } from "../ui/spoken";
 import { geqOnPath } from "../model/geq";
 import { geqSide, runsGeq } from "./geq";
 
@@ -315,6 +315,7 @@ function stripView(ctx: AppContext, strip: Strip, selected: boolean, linkedTo?: 
     else selectStrip(ctx, strip.id);
     ctx.repaint();
   });
+  setSpokenAttr(nameArea, "aria-label", labelWithName(strip.label, shut ? "" : name));
   return node;
 }
 

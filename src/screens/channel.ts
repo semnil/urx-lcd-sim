@@ -34,7 +34,7 @@ import { hasSend, openSend, sendScreenOf } from "./send";
 import { toggleCue } from "./cue";
 import { COMP_EQ_SSMCS, channelLabel, eqShut, phasePath, runsSsmcs, selectStrip, selectedStripId, sendsTarget, stepChannel, steppedChannel, stripColor, stripLane, stripLanes } from "./strip-state";
 import type { ScreenBody, ScreenDef } from "./types";
-import { setSpokenAttr } from "../ui/spoken";
+import { labelWithName, setSpokenAttr } from "../ui/spoken";
 import { EQ_TYPES, GEQ_BANDS, GEQ_LIMITS, carriesGeq, geqBandPath, geqLimitPath, geqOnPath, geqOverRate, type EqType } from "../model/geq";
 import { eqTypeOf, geqLimitOf, geqSide, runsGeq, setEqType, setGeqLimit } from "./geq";
 
@@ -194,6 +194,8 @@ export function channelSelector(
   // On an FX channel the sampling frequency has put out of reach the box carries
   // no colour and names the channel alone.
   const colour = shut ? "var(--surface)" : stripColor(ctx, strip);
+  const id = channelLabel(strip, stripLane(ctx, strip), narrow);
+  const name = shut ? "" : ctx.store.str(`ch.${strip.id}.name`, "");
   return el("div", {
     class: "ch-selector",
     children: [
@@ -201,15 +203,15 @@ export function channelSelector(
       el("button", {
         class: `ch-chip${narrow ? " is-narrow" : ""}`,
         style: { "--rail": colour },
-        ...(opens ? {} : { attrs: { "aria-disabled": "true" } }),
+        attrs: { "aria-label": labelWithName(id.replace(/\s*\n\s*/g, " "), name), ...(opens ? {} : { "aria-disabled": "true" }) },
         onTap: opens ? aimed(() => ctx.nav.push({ id: "ch.setting", strip: strip.id }), { kind: "screen", id: "ch.setting" }) : () => undefined,
         children: [
           el("span", { class: "ch-chip-icon", style: { background: colour } }),
           el("span", {
             class: "ch-chip-labels",
             children: [
-              el("span", { class: "ch-chip-id", text: channelLabel(strip, stripLane(ctx, strip), narrow) }),
-              el("span", { class: "ch-chip-name", text: shut ? "" : ctx.store.str(`ch.${strip.id}.name`, "") }),
+              el("span", { class: "ch-chip-id", text: id }),
+              el("span", { class: "ch-chip-name", text: name }),
             ],
           }),
           // The copy mark stands beside the name on the screen a channel opens
@@ -990,6 +992,7 @@ export const inputScreen: ScreenDef = {
                 el("span", { class: "input-caption", text: "Input Source" }),
                 el("button", {
                   class: "input-source-btn",
+                  attrs: { "aria-label": sourceBoxLabel(ctx, ctx.store.str(`${base}.source`, "MIC/LINE")).replace(/\s*\n\s*/g, " ") },
                   onTap: writing(`ch.${strip.id}.source`, () => void inputSourceSheet(ctx, strip)),
                   children: [
                     el("span", { text: sourceBoxLabel(ctx, ctx.store.str(`${base}.source`, "MIC/LINE")) }),

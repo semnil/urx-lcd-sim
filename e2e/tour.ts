@@ -165,7 +165,7 @@ export const TOUR: Stop[] = [
   { id: "microsd.name", from: "microsd.saveload", go: (page) => tapInto(page, button(page, "Save as"), "microsd.name") },
 
   to("channel-view", undefined, "CH 1 settings"),
-  to("ch.setting", "channel-view", "CH 1 ch 1"),
+  to("ch.setting", "channel-view", "CH 1", true),
   { id: "ch.input", from: "channel-view", go: (page) => block(page, /^A\.Gain /, "ch.input") },
   { id: "ch.gate", from: "channel-view", go: (page) => block(page, "GATE", "ch.gate") },
   { id: "ch.comp", from: "channel-view", go: (page) => block(page, "COMP", "ch.comp") },
@@ -185,7 +185,7 @@ export const TOUR: Stop[] = [
     id: "ch.ssmcs",
     go: async (page) => {
       await tapInto(page, button(page, "CH 1 settings"), "channel-view");
-      await tapInto(page, button(page, "CH 1 ch 1"), "ch.setting");
+      await tapInto(page, button(page, "CH 1", true), "ch.setting");
       await pick(page, "COMP / EQ", "SSMCS");
       await tapInto(page, button(page, "Back", true), "channel-view");
       await block(page, "SSMCS", "ch.ssmcs");

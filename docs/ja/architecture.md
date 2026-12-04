@@ -324,5 +324,7 @@ GUI の最小タッチターゲット 36x36 は、`--scale` の既定値 2 と�
 スクリーンリーダーに渡す名前と説明では、読み上げで別のものに聞こえる記号を、それぞれの読み方にして渡す
 (`src/ui/spoken.ts`)。"CH" は 1 文字ずつ (`C H 1 LEVEL`)、a/b の組は 2 つの間に "slash" を挟んで (`Play slash Pause`)、
 単独のスラッシュは "slash"、中黒は "dot"、極性の記号は "Phase" と読む。画面に描く文字は本体の表記のまま変えない。
-`el()` と、`aria-label` / `aria-description` を直接設定する箇所はすべて `setSpokenAttr` を通し、`e2e/spoken.spec.ts` が
-全画面を巡って、表記どおりの記号が残る名前が無いことを確かめる。
+`el()` と、`aria-label` / `aria-description` を直接設定する箇所はすべて `setSpokenAttr` を通す。描く文字で名前が決まる
+コントロールと見出しのうち、その文字がこれらの記号を含むものは、読み方にした文字を `aria-label` に持つ (`nameAsSpoken`)。
+出荷時の名前 ("ch 1") のチャンネルは、ラベルだけで名乗る (`labelWithName`)。`e2e/spoken.spec.ts` が全画面を巡って、ブラウザが
+組み立てた名前に表記どおりの記号が残らないことを確かめる。
