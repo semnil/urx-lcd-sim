@@ -891,6 +891,18 @@ describe("a browser that does not take the unit", () => {
   });
 });
 
+describe("a database the browser lets go of while the page is open", () => {
+  it.each(["deleted", "closed"] as const)("keeps the model selector working, and stores the unit, after the database is %s", async (how) => {
+    await openPage();
+    await chooseModel("URX44");
+    idb.lose("urx-lcd-sim", how);
+    await chooseModel("URX22");
+    await chooseModel("URX44V");
+    expect([modelSelect()?.disabled, deviceControl().getAttribute("aria-disabled")], "the selector and [Device] are back").toEqual([false, null]);
+    await nudgeLevel("URX44V");
+  });
+});
+
 describe("a browser with nowhere to keep the unit", () => {
   it("is told so from the start, and nothing is stored or left behind", async () => {
     Object.defineProperty(window, "indexedDB", { value: undefined, configurable: true, writable: true });

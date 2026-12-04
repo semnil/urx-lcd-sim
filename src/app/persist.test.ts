@@ -624,6 +624,37 @@ describe("what a reload carries over", () => {
     expect(await keeper.read()).toEqual(next);
   });
 
+  it.each(["deleted", "closed"] as const)("opens its database again for the next write once the connection is %s", async (how) => {
+    const next: Kept = { token: "t", model: MODEL, unit: null };
+    expect(await keeper.write(undefined, next)).toBe("written");
+    idb.lose("urx-lcd-sim", how);
+    expect(await keeper.write(undefined, next), "the next write").toBe("written");
+    expect(await keeper.read(), "read back from the database opened again").toEqual(next);
+  });
+
+  it("refuses a write and rejects a read on a connection closed without telling it", async () => {
+    const next: Kept = { token: "t", model: MODEL, unit: null };
+    expect(await keeper.write(undefined, next)).toBe("written");
+    idb.lose("urx-lcd-sim", "closed unannounced");
+    expect(await keeper.write(undefined, next)).toBe("refused");
+    await expect(keeper.read()).rejects.toMatchObject({ name: "InvalidStateError" });
+  });
+
+  it("settles as refused, and writes again on the next change, where the keeper's write throws", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const store = await unit();
+    let throwing = true;
+    const write: Keeper["write"] = (...args) => (throwing ? Promise.reject(new Error("closing")) : keeper.write(...args));
+    const tab = await start(store, MODEL, { keeper: { read: keeper.read, write } });
+    await store.set("ch.ch1.level", -9);
+    expect(await tab.saving.settle()).toBe("refused");
+    throwing = false;
+    await store.set("ch.ch1.level", -8);
+    expect(await tab.saving.settle()).toBe("kept");
+    expect(tab.took).toEqual([false, true]);
+    expect((await stored())?.["ch.ch1.level"]).toBe(-8);
+  });
+
   it("opens on nothing stored where the browser refuses to touch its local storage", async () => {
     const blocked = vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
       throw new DOMException("The browser blocks storage", "SecurityError");

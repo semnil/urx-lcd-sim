@@ -240,26 +240,39 @@ function isKept(value: unknown): value is Kept {
 export function openKeeper(factory: IDBFactory | undefined = window.indexedDB): Keeper | null {
   if (!factory) return null;
   let opened: Promise<IDBDatabase> | null = null;
-  const open = (): Promise<IDBDatabase> =>
-    (opened ??= new Promise<IDBDatabase>((resolve, reject) => {
+  const open = (): Promise<IDBDatabase> => {
+    if (opened) return opened;
+    const opening: Promise<IDBDatabase> = new Promise<IDBDatabase>((resolve, reject) => {
       const request = factory.open(DB_NAME, 1);
       request.onupgradeneeded = () => {
         request.result.createObjectStore(DB_STORE);
       };
       request.onsuccess = () => {
-        request.result.onversionchange = () => request.result.close();
-        resolve(request.result);
+        const db = request.result;
+        // A connection closed, for another page's deletion or by the browser, is let go, so the next read or write opens again.
+        const lost = (): void => {
+          if (opened === opening) opened = null;
+        };
+        db.onversionchange = () => {
+          db.close();
+          lost();
+        };
+        db.onclose = lost;
+        resolve(db);
       };
       request.onerror = () => reject(request.error);
     }).catch((e: unknown) => {
       // An open the browser refused, at once or by its error, is let go, so the next read or write opens again.
-      opened = null;
+      if (opened === opening) opened = null;
       throw e;
-    }));
+    });
+    return (opened = opening);
+  };
   return {
     read: async () => {
       const db = await open();
       return new Promise<Kept | null>((resolve, reject) => {
+        // A connection the browser is closing throws here, which rejects the read.
         const tx = db.transaction(DB_STORE, "readonly");
         const got = tx.objectStore(DB_STORE).get(RECORD);
         tx.oncomplete = () => resolve(isKept(got.result) ? got.result : null);
@@ -275,7 +288,14 @@ export function openKeeper(factory: IDBFactory | undefined = window.indexedDB): 
       }
       return new Promise<Outcome>((resolve) => {
         let outcome: Outcome = "written";
-        const tx = db.transaction(DB_STORE, "readwrite");
+        let tx: IDBTransaction;
+        try {
+          tx = db.transaction(DB_STORE, "readwrite");
+        } catch {
+          // A connection the browser is closing refuses the write.
+          resolve("refused");
+          return;
+        }
         const records = tx.objectStore(DB_STORE);
         const got = records.get(RECORD);
         got.onsuccess = () => {
@@ -701,7 +721,7 @@ export function startSaving(
     writing = true;
     inFlight = next.token;
     unitInFlight = unitDue;
-    flight = keeper.write(over ? undefined : basis, next, none).then((outcome) => {
+    flight = keeper.write(over ? undefined : basis, next, none).catch((): Outcome => "refused").then((outcome) => {
       writing = false;
       inFlight = null;
       unitInFlight = false;
