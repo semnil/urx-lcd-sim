@@ -853,7 +853,7 @@ describe("a browser that does not take the unit", () => {
     await until("the notice to go", () => notice()?.hidden === true);
   });
 
-  it("closes on [Close], and comes back at the next write the browser refuses", async () => {
+  it("closes on [Close], stays closed while the browser refuses the same unit again, and comes back at a refused write of a later change", async () => {
     await openPage();
     const allow = refuseWrites();
     try {
@@ -861,6 +861,10 @@ describe("a browser that does not take the unit", () => {
       await until("the notice", () => notice()?.hidden === false);
       noticeClose().click();
       expect(notice()?.hidden, "closed").toBe(true);
+      const before = idb.refusals;
+      // The page writes the refused unit again every 400 ms.
+      await until("the unit written again and refused", () => idb.refusals >= before + 2);
+      expect(notice()?.hidden, "the writes made again leave it closed").toBe(true);
       await nudge();
       await until("the notice again", () => notice()?.hidden === false);
     } finally {

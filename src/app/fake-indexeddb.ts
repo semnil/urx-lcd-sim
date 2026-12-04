@@ -78,6 +78,8 @@ export interface FakeIndexedDb {
   release: () => void;
   /** Whether a transaction that puts anything is refused, as by a browser out of room. */
   refuse: boolean;
+  /** How many transactions `refuse` has refused. */
+  readonly refusals: number;
   /** Whether opening a database is refused, as by a browser that blocks storage. */
   blocked: boolean;
   /** What a database's store holds under `key`, as committed. */
@@ -98,6 +100,7 @@ export interface FakeIndexedDb {
 export function fakeIndexedDb(): FakeIndexedDb {
   const databases = new Map<string, { version: number; stores: Stores }>();
   const waiting: (() => void)[] = [];
+  let refusals = 0;
   let holding = false;
   /** Steps set to run that have not run or been held yet. */
   let due = 0;
@@ -125,6 +128,7 @@ export function fakeIndexedDb(): FakeIndexedDb {
       }
     }
     if (!tx.aborted && handle.refuse && tx.puts.size > 0) {
+      refusals++;
       tx.error = new DOMException("The browser is out of room", "QuotaExceededError");
       tx.aborted = true;
     }
@@ -205,6 +209,9 @@ export function fakeIndexedDb(): FakeIndexedDb {
       for (const step of waiting.splice(0)) step();
     },
     refuse: false,
+    get refusals() {
+      return refusals;
+    },
     blocked: false,
     peek: (name, store, key) => databases.get(name)?.stores.get(store)?.get(key),
     lose: (name, how) => {

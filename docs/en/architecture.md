@@ -183,7 +183,8 @@ browser is not keeping the unit, and it goes once a write is taken again. Where 
 refuses to open it, the banner says so from the start, and nothing is written. Where the browser closes the
 database while the page is open (another page deletes it, or the site's data is cleared), the next read or write
 opens it again. The banner lies over the page, so it moves no other control and not the glass. [Close] (`×`) or
-Escape closes it, and the next write the browser refuses brings it back.
+Escape closes it. The page goes on writing the refused unit again, and those writes leave the banner closed; the next
+refused write that carries a change made after the banner was closed brings it back.
 
 Each write of the unit gives the record a new token. A tab's start reads the record once and puts the unit back
 from that read, and the tab writes only where the record still holds the token of that read or of its own last
