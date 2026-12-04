@@ -401,11 +401,13 @@ export class Shell {
   /**
    * The step that, on a screen drawn anew, puts the focus on the control standing
    * for `node`: the one control of its kind with its name, or else the control of
-   * its kind at its place.
+   * its kind at its place, or else the one control of its tag that opens the same
+   * screen (`data-lock-screen`), for a control the unit has marked since.
    */
   private markControl(node: Element): () => void {
     const was = kindOf(node);
     const said = nameOf(node);
+    const opens = node.getAttribute("data-lock-screen");
     const path: number[] = [];
     for (let n: Element = node; n !== this.root && n.parentElement; n = n.parentElement) path.unshift([...n.parentElement.children].indexOf(n));
     return () => {
@@ -415,6 +417,10 @@ export class Shell {
         let there: Element | undefined = this.root;
         for (const i of path) there = there?.children[i];
         if (there && there !== this.root && kindOf(there) === was) next = there;
+      }
+      if (!next && opens !== null) {
+        const same = [...this.root.querySelectorAll(node.tagName)].filter((n) => n.getAttribute("data-lock-screen") === opens);
+        if (same.length === 1) next = same[0];
       }
       if (next instanceof HTMLElement && next.matches(INTERACTIVE) && !next.closest("[inert]")) next.focus({ preventScroll: true });
     };

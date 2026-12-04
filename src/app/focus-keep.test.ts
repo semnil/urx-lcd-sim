@@ -547,6 +547,23 @@ describe("the focus through a redraw", () => {
     expect([shell.ctx.nav.current.id, name(document.activeElement)]).toEqual(["setup", "Version"]);
   });
 
+  it("goes back onto the control that opened a screen when the recorder has marked it since", async () => {
+    const shell = await mount();
+    shell.root.querySelector<HTMLElement>('.icon-btn[aria-label="microSD"]')?.focus();
+    await press("Enter");
+    const recorder = [...shell.root.querySelectorAll<HTMLElement>(".main .menu-btn")].find((n) => n.textContent === "Recorder")!;
+    recorder.focus();
+    await press("Enter");
+    expect(shell.ctx.nav.current.id).toBe("microsd.recorder");
+    await shell.ctx.store.set("sd.rec", "armed");
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await flush();
+    expect([shell.ctx.nav.current.id, document.activeElement?.getAttribute("aria-label")], "the Recorder entry, dotted").toEqual(["microsd", "Recorder, recording"]);
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await flush();
+    expect([shell.ctx.nav.current.id, document.activeElement?.getAttribute("aria-label")], "HOME's microSD icon, dotted").toEqual(["home", "microSD, recording"]);
+  });
+
   it("goes back onto the toolbar button that opened a top-level screen", async () => {
     const shell = await mount();
     shell.root.querySelector<HTMLElement>('.icon-btn[aria-label="SETUP"]')?.focus();
