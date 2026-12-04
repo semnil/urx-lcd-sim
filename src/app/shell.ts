@@ -670,8 +670,7 @@ export class Shell {
       if (b.act === "flat" && spec.flat) {
         const { question, gains, strip } = spec.flat;
         const head = `ch.${strip}.`;
-        this.submenuOpen = false;
-        this.render();
+        this.shutSubmenu();
         this.ctx.overlay(
           dialog({
             message: question,
@@ -744,8 +743,7 @@ export class Shell {
       } else if (b.act === "default" && strip !== undefined && blocks) {
         const head = `ch.${strip}`;
         // The submenu goes as the question comes up, and a [Cancel] leaves it gone.
-        this.submenuOpen = false;
-        this.render();
+        this.shutSubmenu();
         this.ctx.overlay(
           dialog({
             message: `Return to default ${copy.name} Setting?`,

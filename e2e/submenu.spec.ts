@@ -332,6 +332,37 @@ test("Enter on [<] opens the submenu onto its first button, and Escape puts it a
   await expect(tab(page)).toBeFocused();
 });
 
+for (const answer of ["Escape", "Cancel", "OK"] as const) {
+  test(`a question the submenu raises, answered from the keys with ${answer}, hands the focus to [<]`, async ({ page }) => {
+    await reach(page, TOUR.find((s) => s.id === "ch.gate")!);
+    await tab(page).focus();
+    await page.keyboard.press("Enter");
+    await item(page, "Default").focus();
+    await page.keyboard.press("Enter");
+    const ask = page.locator(".dialog.is-caution");
+    await expect(ask).toBeVisible();
+    if (answer === "Escape") await page.keyboard.press("Escape");
+    else {
+      await ask.getByRole("button", { name: answer, exact: true }).focus();
+      await page.keyboard.press("Enter");
+    }
+    await expect(ask).toHaveCount(0);
+    await expect(tab(page)).toBeFocused();
+  });
+}
+
+test("EQ's [Gain Flat] question, taken back from the keys, hands the focus to [<]", async ({ page }) => {
+  await reach(page, TOUR.find((s) => s.id === "ch.eq")!);
+  await tab(page).focus();
+  await page.keyboard.press("Enter");
+  await item(page, "Gain Flat").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".dialog.is-caution")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".dialog.is-caution")).toHaveCount(0);
+  await expect(tab(page)).toBeFocused();
+});
+
 test("[<] takes a touch over 18 screen pixels in from the glass's edge, and a swipe from there opens the submenu", async ({ page }) => {
   await reach(page, TOUR.find((s) => s.id === "ch.gate")!);
   const reachOf = await tab(page).evaluate((node) => {
