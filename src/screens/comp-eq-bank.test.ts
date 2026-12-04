@@ -537,8 +537,8 @@ describe("the EQ screen's readout bar", () => {
 
     // A drag from it leaves it as it is until the drag reaches a stop other than the one nearest it (0.71), and
     // then takes it the drag's way: a stop is 3.2px past the 4px slop, and 16px with Shift.
-    const drag = async (dy: number, shiftKey = false): Promise<number> => {
-      await store.set("ch.ch1.eq.lowMid.q", 0.7);
+    const drag = async (dy: number, shiftKey = false, from = 0.7): Promise<number> => {
+      await store.set("ch.ch1.eq.lowMid.q", from);
       await flush();
       q()?.dispatchEvent(new MouseEvent("pointerdown", { clientX: 100, clientY: 100, bubbles: true }));
       window.dispatchEvent(new MouseEvent("pointermove", { clientX: 100, clientY: 100 + dy, shiftKey, bubbles: true }));
@@ -553,5 +553,11 @@ describe("the EQ screen's readout bar", () => {
       drags.push(await drag(dy, shift));
     }
     expect(drags, "up and down 5px and 6px, then with Shift 6px and 13px").toEqual([0.7, 0.67, 0.7, 0.75, 0.7, 0.67, 0.7, 0.75]);
+    // Next to an end, as 15.90 that the 0.1 steps of an earlier version could save: the drag reaches that end.
+    const ends: number[] = [];
+    for (const [dy, shift] of [[5, false], [6, false], [200, false], [13, true], [-6, false], [-13, true]] as const) {
+      ends.push(await drag(dy, shift, 15.9));
+    }
+    expect(ends, "down 5px, 6px and 200px, down 13px with Shift, then up 6px and up 13px with Shift").toEqual([15.9, 16, 16, 16, 15.1, 15.1]);
   });
 });

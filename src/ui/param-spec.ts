@@ -74,6 +74,8 @@ export interface Travel {
   valueAt(position: number): number;
   /** `value` moved `detents` stops along the travel. */
   step(value: number, detents: number): number;
+  /** The steps between the two ends, where the travel stops on a table of its own. */
+  stops?: number;
 }
 
 const clamp01 = (p: number): number => Math.min(1, Math.max(0, p));
@@ -94,6 +96,7 @@ export function stopsTravel(values: readonly number[]): Travel {
     position: (value) => indexOf(value) / last,
     valueAt: (p) => at(Math.round(clamp01(p) * last)),
     step: (value, detents) => at(indexOf(value) + detents),
+    stops: last,
   };
 }
 
