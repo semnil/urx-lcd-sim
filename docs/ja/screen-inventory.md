@@ -1803,7 +1803,8 @@ SAVE/LOAD が書いた設定ファイル (`.urxf`)。並びはフォルダーが
 開いているフォルダーの中だけを並べる (ユーザーガイド「RECORDER menu」の File list)。[↑] は
 1 階層上へ戻り、根と、RECORDER がファイルを持っているあいだは使えないボタンになる (「RECORDER」)。パス欄は根からの現在位置を出し、収まらないときは
 末尾側を見せる (同じ節の Folder name display)。新しいフォルダーと [Save as] の設定ファイルも
-開いているフォルダーに作られる。
+開いているフォルダーに作られる。File Name の列に収まらない名前は、拡張子ごと切って末尾を `…` にする
+(SAVE/LOAD で、URX44V で実機確認)。RECORDER の一覧は同じ一覧で、同じく `…` にするが、こちらは実機と比べていない。
 
 Edit タブの [Delete] は `Delete the selected file?` を尋ねてから消し、[Rename] と [New folder] は
 SCENE の題と同じ入力シートをカードのキーボードで開く (「題の入力シート」)。[Delete] と [Rename] はファイルにだけ効き、カーソルが

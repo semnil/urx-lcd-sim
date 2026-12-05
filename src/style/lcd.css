@@ -7741,6 +7741,15 @@
   translate: -1px 0;
 }
 
+/* A name too long for its column ends in `…`, the extension cut off with the
+ * rest (SAVE/LOAD, confirmed on a URX44V). A flex box would carry the text as
+ * an anonymous item, which `text-overflow` does not reach, so the name stands
+ * in a block, centred down the row the way the flex box centred it. */
+.sd-list .list-row .list-cell:nth-child(2) {
+  display: block;
+  align-content: center;
+}
+
 /* RECORDER's list is narrower, with a narrow Time column, and its bar stands
  * close beside it. */
 .rec-browser .sd-list {

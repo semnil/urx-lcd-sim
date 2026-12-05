@@ -2090,6 +2090,8 @@ opens it (not on RECORDER's Play tab while a file is held, "RECORDER"); the list
 [↑] climbs one level and stands out of reach at the root, and on RECORDER while a file is held ("RECORDER"). The path field shows where the browser
 stands from the root, and a path too long for it is shown from its end (the same section's "Folder
 name display"). A new folder and a [Save as] settings file are made in the folder that is open.
+A name too long for the File Name column ends in `…`, its extension cut off with the rest
+(SAVE/LOAD, confirmed on a URX44V); RECORDER's list is the same list and ends it the same way, which has not been compared with the unit.
 
 On the Edit tab, [Delete] asks `Delete the selected file?` before it takes the entry off, and
 [Rename] and [New folder] open the same sheet SCENE's title opens, on the card's keyboard ("The title
