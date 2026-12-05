@@ -6506,7 +6506,7 @@ describe("screens laid out from the guide's figures", () => {
       /version-row-(\d)/.exec(e.className)?.[1] ?? "",
     ]);
     expect(cells).toEqual([
-      ["Total Version", "V1.3.1.0", "0"],
+      ["Total Version", "V1.5.0.1", "0"],
       ["APP Version", commit, "1"],
     ]);
   });
