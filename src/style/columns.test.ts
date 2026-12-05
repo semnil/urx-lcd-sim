@@ -2369,6 +2369,17 @@ function markStart(start: number, size: number, padStart: number, padEnd: number
   return start + padStart + (size - padStart - padEnd - box - marginStart - marginEnd) / 2 + marginStart;
 }
 
+describe("the card's file list", () => {
+  it("ends a name too long for File Name in `…`, as SAVE/LOAD's does on a URX44V", () => {
+    const cell = declarations(CSS, ".list-cell");
+    expect([cell["white-space"], cell["overflow"], cell["text-overflow"]]).toEqual(["nowrap", "hidden", "ellipsis"]);
+    // A carded cell is a flex box, whose text `text-overflow` does not reach; the name's cell is a block again.
+    expect(declarations(CSS, ".list-carded .list-row .list-cell")["display"]).toBe("flex");
+    const name = declarations(CSS, ".sd-list .list-row .list-cell:nth-child(2)");
+    expect([name["display"], name["align-content"]], "and still centred down its row").toEqual(["block", "center"]);
+  });
+});
+
 describe("RECORDER's card browser", () => {
   const tokens = declarations(TOKENS, ":root");
   const list = declarations(CSS, ".sd-list");
