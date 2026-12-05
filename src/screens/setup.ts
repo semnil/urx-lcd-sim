@@ -437,7 +437,7 @@ export const versionScreen: ScreenDef = {
     // The firmware version of the unit the simulator stands for, and the
     // commit the simulator was built from.
     const cells: [string, string][] = [
-      ["Total Version", ctx.store.str("device.version.total", "V1.3.1.0")],
+      ["Total Version", ctx.store.str("device.version.total", "V1.5.0.1")],
       ["APP Version", typeof __URX_LCD_SIM_COMMIT__ === "string" ? __URX_LCD_SIM_COMMIT__ : "unknown"],
     ];
     return {

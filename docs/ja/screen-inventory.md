@@ -1629,7 +1629,7 @@ CONSOLE LOCK へ戻る。2 つが違うと `Entered Password do not match, pleas
 ## VERSION 画面
 
 VERSION は決定により p054-1 と違う 2 行を出す: シミュレーターが対象とする実機のファームウェアの版の Total Version
-(V1.3.1.0) と、シミュレーターをビルドしたコミットを短くした APP Version (`vite.config.ts` が定める
+(V1.5.0.1) と、シミュレーターをビルドしたコミットを短くした APP Version (`vite.config.ts` が定める
 `__URX_LCD_SIM_COMMIT__`)。置き場所は
 p054-1 の左列の最初の 2 行で、名前は x28 から、コロンは x124、値は x129 から、行は 36px 間隔で Total Version の
 行のインクの上端が y73。名前と値は同じ 13px の通常の太さ。
