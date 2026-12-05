@@ -17,7 +17,6 @@ const entryPoints = {
   "notification-sound-db": 1,
   "twitch-channel-volume": 1,
   "urx-lcd-sim": 1,
-  "urx-router": 7,
   "x-to-bsky": 3,
   "yt-channel-volume": 2,
 };
