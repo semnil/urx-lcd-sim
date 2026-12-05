@@ -1632,7 +1632,7 @@ VERSION は決定により p054-1 と違う 2 行を出す: シミュレータ�
 (V1.5.0.1) と、シミュレーターをビルドしたコミットを短くした APP Version (`vite.config.ts` が定める
 `__URX_LCD_SIM_COMMIT__`)。置き場所は
 p054-1 の左列の最初の 2 行で、名前は x28 から、コロンは x124、値は x129 から、行は 36px 間隔で Total Version の
-行のインクの上端が y73。名前と値は同じ 13px の通常の太さ。
+行のインクの上端が y73。名前と値は同じ 13px の通常の太さ。題と Total Version の値は実機と一致 (URX44V で実機確認)。
 
 ## USER DEFINED KNOBS と LANGUAGE の画面
 

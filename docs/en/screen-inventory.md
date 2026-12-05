@@ -1895,7 +1895,8 @@ VERSION lists two rows, departing from p054-1 by decision: Total Version, the fi
 the simulator stands for (V1.5.0.1), and APP Version, the shortened commit the simulator was built from
 (`__URX_LCD_SIM_COMMIT__`, which `vite.config.ts` defines). They stand where p054-1 sets its left column's first two rows: names from
 x28, colons at x124 and values from x129, the rows 36px apart with the ink of the Total Version row starting
-at y73. Names and values are the same 13px in the regular weight.
+at y73. Names and values are the same 13px in the regular weight. The title and Total Version's value match the unit
+(confirmed on a URX44V).
 
 ## USER DEFINED KNOBS and LANGUAGE screens
 
