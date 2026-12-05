@@ -1639,6 +1639,7 @@
   position: relative;
   border-radius: 0;
   background: none;
+  box-shadow: none;
   isolation: isolate;
 }
 
@@ -2550,6 +2551,19 @@
   --corner-band-inner: var(--corner-inner) !important;
 }
 
+/* A square control whose face is a layer under it (see "Square controls") keeps
+ * its own cut square; the face loses its band and is cut round its corners. */
+.lcd .is-pressed.is-pressed-layer {
+  clip-path: inset(0 0 var(--press-at) 0);
+}
+
+.lcd .is-pressed.is-pressed-layer::before {
+  box-shadow: none !important;
+  --press-at: var(--press);
+  clip-path: inset(0 0 var(--press-at) 0 round var(--press-radius));
+  transition: --press-at 30ms ease-out;
+}
+
 /* A tab's bottom corner stands the band's depth higher, at the sunk face's foot. */
 .lcd .side-tab.is-pressed::after {
   bottom: var(--press);
@@ -2560,8 +2574,16 @@
   transition: none;
 }
 
+.lcd .is-pressed.is-pressed-layer.is-carried::before {
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lcd .is-pressed {
+    transition: none;
+  }
+
+  .lcd .is-pressed.is-pressed-layer::before {
     transition: none;
   }
 }

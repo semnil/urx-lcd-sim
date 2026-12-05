@@ -71,7 +71,9 @@ export interface Press {
  * lets go or is cancelled, and the one holding the focus while Enter or Space is
  * down: `is-pressed` on it, the band's depth in `--press`, its four corner radii
  * in `--press-radius`, and its translate moved down by `--press-at`, which the
- * style takes from 0 to the depth. A pointer that presses again lets its last
+ * style takes from 0 to the depth. A square control whose band is drawn by the
+ * face under it takes the depth and the corners from that face, and carries
+ * `is-pressed-layer` as well. A pointer that presses again lets its last
  * control rise first, and a control two of them hold
  * sinks once and rises when the last of them lets go. While the key is
  * down, the control the focus comes back to after the screen is drawn again sinks
@@ -90,7 +92,7 @@ export function attachPress(root: HTMLElement): Press {
     const node = held.get(holder);
     held.delete(holder);
     if (!node || [...held.values()].includes(node)) return;
-    node.classList.remove("is-pressed", "is-carried");
+    node.classList.remove("is-pressed", "is-pressed-layer", "is-carried");
     for (const prop of ["--press", "--press-radius", "translate"]) node.style.removeProperty(prop);
   };
   const sink = (holder: number | typeof KEY, target: EventTarget | null, carried = false): void => {
@@ -100,14 +102,20 @@ export function attachPress(root: HTMLElement): Press {
     // A control another holder keeps down is down already.
     if (![...held.values()].includes(node)) {
       const style = getComputedStyle(node);
-      const depth = bandDepth(style.boxShadow);
+      // A control a screen reader reaches keeps square corners and draws its face,
+      // band and all, on the layer under what it holds (lcd.css, "Square controls").
+      const face = getComputedStyle(node, "::before");
+      const layered = bandDepth(style.boxShadow) <= 0 && bandDepth(face.boxShadow) > 0;
+      const drawn = layered ? face : style;
+      const depth = bandDepth(drawn.boxShadow);
       if (depth <= 0) return;
       const [x = "0px", y = "0px"] = !style.translate || style.translate === "none" ? [] : style.translate.split(/\s+/);
       node.style.setProperty("--press", `${depth}px`);
-      const corners = [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius];
+      const corners = [drawn.borderTopLeftRadius, drawn.borderTopRightRadius, drawn.borderBottomRightRadius, drawn.borderBottomLeftRadius];
       node.style.setProperty("--press-radius", corners.map((r) => r || "0px").join(" "));
       node.style.setProperty("translate", `${x} calc(${y} + var(--press-at))`);
       node.classList.add("is-pressed");
+      node.classList.toggle("is-pressed-layer", layered);
       if (carried) node.classList.add("is-carried");
     }
     held.set(holder, node);

@@ -68,6 +68,27 @@ describe("a pressed control", () => {
     expect([banded.classList.contains("is-pressed"), banded.style.getPropertyValue("--press"), banded.style.translate]).toEqual([false, "", ""]);
   });
 
+  it("takes the depth and the corners from the face a square control draws under it", () => {
+    const { root } = mount();
+    const sheet = document.createElement("style");
+    sheet.textContent = ".faced::before { content: ''; border-radius: 4px 4px 4px 4px; box-shadow: inset 0 -3px 0 rgb(49, 57, 58); }";
+    document.head.appendChild(sheet);
+    cleanups.push(() => sheet.remove());
+    const faced = document.createElement("button");
+    faced.className = "faced";
+    root.appendChild(faced);
+    down(faced);
+    const held = [faced.classList.contains("is-pressed"), faced.classList.contains("is-pressed-layer"), faced.style.getPropertyValue("--press"), faced.style.getPropertyValue("--press-radius")];
+    window.dispatchEvent(new MouseEvent("pointerup"));
+    expect([...held, faced.classList.contains("is-pressed-layer")]).toEqual([true, true, "3px", "4px 4px 4px 4px", false]);
+  });
+
+  it("leaves a control that draws its own band unmarked as one drawn by a layer", () => {
+    const { banded } = mount();
+    down(banded.firstElementChild);
+    expect(banded.classList.contains("is-pressed-layer")).toBe(false);
+  });
+
   it("leaves a control with no band, or one out of reach, where it stands", () => {
     const { plain, off } = mount();
     down(plain);
