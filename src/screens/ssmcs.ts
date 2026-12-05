@@ -162,6 +162,11 @@ const morphingSpec = (b: string): NumericSpec =>
 /** Every gain the strip sets — a band's, the side chain's and the strip's own output. */
 const gainSpec = (path: string, label: string, fallback: number): NumericSpec => fineGainSpec(path, label, -18, 18, fallback);
 
+/**
+ * The strip's two Qs, Mid Q and SC-Q, on the four-band EQ's stops but turned the other way: a detent to the right
+ * takes it a stop up, to a narrower bell (confirmed on a URX44V: CH 2's Mid Q from 1.59 to 1.68 and SC-Q from 0.75
+ * to 0.79 a detent to the right, and back a detent to the left).
+ */
 const qSpec = (path: string, label: string, fallback: number): NumericSpec =>
   spec(
     { path, label, min: 0.5, max: 16, step: 0.01, fallback, travel: stopsTravel(Q_STOPS) },
