@@ -5,6 +5,7 @@ import { DeviceStore } from "./device/store";
 import { SimTransport } from "./device/sim-transport";
 import { factoryState } from "./model/defaults";
 import { unitById } from "./model/units";
+import { SHORT_PROGRESS_MS } from "./ui/widgets";
 
 // The page around the screen: the simulator's own chrome, as the page opens it.
 
@@ -1084,8 +1085,19 @@ describe("an initialization after a start the browser refused to read the record
     await until("the title sheet", () => document.querySelector(".pick-dialog-ok") !== null);
     document.querySelector<HTMLElement>(".pick-dialog-ok")?.click();
     await flush();
-    [...document.querySelectorAll<HTMLElement>(".dialog-actions .btn")].find((b) => b.textContent === "OK")?.click();
+    // The store stands `Scene store is in progress...` over the list for a while:
+    // run it to its end here, rather than leave it to go off after the test is done.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      [...document.querySelectorAll<HTMLElement>(".dialog-actions .btn")].find((b) => b.textContent === "OK")?.click();
+      for (let i = 0; i < 5; i++) await Promise.resolve();
+      vi.advanceTimersByTime(SHORT_PROGRESS_MS);
+      expect(vi.getTimerCount(), "no timer left for the real clock to drop, such as the save's").toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
     await until("scene 01 stored", () => [...document.querySelectorAll(".lcd .list-row")].some((r) => /^\s*01\S/.test((r.textContent ?? "").trim())));
+    expect(document.querySelector('.dialog-overlay[role="status"]'), "the store in progress is over").toBeNull();
   }
 
   it.each(["no record", "the record this page wrote"] as const)(

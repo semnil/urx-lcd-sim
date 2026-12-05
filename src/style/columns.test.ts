@@ -576,8 +576,10 @@ describe("the dialog box", () => {
     expect(px(action["width"])).toBe(86);
     expect(px(action["min-height"])).toBe(39);
     expect(px(declarations(CSS, ".dialog-actions")["gap"])).toBe(25);
-    // The face stands 3px above the bevel, so the label centres above it.
-    expect(action["box-shadow"]).toBe("inset 0 -3px 0 var(--btn-bevel)");
+    // The face stands 3px above the bevel, so the label centres above it. The
+    // button itself stays square, its face on the layer under it (lcd.css, "Square controls").
+    const face = declarations(CSS, ".dialog-actions .btn::before");
+    expect([action["border-radius"], face["border-radius"], face["box-shadow"]]).toEqual(["0", "var(--radius-md)", "inset 0 -3px 0 var(--btn-bevel)"]);
   });
 });
 
@@ -1336,7 +1338,7 @@ describe("the stereo-link mark between two strips", () => {
 
   it("carries the selection frame round the mark rather than stopping at it", () => {
     const arc = declarations(CSS, ".strip-link.is-framed::before");
-    const frame = declarations(CSS, ".strip.is-selected")["box-shadow"] ?? "";
+    const frame = declarations(CSS, ".lcd .strip.is-selected::before")["box-shadow"] ?? "";
     expect(arc["border"], "drawn in the frame's own colour").toContain("var(--text)");
     expect(frame).toContain("var(--text)");
 
@@ -3127,8 +3129,10 @@ describe("the channel, monitor and microSD parts measured against the guide's fi
 
   it("draws EQ's shape box as a pill with the shape's outline in it", () => {
     const box = declarations(CSS, ".eq-screen > .pulldown");
-    expect([px(box["width"]), px(box["height"]), px(box["border-radius"]), px(box["padding-left"]), px(box["padding-right"])]).toEqual([94, 38, 19, 26, 11]);
-    expect([box["border"], box["background"], box["box-shadow"]]).toEqual(["1px solid var(--shape-box-edge)", "var(--shape-box)", "none"]);
+    // The box stays square, its pill drawn on the layer under it (lcd.css, "Square controls").
+    const pill = declarations(CSS, ".eq-screen > .pulldown::before");
+    expect([px(box["width"]), px(box["height"]), px(pill["border-radius"]), px(box["padding-left"]), px(box["padding-right"])]).toEqual([94, 38, 19, 26, 11]);
+    expect([box["border-radius"], box["border"], pill["border"], pill["background"], box["box-shadow"]]).toEqual(["0", "1px solid transparent", "1px solid var(--shape-box-edge)", "var(--shape-box)", "none"]);
     expect(declarations(CSS, ".eq-screen > .pulldown .pulldown-mark")["translate"]).toBe("0 2px");
     const glyph = declarations(CSS, ".icon-eq-shape");
     expect([px(glyph["width"]), px(glyph["height"])]).toEqual([30, 20]);
@@ -3377,7 +3381,7 @@ describe("SCENE LIST's Edit tab and the title entry sheet", () => {
     ]);
     expect(declarations(CSS, ".btn.title-key.is-on")["background"]).toBe("var(--accent-selected)");
     const field = declarations(CSS, ".title-field");
-    expect([field["left"], field["top"], field["width"], field["height"], field["background"]]).toEqual(["120px", "45px", "238px", "41px", "var(--lcd-bg)"]);
+    expect([field["left"], field["top"], field["width"], field["height"], declarations(CSS, ".title-field::before")["background"]]).toEqual(["120px", "45px", "238px", "41px", "var(--lcd-bg)"]);
   });
 });
 

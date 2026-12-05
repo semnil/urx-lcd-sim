@@ -13,6 +13,7 @@ import { recallScene, storeScene } from "./scene";
 import { setSignalType } from "./stereo-link";
 import { setCueMode, toggleCue } from "./cue";
 import { LEVEL_MIN_DB } from "../ui/param-spec";
+import { SHORT_PROGRESS_MS } from "../ui/widgets";
 import { fromJson, toJson } from "../device/value-json";
 import type { ParamValue } from "../device/path";
 import { restore } from "../app/persist";
@@ -647,8 +648,18 @@ describe("storing and recalling a scene", () => {
     expect(field, "the title sheet opens on a number that holds nothing").not.toBeNull();
     [...shell.root.querySelectorAll<HTMLElement>(".pick-dialog-ok")][0]?.click();
     await flush();
-    [...shell.root.querySelectorAll<HTMLElement>(".dialog-actions .btn")].find((b) => b.textContent === "OK")?.click();
+    // The store stands `Scene store is in progress...` over the list for a while:
+    // run it to its end here, rather than leave it to go off after this file is done.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      [...shell.root.querySelectorAll<HTMLElement>(".dialog-actions .btn")].find((b) => b.textContent === "OK")?.click();
+      for (let i = 0; i < 5; i++) await Promise.resolve();
+      vi.advanceTimersByTime(SHORT_PROGRESS_MS);
+    } finally {
+      vi.useRealTimers();
+    }
     await flush();
+    expect(shell.root.querySelector('.dialog-overlay[role="status"]'), "the store in progress is over").toBeNull();
 
     await shell.ctx.store.set("ch.ch3.level", 0);
     await shell.ctx.store.set("ch.ch1.ssmcs.comp.ratio", 40);

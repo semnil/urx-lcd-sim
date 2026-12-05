@@ -919,7 +919,8 @@ describe("where the strip puts its boxes", () => {
   it("lays the page arrows over the sides of the glass", () => {
     const arrow = declarations(CSS, ".lcd .ssmcs-page");
     expect([px(arrow["top"]), px(arrow["width"]), px(arrow["height"])]).toEqual([67, 36, 36]);
-    expect(arrow["border-radius"], "a disc").toBe("50%");
+    // The arrow itself stays square, its disc on the layer under it (lcd.css, "Square controls").
+    expect(declarations(CSS, ".lcd .ssmcs-page::before")["border-radius"], "a disc").toBe("50%");
     expect(px(declarations(CSS, ".ssmcs-page-prev")["left"])).toBe(2);
     expect(px(declarations(CSS, ".ssmcs-page-next")["left"])).toBe(384);
   });

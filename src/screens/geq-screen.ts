@@ -231,6 +231,7 @@ function geqSliders(ctx: AppContext, strip: Strip, side: GeqSide, page: number):
       style: { left: `${slX(slot) - 26}px`, top: `${y - 14}px` },
       text: GEQ_BANDS[band] ?? "",
       attrs: { "aria-label": `${GEQ_BANDS[band] ?? ""} band` },
+      children: [el("span", { class: "geq-box-face" })],
       onTap: () => ctx.focus.take(spec),
     });
     box.setAttribute("role", "slider");

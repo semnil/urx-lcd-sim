@@ -4753,7 +4753,7 @@ describe("EQ's shape list and Operation Mode's previews", () => {
     // The box is on the switch's list, which draws its band from --pb-band.
     expect(declarations(CSS, ".lcd .eq-screen > .eq-band.is-off")["--pb-band"]).toBe("var(--switch-band)");
     const hollow = declarations(CSS, ".eq-grip.is-off");
-    expect([hollow["background"], hollow["color"], declarations(CSS, ".eq-grip.is-off.is-held")["color"]], "a grip on the graph's own ground, named in its ring's colour").toEqual([
+    expect([declarations(CSS, ".eq-grip.is-off > .eq-grip-face")["background"], hollow["color"], declarations(CSS, ".eq-grip.is-off.is-held")["color"]], "a grip on the graph's own ground, named in its ring's colour").toEqual([
       "var(--graph-bg)",
       "var(--handle-ring)",
       "var(--accent-focus)",

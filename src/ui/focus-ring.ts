@@ -90,9 +90,19 @@ function ringRadius(node: Element, style: CSSStyleDeclaration, height: number): 
   // A control that draws its corners somewhere other than a map over its face
   // names them in `--ring-corners`, as four lengths.
   const named = style.getPropertyValue("--ring-corners").trim();
-  const after = own.some((at) => at > 0) || named ? null : getComputedStyle(node, "::after");
   const told = named ? (named.split(/\s+/).map((at) => Number.parseFloat(at) || 0) as Corners) : ([0, 0, 0, 0] as Corners);
-  const drawn = after ? drawnCorners(after.backgroundPosition, after.backgroundSize) : told;
+  // A control a screen reader reaches stays square and rounds its face on a
+  // pseudo-element under what it holds (lcd.css, "Square controls").
+  const layered = (pseudo: "::before" | "::after"): Corners | null => {
+    const layer = getComputedStyle(node, pseudo);
+    const corners = [layer.borderTopLeftRadius, layer.borderTopRightRadius, layer.borderBottomRightRadius, layer.borderBottomLeftRadius]
+      .map((corner) => Number.parseFloat(corner) || 0) as Corners;
+    return corners.some((at) => at > 0) ? corners : null;
+  };
+  const square = !own.some((at) => at > 0) && !named;
+  const face = square ? (layered("::before") ?? layered("::after")) : null;
+  const after = square && !face ? getComputedStyle(node, "::after") : null;
+  const drawn = face ?? (after ? drawnCorners(after.backgroundPosition, after.backgroundSize) : told);
   const at = (i: 0 | 1 | 2 | 3): number => own[i] || drawn[i];
   return [at(0), at(1), at(2), at(3)].map((corner) => (corner > 0 ? `${corner + GAP + LINE}px` : "0px")).join(" ");
 }

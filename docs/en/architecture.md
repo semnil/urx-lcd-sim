@@ -315,8 +315,12 @@ ring of its own, so neither a neighbour nor a parent box can cover it. The ring 
 holding the focus, takes the shape of its corners, and is cut only by the glass's edge and by the list the control
 scrolls inside of. While the control is held down the ring stays where the control stands. A control that draws its
 corners a pixel at a time carries no `border-radius`, so the ring reads how wide they run from the 1px cells its
-`::after` lays down; only the side tabs, whose corners are drawn by a box at each end, name theirs in `--ring-corners`
-as four lengths. The unit's palette gives a
+`::after` lays down; the side tabs, whose corners are drawn by a box at each end, name theirs in `--ring-corners`
+as four lengths. A control a screen reader reaches keeps square corners too: WebKit hands VoiceOver the outline of a
+rounded control without the glass's scale, so VoiceOver's frame would come out smaller than the control and off it.
+Its rounded face is drawn on a pseudo-element under what it holds, and the ring takes that layer's corners; the EQ and
+GEQ handles, whose face is a child, and CH SETTING's name field, whose frame is drawn by the box it stands in, name
+theirs in `--ring-corners` (`e2e/square-controls.spec.ts`). The unit's palette gives a
 meaning to nearly every hue, so the ring carries none: a pale dashed line (`--focus-ring`), a dash the unit
 draws nowhere else, with a black line along its inside, so one of the two stands out on a pale face and on a dark
 one alike. The ring follows the backlight's brightness: lowering Screen on SETUP's BRIGHTNESS dims it

@@ -145,6 +145,41 @@ describe("the ring marking where the keys are", () => {
     await frame();
     expect(ringOf(root).style.borderRadius, "rounded on the side the tab rounds, square where it meets the edge").toBe("5px 0px 0px 5px");
   });
+
+  it("takes the corners of the face a square control rounds on a layer under it", async () => {
+    const root = glass();
+    const sheet = document.createElement("style");
+    sheet.textContent = ".faced::before { content: ''; border-radius: 4px 4px 0 0; }";
+    document.head.appendChild(sheet);
+    cleanups.push(() => sheet.remove());
+    const button = document.createElement("button");
+    button.className = "faced";
+    root.appendChild(button);
+    stub(button, { x: 100, y: 60, w: 80, h: 40 });
+    cleanups.push(attachFocusRing(root));
+    button.focus();
+    await frame();
+    expect(ringOf(root).style.borderRadius).toBe("6px 6px 0px 0px");
+  });
+
+  it.each([
+    ["rounds its face on the layer over it", ".faced::after { content: ''; border-radius: 0 0 3px 3px; }", "0px 0px 5px 5px"],
+    ["draws its corners a pixel at a time on the layer over it", ".faced::after { content: ''; background-position: 0px 0px, 1px 0px, 0px 1px; background-size: 1px 1px; }", "4px 0px 0px"],
+  ])("takes the corners of a square control that %s", async (_, rule, ring) => {
+    const root = glass();
+    const sheet = document.createElement("style");
+    sheet.textContent = rule;
+    document.head.appendChild(sheet);
+    cleanups.push(() => sheet.remove());
+    const button = document.createElement("button");
+    button.className = "faced";
+    root.appendChild(button);
+    stub(button, { x: 100, y: 60, w: 80, h: 40 });
+    cleanups.push(attachFocusRing(root));
+    button.focus();
+    await frame();
+    expect(ringOf(root).style.borderRadius).toBe(ring);
+  });
 });
 
 describe("the corners a control draws for itself", () => {

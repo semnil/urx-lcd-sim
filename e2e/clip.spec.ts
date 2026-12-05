@@ -53,7 +53,8 @@ test("the selected strip on HOME is framed on all four sides", async ({ page }) 
   expect([strip.x, strip.y, strip.bottom], "flush with the main area").toEqual([2, 50, 270]);
   const frame = await lcd(page)
     .locator(".strip.is-selected")
-    .evaluate((node) => /rgb\([^)]*\)/.exec(getComputedStyle(node).boxShadow)?.[0]);
+    // The strip stays square and draws its face and frame on a layer (lcd.css, "Square controls").
+    .evaluate((node) => /rgb\([^)]*\)/.exec(getComputedStyle(node, "::before").boxShadow)?.[0]);
   const midX = (strip.x + strip.right) / 2;
   const midY = (strip.y + strip.bottom) / 2;
   const sides = {
