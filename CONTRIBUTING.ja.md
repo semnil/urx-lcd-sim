@@ -83,6 +83,7 @@ urx-lcd-sim は単独メンテナーのプロジェクトだが、外部から�
   `e2e/clip.spec.ts` は WebKit でも走り、Chromium にある CSS が WebKit に無いために描き方が変わるところを確かめる。
   `e2e/press-reach.spec.ts` も WebKit で走り、コントロールがポインターを取った後に WebKit がクリックをどこへ送るかを確かめる。
   `e2e/card-list.spec.ts` も WebKit で走り、カードのファイルの一覧に収まらない名前の切り方を確かめる。
+  `e2e/chip-name.spec.ts` も WebKit で走り、チャンネルの画面の上の箱が長いチャンネル名をどう描くかを確かめる。
   `e2e/policy.spec.ts` も WebKit で走り、ビルドしたページの Content-Security-Policy と、ほかのページの枠の中では何も描かないことを確かめる。
   `e2e/embed.spec.ts` は専用の `embed` プロジェクトとして別の開発サーバーで走り、別のページに埋め込んだ画面 (`src/embed.ts`) を確かめる。
 

@@ -644,8 +644,10 @@ EQ and so on) nor on CH SETTING (D0 p092-1, p098-2). STREAMING's detail screen c
 pencil in a square that D0 p098-2 draws in its place is not what the unit shows (confirmed by the operator).
 CH SETTING's Icon box carries the chip's single-colour square in place of the icon (x221..234 / y69..82).
 
-The channel color sits behind the name. In the narrow box the name overlaps it. A name that does not
-fit in the box is clipped by the box; it does not spill over the neighboring button.
+The channel color sits behind the name. In the narrow box the name overlaps it. The wide box draws a long name
+whole, starting right of the color and not over it (eight `W`s, confirmed on the channel view on a URX44V). In the narrow box a name
+that does not fit ends in `…` at the box's edge (confirmed on COMP's screen on a URX44V); it does not spill over the
+neighboring button.
 
 `‹` and `›` step the channel one at a time and leave the screen as it is. They step from the channel the screen is
 drawing, and wrap to the other end at either end of the list. A mono input is one channel and every other strip is two, so a URX44V steps
