@@ -36,7 +36,7 @@ jobs:
             semnil/analyze-loudness:2|semnil/analyze-spectrum:2|\
             semnil/audio-interface-compare-site:8|semnil/jimaku-translator:3|\
             semnil/notification-sound-db:1|semnil/twitch-channel-volume:1|\
-            semnil/urx-lcd-sim:1|semnil/urx-router:7|\
+            semnil/urx-lcd-sim:1|\
             semnil/x-to-bsky:3|semnil/yt-channel-volume:2)
               exit 0
               ;;
