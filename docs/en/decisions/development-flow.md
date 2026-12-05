@@ -112,6 +112,21 @@ project is published and documented, with what led to them. The rules that hold 
   `package.json` made a tag and a draft Release, and Pages was published from that push. `version`
   no longer moves.
 
+## What guards the published page and the repository
+
+- Decided on 2026-12-05.
+- **Content-Security-Policy**: the built `index.html` carries one as a `<meta>`
+  (`CONTENT_SECURITY_POLICY` in `vite.config.ts`), which lets the page load its own files and nothing
+  else. The dev server's page carries none: Vite writes each stylesheet into it as a `<style>`, which
+  the policy refuses, so `e2e/` checks the policy on the build it already runs against.
+- **Frames**: GitHub Pages sends no header a repository sets, and a policy in a `<meta>` cannot hold
+  `frame-ancestors`, so neither `X-Frame-Options` nor `frame-ancestors` can keep another page from
+  framing the site. The page itself draws nothing inside a frame (`src/main.ts`). A glass mounted with
+  `mountSim()` stands in its host page, not in a frame, and is drawn as before.
+- **The repository**: an action is used only pinned to a full-length commit SHA (the Actions setting
+  that requires it is on), CodeQL's default setup scans each pull request, and a ruleset refuses the
+  creation, update and deletion of a tag matching `v*`, which nothing in this flow makes.
+
 ## English as the base language
 
 - Decided on 2026-10-20. What was translated and linked is in
