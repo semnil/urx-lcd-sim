@@ -29,7 +29,7 @@ async function mount(stack: Route[], id: "URX44V" | "URX44" | "URX22" = "URX44V"
 
 const sheet = (shell: Shell): HTMLElement | null => shell.root.querySelector(".source-sheet");
 const tiles = (shell: Shell): string[] =>
-  [...shell.root.querySelectorAll(".source-sheet .source-btn")].map((b) => (b.textContent ?? "").replace("\n", " "));
+  [...shell.root.querySelectorAll(".source-sheet .source-btn")].map((b) => (b.textContent ?? "").replaceAll("\n", " "));
 const title = (shell: Shell): string => shell.root.querySelector(".source-sheet .source-title")?.textContent ?? "";
 const tap = async (shell: Shell, selector: string, index = 0): Promise<void> => {
   shell.root.querySelectorAll<HTMLElement>(selector)[index]?.click();
@@ -37,7 +37,7 @@ const tap = async (shell: Shell, selector: string, index = 0): Promise<void> => 
 };
 const pick = async (shell: Shell, label: string): Promise<void> => {
   [...shell.root.querySelectorAll<HTMLElement>(".source-sheet .source-btn")]
-    .find((b) => (b.textContent ?? "").replace("\n", " ") === label)
+    .find((b) => (b.textContent ?? "").replaceAll("\n", " ") === label)
     ?.click();
   await flush();
 };
@@ -94,7 +94,7 @@ describe("the OUTPUT PATCH source buttons", () => {
   it("lights on the sheet the source its own output is on, and that one alone", async () => {
     const shell = await open();
     const lit = (): string[] =>
-      [...shell.root.querySelectorAll(".source-sheet .source-btn.is-on")].map((b) => (b.textContent ?? "").replace("\n", " "));
+      [...shell.root.querySelectorAll(".source-sheet .source-btn.is-on")].map((b) => (b.textContent ?? "").replaceAll("\n", " "));
     await tap(shell, ".patch-btn");
     expect(lit(), "MAIN OUT as the unit ships").toEqual(["STEREO"]);
     await pick(shell, "MONITOR 1");
@@ -844,7 +844,7 @@ describe("the INPUT Input Source button", () => {
       const shell = await open(id ?? "");
       await tap(shell, ".input-source-btn");
       const lit = [...shell.root.querySelectorAll(".source-sheet .source-btn.is-on")].map((b) =>
-        (b.textContent ?? "").replace("\n", " "),
+        (b.textContent ?? "").replaceAll("\n", " "),
       );
       expect(lit, id).toEqual([want]);
     }
@@ -891,7 +891,7 @@ describe("the INPUT Input Source button", () => {
     await pick(shell, "MIX 2");
     expect(shell.ctx.store.str("ch.bus.stream.source", "")).toBe("MIX 2");
     expect(sheet(shell), "the sheet closes on the pick").toBeNull();
-    expect((shell.root.querySelector(".input-source-btn")?.textContent ?? "").replace("\n", " ")).toContain("MIX 2");
+    expect((shell.root.querySelector(".input-source-btn")?.textContent ?? "").replaceAll("\n", " ")).toContain("MIX 2");
     expect(shell.ctx.store.str("monitor.1.source", ""), "and leaves the monitor's source alone").toBe("STEREO");
   });
 

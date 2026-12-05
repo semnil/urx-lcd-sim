@@ -89,7 +89,8 @@ browser. What it returns sets the display scale and lets the glass go, closing t
   value of every property rather than from what the page passes in. `@font-face` and `@property`, which a
   shadow tree does not take, stand on the page, and a font file loads from the URL the page passes in for
   it (`fonts`, by the file name under `public/fonts/`, which the package exports as
-  `urx-lcd-sim/fonts/*`).
+  `urx-lcd-sim/fonts/*`). A URL holding a quote, a backslash or a line break is refused with an error, since
+  it would end the `url("…")` it is written in and stand in the page's stylesheet as rules of its own.
 - The focus, a key and a pointer are read in the glass's own tree (`src/ui/active.ts`): seen from the
   page, the focus inside the glass and an event from inside it stand on the host element.
 - A key pressed with nothing focused is the page's: Escape steps the glass back only while the focus is

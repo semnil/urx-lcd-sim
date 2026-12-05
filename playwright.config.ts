@@ -32,7 +32,7 @@ export default defineConfig({
     // tests about those (`pnpm exec playwright install webkit` once first).
     {
       name: "webkit",
-      testMatch: /(clip|press-reach|card-list)\.spec\.ts/,
+      testMatch: /(clip|press-reach|card-list|policy)\.spec\.ts/,
       use: { ...devices["Desktop Safari"] },
     },
     {

@@ -53,7 +53,7 @@ function sourceRows(ctx: AppContext): string[][] {
  */
 export function sourceBoxLabel(ctx: AppContext, source: string): string {
   const labels = [...sourceRows(ctx).flat(), ...STREAM_SOURCE_ROWS.flat()];
-  return labels.find((label) => label?.replace("\n", " ") === source) ?? source;
+  return labels.find((label) => label?.replaceAll("\n", " ") === source) ?? source;
 }
 
 /** The title the popup carries: the mono pair, or the strip itself when stereo. */
@@ -119,7 +119,7 @@ export function inputSourceSheet(ctx: AppContext, strip: Strip): HTMLElement {
       // Selecting a source on one channel of a mono pair fixes its partner, in
       // one operation of the store.
       const pick = (label: string): void => {
-        const value = label.replace("\n", " ");
+        const value = label.replaceAll("\n", " ");
         ctx.store.operation(() => {
           void ctx.store.set(path, value);
           const partner = linkPartner(ctx, strip);
@@ -147,7 +147,7 @@ export function inputSourceSheet(ctx: AppContext, strip: Strip): HTMLElement {
         // needs, so that each row of the list is one row of the scroll.
         for (let i = 0; i < group.length; i += COLUMNS) {
           rows.push(group.slice(i, i + COLUMNS).map((label) =>
-            choice(label, writing(picks, () => pick(label)), label.replace("\n", " ") === current),
+            choice(label, writing(picks, () => pick(label)), label.replaceAll("\n", " ") === current),
           ));
         }
       }

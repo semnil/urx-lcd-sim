@@ -97,6 +97,21 @@
 - **経緯**: v0.3.0 から v1.0.0 までは、`package.json` の `version` だけを変える PR のマージで、タグと
   下書きの Release を作り、その push から Pages を公開していた。`version` は、もう動かさない。
 
+## What guards the published page and the repository
+
+- 2026-12-05 に決めた。
+- **Content-Security-Policy**: ビルドした `index.html` は、ページ自身のファイルだけを読み込ませる指定を
+  `<meta>` で持つ (`vite.config.ts` の `CONTENT_SECURITY_POLICY`)。開発サーバーのページは持たない。Vite は
+  スタイルシートを `<style>` としてページに書き込み、この指定はそれを拒むため。`e2e/` は、もともと走らせている
+  ビルドの側でこの指定を確かめる。
+- **枠**: GitHub Pages はリポジトリが決めたヘッダーを送らず、`<meta>` の指定は `frame-ancestors` を持てない。
+  そのため `X-Frame-Options` でも `frame-ancestors` でも、ほかのページがこのサイトを枠に入れるのを止められない。
+  ページ自身が、枠の中では何も描かない (`src/main.ts`)。`mountSim()` で組み込んだ画面は枠ではなく
+  組み込んだページの中にあるので、これまでどおり描く。
+- **リポジトリ**: アクションは 40 桁のコミットの SHA で固定したものだけを使う (それを強いる Actions の設定を
+  ON にした)。CodeQL の既定の設定が PR ごとにコードを検査する。ruleset が `v*` に合うタグの作成・更新・
+  削除を拒む。今の流れはタグを作らない。
+
 ## English as the base language
 
 - 2026-10-20 に決めた。訳したものと、付けたリンクは、

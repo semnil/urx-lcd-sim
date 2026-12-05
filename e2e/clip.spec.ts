@@ -13,18 +13,24 @@ async function pixel(page: Page, x: number, y: number): Promise<string> {
   const glass = (await lcd(page).boundingBox())!;
   const k = glass.width / 480;
   const png = await page.screenshot({ clip: { x: glass.x + x * k, y: glass.y + y * k, width: 1, height: 1 } });
-  return page.evaluate(async (b64) => {
-    const img = new Image();
-    img.src = `data:image/png;base64,${b64}`;
-    await img.decode();
-    const canvas = document.createElement("canvas");
-    canvas.width = img.naturalWidth;
-    canvas.height = img.naturalHeight;
-    const g = canvas.getContext("2d")!;
-    g.drawImage(img, 0, 0);
-    const [r, gr, b] = g.getImageData(0, 0, 1, 1).data;
-    return `rgb(${r}, ${gr}, ${b})`;
-  }, png.toString("base64"));
+  // Read in a blank page of its own: the simulator's Content-Security-Policy refuses an image from a `data:` URL.
+  const blank = await page.context().newPage();
+  try {
+    return await blank.evaluate(async (b64) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const g = canvas.getContext("2d")!;
+      g.drawImage(img, 0, 0);
+      const [r, gr, b] = g.getImageData(0, 0, 1, 1).data;
+      return `rgb(${r}, ${gr}, ${b})`;
+    }, png.toString("base64"));
+  } finally {
+    await blank.close();
+  }
 }
 
 /** `node`'s box in glass coordinates. */

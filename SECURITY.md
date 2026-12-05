@@ -6,7 +6,9 @@ urx-lcd-sim is a static web page served by GitHub Pages. There is no server comp
 account system, and no telemetry, and the page makes no network requests of its own beyond
 loading its own files. What the simulated unit holds is kept in the browser's IndexedDB as a
 single record, a change still waiting when the page is left is kept in its `localStorage`, and
-the only input the page reads from its URL is `?zoom=`.
+the only input the page reads from its URL is `?zoom=`. The published build carries a
+Content-Security-Policy that lets the page load its own files and nothing else, and the page draws
+nothing when another page shows it in a frame.
 
 ## Supported versions
 
