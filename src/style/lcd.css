@@ -11495,6 +11495,16 @@
   text-overflow: clip;
 }
 
+/* A name longer than the box ends in `…`: CH 1 named eight `W`s showed as four
+ * and `…` on a URX44V's Input tab. The line takes the box's whole width, 58 px:
+ * four `W`s and `…` are 54.4 px wide where a browser lays text out in
+ * fractions of a pixel, and 58 px where it rounds each letter to whole pixels
+ * (Chromium on Linux). */
+.safe-row-user {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
 /* A button of the grid: 40 by 36 on a row, 40 by 35 in the heading row. Two
  * classes, because the reset that makes a button inherit its font and colour is
  * more specific than one. */
