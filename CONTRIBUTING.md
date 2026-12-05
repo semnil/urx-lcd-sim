@@ -98,7 +98,8 @@ address that was not verified against a connected unit
   after a control has taken the pointer, and so does `e2e/card-list.spec.ts`, for how a name too long
   for the card's file list is cut, and so does `e2e/chip-name.spec.ts`, for how a long channel name
   is drawn in the box at the top of a channel's screens, and so does `e2e/policy.spec.ts`, for the built page's
-  Content-Security-Policy and a page framed by another drawing nothing. `e2e/embed.spec.ts` runs as its own `embed` project on a second dev
+  Content-Security-Policy and a page framed by another drawing nothing, and so does `e2e/square-controls.spec.ts`, for
+  controls a screen reader reaches keeping square corners, as WebKit hands VoiceOver the outline of a rounded one. `e2e/embed.spec.ts` runs as its own `embed` project on a second dev
   server, for the glass mounted into another page (`src/embed.ts`).
 
 By contributing, you agree that your work is licensed under the [MIT license](LICENSE).

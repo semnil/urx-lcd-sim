@@ -28,11 +28,11 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], ...(executablePath ? { launchOptions: { executablePath } } : {}) },
     },
     // WebKit paints differently from Chromium where the CSS it supports differs, and
-    // sends a click elsewhere where a control takes the pointer; it runs only the
-    // tests about those (`pnpm exec playwright install webkit` once first).
+    // sends a click elsewhere where a control takes the pointer, and hands a screen
+    // reader the outline of a rounded control; it runs only the tests about those (`pnpm exec playwright install webkit` once first).
     {
       name: "webkit",
-      testMatch: /(clip|press-reach|card-list|chip-name|policy)\.spec\.ts/,
+      testMatch: /(clip|press-reach|card-list|chip-name|policy|square-controls)\.spec\.ts/,
       use: { ...devices["Desktop Safari"] },
     },
     {
