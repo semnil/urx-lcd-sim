@@ -11496,10 +11496,12 @@
 }
 
 /* A name longer than the box ends in `…`: CH 1 named eight `W`s showed as four
- * and `…` on a URX44V's Input tab. Four `W`s and `…` are 54.4 px wide, so the line is held to 56 px of
- * the box's 58, a pixel in from either side. */
+ * and `…` on a URX44V's Input tab. The line takes the box's whole width, 58 px:
+ * four `W`s and `…` are 54.4 px wide where a browser lays text out in
+ * fractions of a pixel, and 58 px where it rounds each letter to whole pixels
+ * (Chromium on Linux). */
 .safe-row-user {
-  max-width: 56px;
+  max-width: 100%;
   text-overflow: ellipsis;
 }
 
