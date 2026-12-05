@@ -489,8 +489,15 @@ window.addEventListener("pagehide", (ev) => {
   if (!ev.persisted) disposeMounted?.();
 });
 
+/**
+ * Whether the page stands in another page's frame. A page on another origin could show the simulator in a
+ * frame and lead a visitor's clicks onto it, so a framed page draws nothing. `window.parent` is the page's
+ * own window unless the page is framed, as `window.top` is.
+ */
+const framed = (): boolean => window.parent !== window;
+
 const mount = document.getElementById("app");
-if (mount) {
+if (mount && !framed()) {
   applyZoom(requestedZoom());
   void openKept(keeper).then((opened) => {
     const last = modelOf(opened.shown);

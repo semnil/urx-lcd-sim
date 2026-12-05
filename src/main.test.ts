@@ -549,6 +549,25 @@ describe("initialization and model changes share one startup", () => {
   });
 });
 
+describe("a page in another page's frame", () => {
+  const parent = Object.getOwnPropertyDescriptor(window, "parent")!;
+  afterEach(() => {
+    Object.defineProperty(window, "parent", parent);
+  });
+
+  it("draws nothing, so another page cannot lead a visitor's clicks onto the glass", async () => {
+    Object.defineProperty(window, "parent", { value: {}, configurable: true });
+    const app = await open(SAVED);
+    expect(app.childElementCount).toBe(0);
+  });
+
+  it("draws the page when it stands in no frame", async () => {
+    expect(window.parent).toBe(window);
+    const app = await open(SAVED);
+    expect(app.querySelector(".lcd")).not.toBeNull();
+  });
+});
+
 describe("the page's landmarks", () => {
   it("holds the glass in the page's one main landmark, between the header and the footer", async () => {
     const app = await open(SAVED);
