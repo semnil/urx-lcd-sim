@@ -1904,10 +1904,10 @@ function shapeBox(node: HTMLElement, shape: string, open: boolean): HTMLElement 
 
 /**
  * A band's Q turned the way the unit's knob turns it: a detent to the right takes it a stop down the table, to a
- * wider bell, on every band and every bus's EQ, and the table ends at 0.50 and 16.00 (confirmed on a URX44V: CH 1's
- * LOW and HIGH on a Bell and the L-MID of CH 1, MIX 1 and STEREO, from 0.71 to 0.67 a detent to the right and back
- * a detent to the left; CH 1's H-MID from 16.00 to 15.10 a detent to the right, and it stopped at 0.50 and at
- * 16.00). The travel runs from the narrowest stop to the widest, so a key, the wheel or a drag up turns it down as
+ * wider bell, and the table ends at 0.50 and 16.00. Every band and every bus's EQ turn so here. On a URX44V this
+ * was confirmed on CH 1's LOW and HIGH on a Bell and the L-MID of CH 1, MIX 1 and STEREO, from 0.71 to 0.67 a
+ * detent to the right and back a detent to the left, and on CH 1's H-MID, from 16.00 to 15.10 a detent to the
+ * right, stopping at 0.50 and at 16.00. The travel runs from the narrowest stop to the widest, so a key, the wheel or a drag up turns it down as
  * well, and Home takes it to 16.00.
  */
 const EQ_Q_TRAVEL = stopsTravel([...Q_STOPS].reverse());

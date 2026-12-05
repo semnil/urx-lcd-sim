@@ -597,9 +597,8 @@ describe("the EQ screen's readout bar", () => {
     return { read, turn };
   }
 
-  // Every band on a Bell and every bus's EQ takes the same stops the same way (confirmed on a URX44V: CH 1's LOW and
-  // HIGH taken to Bell, and the L-MID of MIX 1 and of STEREO, from 0.71 to 0.67 a detent to the right and back to
-  // 0.71 a detent to the left).
+  // The bands and buses read on a URX44V take the same stops the same way: CH 1's LOW and HIGH taken to Bell, and
+  // the L-MID of MIX 1 and of STEREO, from 0.71 to 0.67 a detent to the right and back to 0.71 a detent to the left.
   it.each([
     ["ch1", "low", "LOW"],
     ["ch1", "high", "HIGH"],
