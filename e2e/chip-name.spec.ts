@@ -133,7 +133,7 @@ test("RECALL SAFE's row ends a long name in `…` after four `W`s", async ({ pag
   await tapInto(page, button(page, "CH 1 settings"), "channel-view");
   const long = await read(LONG);
   expect([long.ellipsis, long.cut], "cut, and in `…`").toEqual([true, true]);
-  // Eight `W`s show as four and `…` on a URX44V.
+  // CH 1 named eight `W`s showed as four and `…` on a URX44V's Input tab.
   expect(long.fits, "room for four `W`s and `…`, not five").toEqual([true, false]);
   expect(long.line.left).toBeGreaterThanOrEqual(long.box.left);
   expect(long.line.right).toBeLessThanOrEqual(long.box.right);

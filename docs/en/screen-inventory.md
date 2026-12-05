@@ -2266,7 +2266,7 @@ Mode the menu's [Recall Safe] is out of reach, and a recall keeps nothing.
   lists MIX 1, MIX 2, ST and STR. A URX22 lists its own channels the same way (CH 1, CH 2, CH 3/4 to CH 9/10),
   unconfirmed on a URX22 and on a URX44. A row's name box (x11..68, 36 high) puts the channel's fixed name over the name
   the user gave it, on a square of the channel's colour that stands for its icon (confirmed on a URX44V). A name
-  longer than the box ends in `…`: eight `W`s show as four and `…` (confirmed on a URX44V). Its left
+  longer than the box ends in `…`. On the Input tab, CH 1 named `WWWWWWWW` showed as `WWWW…` (confirmed on a URX44V). Its left
   corners are round and its right corners square (p079-1). A tap on it selects the row, and the selected row's box
   is framed in white with all four corners round; a tap on the framed box keeps it framed, and the
   frame stays across a switch to another tab and back. One row is selected across the tabs: selecting MIX 1 on
