@@ -1,6 +1,7 @@
-// How the channel box at the top of a channel's screens draws a name too long
-// for it (confirmed on a URX44V): the wide box draws every letter, starting
-// right of the icon; the narrow box ends the name in `…` at its edge. Where a
+// How the channel box at the top of a channel's screens, and a row's box on
+// RECALL SAFE, draw a name too long for them (confirmed on a URX44V): the wide
+// box draws every letter, starting right of the icon; the narrow box ends the
+// name in `…` at its edge; RECALL SAFE's row shows four `W`s and `…`. Where a
 // `safe` alignment and `text-overflow` take effect is the browser's to decide,
 // so this runs in Chromium and in WebKit; the `webkit` project in
 // playwright.config.ts names it.
@@ -96,4 +97,46 @@ test("the wide box keeps the channel's number on one line, the widest one too", 
       if (screen === "ch.setting") await tapInto(page, button(page, "Back", true), "channel-view");
     }
   }
+});
+
+test("RECALL SAFE's row ends a long name in `…` after four `W`s", async ({ page }) => {
+  await reach(page, TOUR.find((s) => s.id === "channel-view")!);
+  const read = async (name: string) => {
+    await rename(page, name);
+    await tapInto(page, button(page, "HOME", true), "home");
+    await tapInto(page, button(page, "Initial Data"), "scene");
+    await tapInto(page, button(page, "Recall Safe"), "scene.safe");
+    const row = lcd(page).locator(".safe-row-name").first();
+    await expect(row.locator(".safe-row-id")).toHaveText("CH 1");
+    await expect(row.locator(".safe-row-user")).toHaveText(name);
+    return row.evaluate((box) => {
+      const line = box.querySelector<HTMLElement>(".safe-row-user")!;
+      const glass = box.closest(".lcd")!.getBoundingClientRect();
+      const k = glass.width / 480;
+      const at = (r: DOMRect): Box => ({ left: (r.left - glass.left) / k, right: (r.right - glass.left) / k, top: (r.top - glass.top) / k, bottom: (r.bottom - glass.top) / k });
+      // Whether a string set in the line's font fits the line's width.
+      const pen = document.createElement("canvas").getContext("2d")!;
+      pen.font = getComputedStyle(line).font;
+      const fits = (s: string): boolean => pen.measureText(s).width <= line.clientWidth;
+      return {
+        box: at(box.getBoundingClientRect()),
+        id: at(box.querySelector(".safe-row-id")!.getBoundingClientRect()),
+        line: at(line.getBoundingClientRect()),
+        ellipsis: getComputedStyle(line).textOverflow === "ellipsis",
+        cut: line.scrollWidth > line.clientWidth,
+        fits: [fits("WWWW…"), fits("WWWWW…")],
+      };
+    });
+  };
+  const short = await read(SHORT);
+  await tapInto(page, button(page, "HOME", true), "home");
+  await tapInto(page, button(page, "CH 1 settings"), "channel-view");
+  const long = await read(LONG);
+  expect([long.ellipsis, long.cut], "cut, and in `…`").toEqual([true, true]);
+  // Eight `W`s show as four and `…` on a URX44V.
+  expect(long.fits, "room for four `W`s and `…`, not five").toEqual([true, false]);
+  expect(long.line.left).toBeGreaterThanOrEqual(long.box.left);
+  expect(long.line.right).toBeLessThanOrEqual(long.box.right);
+  // A long name moves neither the box nor the channel's fixed name above it.
+  expect([long.box, long.id]).toEqual([short.box, short.id]);
 });

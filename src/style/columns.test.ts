@@ -1204,6 +1204,15 @@ describe("the scene name box", () => {
   });
 });
 
+describe("RECALL SAFE's row names", () => {
+  it("ends a long name the user gave in `…`, after four `W`s as on a URX44V", () => {
+    // e2e/chip-name.spec.ts measures the four `W`s in the browser.
+    const user = declarations(CSS, ".safe-row-user");
+    expect([user["max-width"], user["overflow"], user["white-space"], user["text-overflow"]]).toEqual(["56px", "hidden", "nowrap", "ellipsis"]);
+    expect(px(user["max-width"]), "inside the box").toBeLessThanOrEqual(px(declarations(CSS, ".lcd .safe-row-name")["width"]));
+  });
+});
+
 describe("a sheet over the screen below it", () => {
   const scrim = declarations(CSS, ".lcd.is-dimmed::after");
   const above = declarations(CSS, ".lcd.is-dimmed .is-lit");

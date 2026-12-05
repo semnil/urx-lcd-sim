@@ -11495,6 +11495,14 @@
   text-overflow: clip;
 }
 
+/* A name longer than the box ends in `…`: eight `W`s show as four and `…` on a
+ * URX44V. Four `W`s and `…` are 54.4 px wide, so the line is held to 56 px of
+ * the box's 58, a pixel in from either side. */
+.safe-row-user {
+  max-width: 56px;
+  text-overflow: ellipsis;
+}
+
 /* A button of the grid: 40 by 36 on a row, 40 by 35 in the heading row. Two
  * classes, because the reset that makes a button inherit its font and colour is
  * more specific than one. */
