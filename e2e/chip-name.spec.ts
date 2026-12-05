@@ -114,18 +114,25 @@ test("RECALL SAFE's row ends a long name in `…` after four `W`s", async ({ pag
       const glass = box.closest(".lcd")!.getBoundingClientRect();
       const k = glass.width / 480;
       const at = (r: DOMRect): Box => ({ left: (r.left - glass.left) / k, right: (r.right - glass.left) / k, top: (r.top - glass.top) / k, bottom: (r.bottom - glass.top) / k });
-      // Whether a string set in the line's font fits the line's width.
-      const pen = document.createElement("canvas").getContext("2d")!;
-      pen.font = getComputedStyle(line).font;
-      const fits = (s: string): boolean => pen.measureText(s).width <= line.clientWidth;
-      return {
+      const measured = {
         box: at(box.getBoundingClientRect()),
         id: at(box.querySelector(".safe-row-id")!.getBoundingClientRect()),
         line: at(line.getBoundingClientRect()),
         ellipsis: getComputedStyle(line).textOverflow === "ellipsis",
         cut: line.scrollWidth > line.clientWidth,
-        fits: [fits("WWWW…"), fits("WWWWW…")],
       };
+      // How wide a string is, laid out as the line lays out its own text.
+      const width = (s: string): number => {
+        const probe = line.cloneNode() as HTMLElement;
+        probe.style.maxWidth = "none";
+        probe.style.position = "absolute";
+        probe.textContent = s;
+        box.append(probe);
+        const w = probe.getBoundingClientRect().width / k;
+        probe.remove();
+        return w;
+      };
+      return { ...measured, widths: [width("WWWW…"), width("WWWWW…")] };
     });
   };
   const short = await read(SHORT);
@@ -134,7 +141,9 @@ test("RECALL SAFE's row ends a long name in `…` after four `W`s", async ({ pag
   const long = await read(LONG);
   expect([long.ellipsis, long.cut], "cut, and in `…`").toEqual([true, true]);
   // CH 1 named eight `W`s showed as four and `…` on a URX44V's Input tab.
-  expect(long.fits, "room for four `W`s and `…`, not five").toEqual([true, false]);
+  const [four, five] = long.widths;
+  const room = long.line.right - long.line.left;
+  expect([four <= room, five <= room], `room for four \`W\`s and \`…\` (${four}), not five (${five}), in ${room}`).toEqual([true, false]);
   expect(long.line.left).toBeGreaterThanOrEqual(long.box.left);
   expect(long.line.right).toBeLessThanOrEqual(long.box.right);
   // A long name moves neither the box nor the channel's fixed name above it.
