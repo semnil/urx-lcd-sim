@@ -71,6 +71,11 @@ export interface EmbeddedStylesheet {
  * tree, :root reading as `.<root>`, which starts from the initial values.
  */
 export function embedStylesheet(css: string, root: string, fonts: FontUrls = {}): EmbeddedStylesheet {
+  // A URL is written between the quotes of `url("…")`, where a quote, a backslash or a line break would end
+  // the string or the line and let the rest of the URL stand in the page's stylesheet as rules of its own.
+  for (const [file, url] of Object.entries(fonts)) {
+    if (/["\\\n\r\f]/.test(url)) throw new Error(`The URL given for the font file ${file} holds a quote, a backslash or a line break: ${JSON.stringify(url)}`);
+  }
   const font = (text: string): string =>
     text.replace(/url\(\s*(["']?)\/fonts\/([^"')]+)\1\s*\)/g, (whole, _q: string, file: string) => (fonts[file] ? `url("${fonts[file]}")` : whole));
   const page: string[] = [];
