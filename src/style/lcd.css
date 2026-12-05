@@ -2068,6 +2068,7 @@
   display: grid;
   place-items: center;
   color: var(--text);
+  background: none;
   isolation: isolate;
   pointer-events: none;
 }
@@ -2835,6 +2836,7 @@
   color: var(--text);
   font-size: 12.5px;
   cursor: pointer;
+  background: none;
   isolation: isolate;
 }
 
@@ -2872,6 +2874,7 @@
   padding: 0;
   border: 0;
   cursor: pointer;
+  background: none;
   isolation: isolate;
 }
 
@@ -3127,6 +3130,7 @@
   align-items: center;
   font-size: var(--fs-lg);
   cursor: pointer;
+  background: none;
   isolation: isolate;
 }
 
@@ -4856,6 +4860,7 @@
   align-items: center;
   padding: 0 4px 0 8px;
   color: var(--text);
+  background: none;
   isolation: isolate;
 }
 
@@ -6067,6 +6072,7 @@
   flex-direction: column;
   overflow: hidden;
   position: relative;
+  background: none;
   isolation: isolate;
 }
 
@@ -8287,6 +8293,7 @@
   min-width: 0;
   border: 1px solid transparent;
   box-shadow: none;
+  background: none;
   isolation: isolate;
   pointer-events: none;
 }
@@ -8407,6 +8414,7 @@
   display: grid;
   place-items: center;
   cursor: pointer;
+  background: none;
   isolation: isolate;
   /* Its ring is a child, so the mark around it is told the corners. */
   --ring-corners: 50% 50% 50% 50%;
@@ -8545,6 +8553,7 @@
   font-weight: 600;
   pointer-events: auto;
   cursor: default;
+  background: none;
   isolation: isolate;
 }
 
@@ -8730,6 +8739,7 @@
   display: grid;
   place-items: center;
   cursor: pointer;
+  background: none;
   isolation: isolate;
   /* Its frame is a child, so the mark around it is told the corners. */
   --ring-corners: 4px 4px 4px 4px;
@@ -11140,6 +11150,7 @@
   display: grid;
   place-items: center;
   cursor: pointer;
+  background: none;
   isolation: isolate;
   pointer-events: none;
 }
@@ -11389,6 +11400,7 @@
   place-items: center;
   color: var(--text);
   pointer-events: none;
+  background: none;
   isolation: isolate;
 }
 
@@ -11435,6 +11447,7 @@
   height: 36px;
   padding: 0;
   border: 0;
+  background: none;
   isolation: isolate;
   display: flex;
   flex-direction: column;
@@ -11493,6 +11506,7 @@
   position: relative;
   padding: 0;
   border: 0;
+  background: none;
   isolation: isolate;
   display: grid;
   place-items: center;
@@ -11666,6 +11680,7 @@
   font-weight: 500;
   cursor: pointer;
   position: relative;
+  background: none;
   isolation: isolate;
 }
 
@@ -11794,6 +11809,7 @@
   display: flex;
   gap: 14px;
   padding: 10px 0 0 10px;
+  background: none;
   isolation: isolate;
 }
 
@@ -11819,6 +11835,7 @@
   padding: 0;
   border: 0;
   color: var(--text-inverse);
+  background: none;
   isolation: isolate;
 }
 
@@ -11858,6 +11875,7 @@
   color: var(--tab-ink);
   font-size: var(--fs-xl);
   font-weight: 700;
+  background: none;
   isolation: isolate;
 }
 
@@ -11953,6 +11971,7 @@
   padding: 0 16px;
   border: 3px solid transparent;
   border-bottom: 0;
+  background: none;
   isolation: isolate;
   color: var(--dialog-ink);
   font-size: var(--fs-lg);
