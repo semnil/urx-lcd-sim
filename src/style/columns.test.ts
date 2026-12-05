@@ -1520,6 +1520,14 @@ describe("the dynamics screens", () => {
     // The narrow box is not wide enough for every name; what does not fit is cut
     // off by the box rather than drawn over the arrow beside it.
     expect(declarations(CSS, ".ch-chip.is-narrow")["overflow"]).toBe("hidden");
+    // There the name ends in `…` at the box's edge, as COMP's does on a URX44V.
+    const narrow = declarations(CSS, ".ch-chip.is-narrow .ch-chip-name");
+    expect([narrow["max-width"], narrow["overflow"], narrow["text-overflow"]]).toEqual(["100%", "hidden", "ellipsis"]);
+    // The wide box draws every letter, starting no further left than 2 px past
+    // the icon, as it does on a URX44V (e2e/chip-name.spec.ts measures it).
+    const wide = declarations(CSS, ".ch-chip:not(.is-narrow) .ch-chip-labels");
+    expect([wide["max-width"], wide["min-width"], wide["align-items"]]).toEqual(["74px", "0", "safe flex-end"]);
+    expect(declarations(CSS, ".ch-chip-name")["text-overflow"], "no `…` on the wide box").toBeUndefined();
     // A name with a space in it stays one line, so the channel's number above it
     // stays inside the box.
     expect(declarations(CSS, ".ch-chip-name")["white-space"], "a channel name never wraps").toBe("nowrap");

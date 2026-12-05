@@ -4864,7 +4864,7 @@
 .ch-chip.is-narrow {
   width: 53px;
   /* The name is drawn over the icon rather than beside it, and a name too long
-   * for the box is cut off by it rather than reaching over the arrow. */
+   * for the box ends at its edge rather than reaching over the arrow. */
   padding: 0;
   overflow: hidden;
 }
@@ -4917,12 +4917,28 @@
   line-height: 16px;
 }
 
-/* Both lines are centred on the chip. Held to the chip's own width, a name
- * longer than it is cut evenly at both ends rather than running off the right. */
+/* On the wide chip the lines start no further left than 2 px past the icon
+ * (18 + 14 + 2 = 34, and 132 - 24 - 34 = 74). A name longer than that starts
+ * there and runs on to the right, every letter drawn, as it does on a URX44V. */
+.ch-chip:not(.is-narrow) .ch-chip-labels {
+  max-width: 74px;
+  min-width: 0;
+  align-items: safe flex-end;
+}
+
+/* Both lines are centred on the chip. */
 .ch-chip.is-narrow .ch-chip-labels {
   width: 100%;
   min-width: 0;
   align-items: center;
+}
+
+/* A name longer than the narrow chip ends in `…` at its edge, as COMP's does on
+ * a URX44V. */
+.ch-chip.is-narrow .ch-chip-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ch-chip-id {
