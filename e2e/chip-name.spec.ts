@@ -6,7 +6,7 @@
 // playwright.config.ts names it.
 
 import { expect, test, type Page } from "@playwright/test";
-import { TOUR, block, button, lcd, reach, tapInto } from "./tour";
+import { TOUR, bank, block, button, lcd, reach, tapInto } from "./tour";
 
 const LONG = "WWWWWWWW";
 const SHORT = "ch 1";
@@ -77,4 +77,23 @@ test("the narrow box ends a long name in `…` at its edge", async ({ page }) =>
   expect(long.line.left).toBeGreaterThanOrEqual(long.chip.left);
   expect(long.line.right).toBeLessThanOrEqual(long.chip.right + 1);
   expect([long.chip, long.icon, long.id]).toEqual([short.chip, short.icon, short.id]);
+});
+
+test("the wide box keeps the channel's number on one line, the widest one too", async ({ page }) => {
+  await reach(page, TOUR.find((s) => s.id === "channel-view")!);
+  const ch1 = await measure(page);
+  await tapInto(page, button(page, "HOME", true), "home");
+  await bank(page, "MIX, ST STREAMING");
+  await tapInto(page, button(page, "STREAMING settings"), "channel-view");
+  for (const side of ["L", "R"]) {
+    if (side === "R") await lcd(page).getByRole("button", { name: "Next channel" }).click();
+    await expect(lcd(page).locator(".ch-chip-id")).toHaveText(`STREAMING ${side}`);
+    // The channel view, then CH SETTING, whose box is as wide.
+    for (const screen of ["channel-view", "ch.setting"]) {
+      if (screen === "ch.setting") await tapInto(page, lcd(page).locator(".ch-chip"), "ch.setting");
+      const box = await measure(page);
+      expect([box.id.top, box.id.bottom, box.text.top], `STREAMING ${side} on ${screen}`).toEqual([ch1.id.top, ch1.id.bottom, ch1.text.top]);
+      if (screen === "ch.setting") await tapInto(page, button(page, "Back", true), "channel-view");
+    }
+  }
 });

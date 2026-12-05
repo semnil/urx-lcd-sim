@@ -4917,13 +4917,13 @@
   line-height: 16px;
 }
 
-/* On the wide chip the lines start no further left than 2 px past the icon
- * (18 + 14 + 2 = 34, and 132 - 24 - 34 = 74). A name longer than that starts
- * there and runs on to the right, every letter drawn, as it does on a URX44V. */
-.ch-chip:not(.is-narrow) .ch-chip-labels {
+/* On the wide chip the name's line is held to 74 px, so that it starts no
+ * further left than 2 px past the icon (18 + 14 + 2 = 34, and 132 - 24 - 34 =
+ * 74). A longer name starts there and runs on to the right, every letter drawn,
+ * as it does on a URX44V. The channel's number above it is not held: `STREAMING R`
+ * is wider than 74 px and stays on one line. */
+.ch-chip:not(.is-narrow) .ch-chip-name {
   max-width: 74px;
-  min-width: 0;
-  align-items: safe flex-end;
 }
 
 /* Both lines are centred on the chip. */
