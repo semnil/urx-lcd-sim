@@ -1820,6 +1820,7 @@ export const eqScreen: ScreenDef = {
         text: b.label.split(" ").map((w) => w[0]).join(""),
         style: { left: `${eqX(s.hz).toFixed(1)}px`, top: `${eqY(s.gain).toFixed(1)}px` },
         attrs: { "aria-label": `${b.label} band` },
+        children: [el("span", { class: "eq-grip-face" })],
         onTap: hold,
       });
       // Dragging a grip sets its band: the frequency along the graph, the gain up it.

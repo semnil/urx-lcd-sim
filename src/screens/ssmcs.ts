@@ -710,6 +710,7 @@ export const ssmcsEqScreen: ScreenDef = {
         text: one.letter,
         style: { left: `${eqPlotX(s.freq, W).toFixed(1)}px`, top: `${eqPlotY(s.gain, H).toFixed(1)}px` },
         attrs: { "aria-label": `${one.label} band` },
+        children: [el("span", { class: "eq-grip-face" })],
         onTap: hold,
       });
       // Dragging a grip sets its band: the frequency along the graph, the gain up it.

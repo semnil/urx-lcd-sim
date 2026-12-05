@@ -231,6 +231,10 @@
   margin-top: 3px;
 }
 
+:where(.icon-btn) {
+  position: relative;
+}
+
 .icon-btn {
   width: 40px;
   height: 40px;
@@ -238,7 +242,7 @@
   place-items: center;
   background: none;
   border: 0;
-  border-radius: var(--radius-sm);
+  isolation: isolate;
   cursor: pointer;
   /* 24px of glyph in a 40px box, so one viewBox unit is one screen pixel. */
   padding: 8px;
@@ -264,7 +268,17 @@
   margin: 2px 0 0 3px;
 }
 
-:root:not(.is-turning) .icon-btn:hover {
+/* Its face, rounded on a layer under the glyph (see "Square controls"). */
+.icon-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+}
+
+:root:not(.is-turning) .icon-btn:hover::before {
   background: #ffffff1a;
 }
 
@@ -803,6 +817,13 @@
 }
 
 /* --- Generic controls --------------------------------------------------- */
+
+/* Square controls: WebKit hands VoiceOver the outline of a control with rounded
+ * corners, and draws that outline without the glass's scale, so VoiceOver's frame
+ * came out smaller than the control and off it. A control a screen reader reaches
+ * therefore keeps square corners, and its rounded face is drawn by a layer under
+ * what it holds: a pseudo-element, or a child where both are taken.
+ * `e2e/square-controls.spec.ts` pins this. */
 
 /* Every button on the unit stands on a darker band along its bottom edge, and
  * centres its name in the face above it. */
@@ -1611,12 +1632,27 @@
 
 .dialog-actions .btn,
 .dialog-choices .btn {
-  background: var(--surface);
   width: 86px;
   min-height: 39px;
   padding-bottom: 6px;
   font-size: var(--fs-lg);
+  position: relative;
+  border-radius: 0;
+  background: none;
+  isolation: isolate;
+}
+
+/* Its face, rounded on a layer under what it holds (see "Square controls"). */
+.dialog-actions .btn::before,
+.dialog-choices .btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-md);
+  background: var(--surface);
   box-shadow: inset 0 -3px 0 var(--btn-bevel);
+  pointer-events: none;
 }
 
 /* Answers that name what they do stand side by side across the middle of the
@@ -1680,9 +1716,41 @@
   pointer-events: none;
 }
 
-/* The frame stands outside the strip, in the gap beside it. */
-.strip.is-selected {
+/* The frame stands outside the strip, in the gap beside it. The selected strip keeps
+ * the curve its frame follows, on a layer under what it holds (see "Square controls"),
+ * so the strip itself stops clipping to let the frame out. */
+.lcd .strip.is-selected {
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+  isolation: isolate;
+}
+
+.lcd .strip.is-selected::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-strip);
+  background: var(--surface);
   box-shadow: 0 0 0 2px var(--text);
+  pointer-events: none;
+}
+
+.lcd .strip.is-selected .strip-name {
+  border-radius: 0;
+  background: none;
+  isolation: isolate;
+}
+
+.lcd .strip.is-selected .strip-name::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-strip) var(--radius-strip) 0 0;
+  background: var(--surface-raised);
+  pointer-events: none;
 }
 
 .strip-empty {
@@ -1998,9 +2066,21 @@
   margin: -6px 0 0 -8px;
   display: grid;
   place-items: center;
+  color: var(--text);
+  isolation: isolate;
+  pointer-events: none;
+}
+
+/* Its face, rounded on a layer under what it holds (see "Square controls"). */
+.strip-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   border-radius: 50%;
   background: var(--lcd-bg);
-  color: var(--text);
+  /* The round face takes the touch, so its corners let it through as before. */
+  pointer-events: auto;
 }
 
 .strip-link svg {
@@ -2726,9 +2806,6 @@
   box-sizing: border-box;
   padding: 0 0 3px;
   border: 0;
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: inset 0 -3px 0 var(--btn-bevel);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2736,6 +2813,19 @@
   color: var(--text);
   font-size: 12.5px;
   cursor: pointer;
+  isolation: isolate;
+}
+
+/* Its face, rounded on a layer under what it holds (see "Square controls"). */
+.toolbar .console-lock-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: inset 0 -3px 0 var(--btn-bevel);
+  pointer-events: none;
 }
 
 .console-lock-btn .icon-console-lock-small {
@@ -2759,10 +2849,20 @@
   height: 134px;
   padding: 0;
   border: 0;
+  cursor: pointer;
+  isolation: isolate;
+}
+
+/* Its face, rounded on a layer under what it holds (see "Square controls"). */
+.console-lock-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: inset 0 -3px 0 var(--btn-bevel);
-  cursor: pointer;
+  pointer-events: none;
 }
 
 .console-lock-tile .icon-console-lock {
@@ -3001,13 +3101,23 @@
   height: 36px;
   padding: 0 8px 3px;
   border: 0;
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: inset 0 -3px 0 var(--btn-bevel);
   display: flex;
   align-items: center;
   font-size: var(--fs-lg);
   cursor: pointer;
+  isolation: isolate;
+}
+
+/* Its face, rounded on a layer under what it holds (see "Square controls"). */
+.console-password-row .console-password-field::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: inset 0 -3px 0 var(--btn-bevel);
+  pointer-events: none;
 }
 
 .console-password-mark {
@@ -4293,8 +4403,18 @@
   top: 41px;
   width: 96px;
   height: 91px;
-  border: 1px solid var(--surface);
+  border: 1px solid transparent;
+}
+
+/* Its frame, rounded on a layer (see "Square controls"). */
+.active-cue::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
   border-radius: var(--radius-md);
+  inset: -1px;
+  border: 1px solid var(--surface);
+  pointer-events: none;
 }
 
 .active-cue-row {
@@ -4713,9 +4833,19 @@
   display: flex;
   align-items: center;
   padding: 0 4px 0 8px;
-  background: var(--lcd-bg);
-  border-radius: var(--radius-sm);
   color: var(--text);
+  isolation: isolate;
+}
+
+/* Its face, rounded on a layer under what it holds (see "Square controls"). */
+.title-field::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-sm);
+  background: var(--lcd-bg);
+  pointer-events: none;
 }
 
 /* The two pixels after the last character keep a caret at the end of a title
@@ -5711,13 +5841,28 @@
   padding: 0 14px;
   background: none;
   border: 1px solid transparent;
-  border-radius: var(--radius-md);
   text-align: center;
+  /* Its frame is drawn by the box it stands in, so the mark around it is told the corners. */
+  --ring-corners: var(--radius-md) var(--radius-md) var(--radius-md) var(--radius-md);
 }
 
 .chs-name:focus {
-  border-color: var(--accent-on);
   outline: none;
+}
+
+/* The frame round the name while it is typed in, drawn by the box it stands in so
+ * that the field itself stays square (see "Square controls"). */
+.chs-name-field .chs-box:has(> .chs-name:focus)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 37px;
+  box-sizing: border-box;
+  border: 1px solid var(--accent-on);
+  border-radius: var(--radius-md);
+  pointer-events: none;
 }
 
 /* PAN / BAL stands under the Signal Type it belongs to, flush with its left
@@ -5896,11 +6041,22 @@
 .sendto-cell {
   flex: 0 0 98px;
   height: 181px;
-  background: var(--surface);
-  border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  position: relative;
+  isolation: isolate;
+}
+
+/* Its face, rounded on a layer under what it holds (see "Square controls"). */
+.sendto-cell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  pointer-events: none;
 }
 
 /* The destination names itself on a raised band, as a HOME strip does. */
@@ -5912,6 +6068,7 @@
   flex-direction: column;
   align-items: flex-end;
   justify-content: center;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
 }
 
 .sendto-title,
@@ -8104,11 +8261,25 @@
   box-sizing: border-box;
   width: 94px;
   height: 38px;
-  border-radius: 19px;
+  border-radius: 0;
   min-width: 0;
+  border: 1px solid transparent;
+  box-shadow: none;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+/* Its face, rounded on a layer under what it holds (see "Square controls"). */
+.eq-screen > .pulldown::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 19px;
+  inset: -1px;
   border: 1px solid var(--shape-box-edge);
   background: var(--shape-box);
-  box-shadow: none;
+  /* The round face takes the touch, so its corners let it through as before. */
+  pointer-events: auto;
 }
 
 .eq-screen > .pulldown {
@@ -8210,12 +8381,27 @@
   width: 32px;
   height: 32px;
   margin: -16px 0 0 -16px;
-  border: 3px solid var(--handle-ring);
-  border-radius: 50%;
-  background: var(--handle-face);
+  border: 3px solid transparent;
   display: grid;
   place-items: center;
   cursor: pointer;
+  isolation: isolate;
+  /* Its ring is a child, so the mark around it is told the corners. */
+  --ring-corners: 50% 50% 50% 50%;
+  pointer-events: none;
+}
+
+/* A grip's ring and face, drawn by a child over its border so the grip itself stays
+ * square (see "Square controls"); its marks take both of its pseudo-elements. */
+.eq-grip-face {
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border: 3px solid var(--handle-ring);
+  border-radius: 50%;
+  background: var(--handle-face);
+  /* The round face takes the touch, so its corners let it through as before. */
+  pointer-events: auto;
 }
 
 /* The name centred on the ring, with no padding to push a two-letter name right.
@@ -8226,14 +8412,17 @@
   font-size: 13.5px;
 }
 
-.eq-grip.is-held {
+.eq-grip.is-held > .eq-grip-face {
   border-color: var(--accent-focus);
 }
 
 /* The grip of a band switched off: hollow on the graph, its name in its ring's colour. */
 .eq-grip.is-off {
-  background: var(--graph-bg);
   color: var(--handle-ring);
+}
+
+.eq-grip.is-off > .eq-grip-face {
+  background: var(--graph-bg);
 }
 
 .eq-grip.is-off.is-held {
@@ -8250,6 +8439,8 @@
   border-color: var(--accent-cue);
   background: var(--graph-bg);
   cursor: default;
+  border-radius: 50%;
+  pointer-events: auto;
 }
 
 .eq-plot.is-oneknob .eq-curve-line {
@@ -8327,20 +8518,33 @@
   height: 40px;
   padding: 0 0 3px;
   border: 0;
-  border-radius: var(--radius-md);
-  background: var(--surface);
   color: var(--text);
   font-size: var(--fs-lg);
   font-weight: 600;
-  box-shadow: inset 0 -3px 0 var(--btn-bevel);
   pointer-events: auto;
   cursor: default;
+  isolation: isolate;
+}
+
+/* Its face, rounded on a layer under what it holds (see "Square controls"). */
+.geq-toolbar > .geq-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: inset 0 -3px 0 var(--btn-bevel);
+  pointer-events: none;
 }
 
 /* Lit while the link is on: the face of a selected option, its name in black. */
 .geq-toolbar > .geq-link.is-on {
-  background: var(--accent-selected);
   color: var(--text-inverse);
+}
+
+.geq-toolbar > .geq-link.is-on::before {
+  background: var(--accent-selected);
   box-shadow: inset 0 -3px 0 rgb(0 0 0 / var(--px-band-cast));
 }
 
@@ -8497,18 +8701,31 @@
   height: 28px;
   box-sizing: border-box;
   padding: 0;
-  border: 3px solid var(--handle-ring);
-  border-radius: 4px;
-  background: var(--handle-face);
+  border: 3px solid transparent;
   color: var(--text);
   font-size: 14px;
   font-weight: 500;
   display: grid;
   place-items: center;
   cursor: pointer;
+  isolation: isolate;
+  /* Its frame is a child, so the mark around it is told the corners. */
+  --ring-corners: 4px 4px 4px 4px;
 }
 
-.geq-sliders > .geq-box.is-held {
+/* A box's frame and face, drawn by a child over its border so the box itself stays
+ * square (see "Square controls"); its marks take both of its pseudo-elements. */
+.geq-box-face {
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border: 3px solid var(--handle-ring);
+  border-radius: 4px;
+  background: var(--handle-face);
+  pointer-events: none;
+}
+
+.geq-sliders > .geq-box.is-held > .geq-box-face {
   border-color: var(--accent-focus);
   background: var(--geq-box-held);
 }
@@ -10897,12 +11114,24 @@
   height: 36px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: var(--page-arrow);
   color: var(--lcd-bg);
   display: grid;
   place-items: center;
   cursor: pointer;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+/* Its face, rounded on a layer under what it holds (see "Square controls"). */
+.lcd .ssmcs-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--page-arrow);
+  /* The round face takes the touch, so its corners let it through as before. */
+  pointer-events: auto;
 }
 
 .ssmcs-page svg {
@@ -11136,9 +11365,19 @@
   margin: -10px 0 0 -6px;
   display: grid;
   place-items: center;
+  color: var(--text);
+  pointer-events: none;
+  isolation: isolate;
+}
+
+/* Its face, rounded on a layer under what it holds (see "Square controls"). */
+.safe-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   border-radius: 50%;
   background: var(--safe-panel);
-  color: var(--text);
   pointer-events: none;
 }
 
@@ -11174,8 +11413,7 @@
   height: 36px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-md) 0 0 var(--radius-md);
-  background: var(--safe-row-name);
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -11186,7 +11424,18 @@
   color: var(--text);
 }
 
-.lcd .safe-row-name.is-selected {
+/* Its face, rounded on a layer under its name (see "Square controls"). */
+.lcd .safe-row-name::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  background: var(--safe-row-name);
+  pointer-events: none;
+}
+
+.lcd .safe-row-name.is-selected::before {
   border-radius: var(--radius-md);
   box-shadow: inset 0 0 0 2px var(--text);
 }
@@ -11219,9 +11468,10 @@
   flex: 0 0 40px;
   width: 40px;
   height: 36px;
+  position: relative;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-md);
+  isolation: isolate;
   display: grid;
   place-items: center;
   font-size: 13px;
@@ -11235,43 +11485,69 @@
   height: 35px;
 }
 
+/* Their faces, rounded on a layer under the name (see "Square controls"). */
+.lcd .safe-btn::before,
+.lcd .safe-switch::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-md);
+  pointer-events: none;
+}
+
 .lcd .safe-btn {
-  background: var(--safe-cell);
   color: var(--text-inverse);
 }
 
-.lcd .safe-btn.is-on {
+.lcd .safe-btn::before {
+  background: var(--safe-cell);
+}
+
+.lcd .safe-btn.is-on::before {
   background: var(--safe-selected-off);
 }
 
-.lcd .safe-btn.is-safe {
+.lcd .safe-btn.is-safe::before {
   background: var(--safe-cell-safe);
 }
 
-.lcd .safe-btn.is-safe.is-on {
+.lcd .safe-btn.is-safe.is-on::before {
   background: var(--safe-selected);
 }
 
 /* A cell with no button. */
 .lcd .safe-btn.is-none {
   display: block;
-  background: var(--lcd-bg);
   cursor: default;
 }
 
+.lcd .safe-btn.is-none::before {
+  background: var(--lcd-bg);
+}
+
 .lcd .safe-switch {
-  background: var(--safe-off);
   color: var(--text);
 }
 
+.lcd .safe-switch::before {
+  background: var(--safe-off);
+}
+
 .lcd .safe-switch.is-on {
-  background: var(--safe-lit);
   color: var(--text-inverse);
 }
 
+.lcd .safe-switch.is-on::before {
+  background: var(--safe-lit);
+}
+
 .lcd .safe-switch.is-some {
-  background: var(--safe-selected);
   color: var(--text-inverse);
+}
+
+.lcd .safe-switch.is-some::before {
+  background: var(--safe-selected);
 }
 
 .safe-vbar {
@@ -11361,21 +11637,35 @@
   height: 40px;
   padding: 0 0 3px;
   border: 0;
-  border-radius: var(--radius-md);
-  background: var(--safe-off);
-  box-shadow: inset 0 -3px 0 var(--safe-off-band);
   color: var(--text);
   white-space: pre-line;
   font-size: 12.5px;
   line-height: 13px;
   font-weight: 500;
   cursor: pointer;
+  position: relative;
+  isolation: isolate;
+}
+
+/* Its face, rounded on a layer under what it holds (see "Square controls"). */
+.lcd .safe-other::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-md);
+  background: var(--safe-off);
+  box-shadow: inset 0 -3px 0 var(--safe-off-band);
+  pointer-events: none;
 }
 
 .lcd .safe-other.is-on {
+  color: var(--text-inverse);
+}
+
+.lcd .safe-other.is-on::before {
   background: var(--safe-lit);
   box-shadow: inset 0 -3px 0 var(--safe-lit-band);
-  color: var(--text-inverse);
 }
 
 /* --- Submenu (System firmware V1.5) ------------------------------------- */
@@ -11416,8 +11706,6 @@
   top: 145px;
   width: 7px;
   height: 80px;
-  border-radius: 3px 0 0 3px;
-  background: var(--dialog-sheet);
   color: var(--text-inverse);
   opacity: 0.8;
   touch-action: none;
@@ -11434,6 +11722,17 @@
   right: 0;
   width: 18px;
   height: 100%;
+}
+
+/* Its face, rounded on a layer under what it holds (see "Square controls"). */
+.submenu-tab::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 3px 0 0 3px;
+  background: var(--dialog-sheet);
+  pointer-events: none;
 }
 
 .submenu-tab svg,
@@ -11473,8 +11772,18 @@
   display: flex;
   gap: 14px;
   padding: 10px 0 0 10px;
+  isolation: isolate;
+}
+
+/* Its face, rounded on a layer under what it holds (see "Square controls"). */
+.submenu::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   border-radius: 3px 0 0 3px;
   background: var(--dialog-sheet);
+  pointer-events: none;
 }
 
 /* [>], the tab standing out of the submenu's left edge where [<] stood
@@ -11487,9 +11796,19 @@
   height: 80px;
   padding: 0;
   border: 0;
+  color: var(--text-inverse);
+  isolation: isolate;
+}
+
+/* Its face, rounded on a layer under what it holds (see "Square controls"). */
+.lcd .submenu-close::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   border-radius: 3px 0 0 3px;
   background: var(--dialog-sheet);
-  color: var(--text-inverse);
+  pointer-events: none;
 }
 
 .submenu-close svg {
@@ -11514,19 +11833,32 @@
   position: relative;
   padding: 0;
   border: 0;
-  border-radius: 3px;
-  background: var(--surface);
-  box-shadow: inset 0 -3px 0 var(--btn-bevel);
   color: var(--tab-ink);
   font-size: var(--fs-xl);
   font-weight: 700;
+  isolation: isolate;
+}
+
+/* Its face, rounded on a layer under what it holds (see "Square controls"). */
+.lcd .submenu-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 3px;
+  background: var(--surface);
+  box-shadow: inset 0 -3px 0 var(--btn-bevel);
+  pointer-events: none;
 }
 
 .lcd .submenu-btn.is-disabled {
-  background: var(--surface-disabled);
-  box-shadow: inset 0 -3px 0 var(--btn-bevel-disabled);
   color: var(--menu-text-disabled);
   cursor: default;
+}
+
+.lcd .submenu-btn.is-disabled::before {
+  background: var(--surface-disabled);
+  box-shadow: inset 0 -3px 0 var(--btn-bevel-disabled);
 }
 
 .submenu-glyph {
@@ -11597,14 +11929,26 @@
   align-items: center;
   gap: 8px;
   padding: 0 16px;
-  background: var(--dialog-sheet);
-  border: 3px solid var(--dialog-edge);
+  border: 3px solid transparent;
   border-bottom: 0;
-  border-radius: 3px 3px 0 0;
+  isolation: isolate;
   color: var(--dialog-ink);
   font-size: var(--fs-lg);
   pointer-events: none;
   animation: lcd-message 2.15s linear forwards;
+}
+
+/* Its face, rounded on a layer under what it holds (see "Square controls"). */
+.lcd-message::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 3px 3px 0 0;
+  inset: -3px -3px 0;
+  border: 3px solid var(--dialog-edge);
+  border-bottom: 0;
+  background: var(--dialog-sheet);
+  pointer-events: none;
 }
 
 .lcd-message-mark {
