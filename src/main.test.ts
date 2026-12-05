@@ -572,7 +572,7 @@ describe("a page in another page's frame", () => {
 describe("the page's landmarks", () => {
   it("holds the glass in the page's one main landmark, between the header and the footer", async () => {
     const app = await open(SAVED);
-    const glass = app.querySelector('.lcd[role="application"]');
+    const glass = app.querySelector('.lcd[role="group"]');
     expect([...app.children].map((n) => n.tagName.toLowerCase()), "the header, the main landmark and the footer").toEqual(["header", "main", "footer"]);
     expect(app.querySelectorAll("main, [role='main']").length, "one main landmark").toBe(1);
     expect(glass?.closest("main, [role='main']")?.parentElement, "and the glass inside it").toBe(app);
@@ -599,7 +599,7 @@ async function until(what: string, ready: () => boolean | Promise<boolean>, ms =
 }
 
 const modelSelect = (): HTMLSelectElement | null => document.querySelector<HTMLSelectElement>('select[aria-label="Unit model"]');
-const lcdModel = (): string | null => document.querySelector(".lcd[role='application']")?.getAttribute("aria-label") ?? null;
+const lcdModel = (): string | null => document.querySelector(".lcd[role='group']")?.getAttribute("aria-label") ?? null;
 const firstLevel = (): HTMLElement | null => document.querySelector<HTMLElement>(".strip-level[role='slider']");
 
 /** What the browser fires on the page as it is left; `kept` where it keeps the page to bring back. */

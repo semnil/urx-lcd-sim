@@ -193,9 +193,11 @@ export class Shell {
     this.sideNode = el("div", { class: "side" });
     this.knobStripNode = el("div", { class: "knob-strip" });
     this.dimNode = el("div", { class: "lcd-dim", attrs: { "aria-hidden": "true" } });
+    // A group, not an application: a screen reader's browse mode then reads the words the glass prints (VERSION's
+    // rows among them) with the rest of the page, where an application stands as one line it does not go into.
     this.lcd = el("div", {
       class: "lcd",
-      attrs: { role: "application", "aria-label": `${model.id} LCD` },
+      attrs: { role: "group", "aria-label": `${model.id} LCD` },
       children: [this.toolbarNode, this.mainNode, this.sideNode, this.knobStripNode, this.dimNode],
     });
     this.root = this.lcd;
