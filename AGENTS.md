@@ -15,7 +15,7 @@ The overview and the commands are in README.md, and the structure and the flow o
 - The pairs are `docs/en/` and `docs/ja/` for docs, `README.md` and `README.ja.md` for the README, `CONTRIBUTING.md` and `CONTRIBUTING.ja.md`, `SECURITY.md` and `SECURITY.ja.md`, and `CODE_OF_CONDUCT.md` and `CODE_OF_CONDUCT.ja.md`. When you touch a document that holds a Mermaid diagram, render it to check
 - CONTRIBUTING's "What is drawn", "The user guide as a source" and "Device integration" mirror "What is drawn", "Primary source" and "Relationship to the hardware" below, written for outside contributors
 - What has been decided not to build has its home in `docs/en/known-issues.md` and `docs/ja/known-issues.md`. Write it there when the decision is made
-- A closed decision, with what was rejected and what led to it, has its home under `docs/en/decisions/` and `docs/ja/decisions/`. The Japanese record keeps the English heading strings, so a heading names the same decision in both languages. The other documents say what the simulator is now
+- The documents say what the simulator is now. A closed decision, what was rejected, what led to it and what went wrong on the way are not written in this repository
 - The screen's state stays in the browser. To check from the factory state, use [Initialize All Memories] outside the screen (docs/en/architecture.md, "What survives a reload")
 - The main checkout is the operator's. Ask before each fast-forward of it; without that permission, check a merged commit in a detached worktree of `origin/main`
 - Merge when the operator says so and the checks are complete, with `gh pr merge --merge --match-head-commit <sha>`. The remote branch goes with the merge; what is left to clear is the worktree, the local branch and the main checkout's pull
@@ -55,7 +55,7 @@ The overview and the commands are in README.md, and the structure and the flow o
 - An icon is not chosen by pixel difference alone: compare what can be read of its shape (the number of teeth, the depth of a notch) by a measure of its own
 - Where a figure shows the shape of a curve, match the figure before taking the law of the sound
 - Write that a point was confirmed only where the sentence claims no more than the operator saw
-- Where the docs say a point was compared with the unit, they give the result and the model it was compared on, as in `(confirmed on a URX44V)`. The date, who compared it and the way it was compared are not written in the docs, the README or a decision record
+- Where the docs say a point was compared with the unit, they give the result and the model it was compared on, as in `(confirmed on a URX44V)`. The date, who compared it and the way it was compared are not written in the docs or the README
 
 ## Relationship to the hardware
 
