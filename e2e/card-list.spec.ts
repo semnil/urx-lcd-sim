@@ -7,19 +7,20 @@
 import { expect, test } from "@playwright/test";
 import { TOUR, button, lcd, reach } from "./tour";
 
-const LONG = "AUDIT20261203ABCDEFGHIJKLMNOPQ";
+const SHORT = "CARDLIST";
+const LONG = "CARDLISTABCDEFGHIJKLMNOPQRSTUV";
 
 test("a long name in SAVE/LOAD's list ends in an ellipsis, centred down its row", async ({ page }) => {
   await reach(page, TOUR.find((s) => s.id === "microsd.saveload")!);
   await button(page, "Save as", true).click();
   await lcd(page).locator(".title-field").focus();
-  await page.keyboard.type("AUDIT1203");
+  await page.keyboard.type(SHORT);
   await button(page, "OK", true).click();
   await button(page, "Edit", true).click();
-  await lcd(page).getByRole("option", { name: /AUDIT1203\.urxf/ }).click();
+  await lcd(page).getByRole("option", { name: `${SHORT}.urxf` }).click();
   await button(page, "Rename", true).click();
   await lcd(page).locator(".title-field").focus();
-  for (let i = 0; i < "AUDIT1203".length; i++) await page.keyboard.press("Backspace");
+  for (let i = 0; i < SHORT.length; i++) await page.keyboard.press("Backspace");
   await page.keyboard.type(LONG);
   await button(page, "OK", true).click();
 
