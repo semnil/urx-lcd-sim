@@ -281,8 +281,8 @@ scale.
 
 ## Accessibility
 
-The glass is a group named after the model (`role="group"`, named `URX44V LCD` and so on), not an application, so a
-screen reader's browse mode reads the words the glass prints, VERSION's rows among them, with the rest of the page.
+The glass is a group named after the model (`role="group"`, named `URX44V LCD` and so on), so a screen reader's
+browse mode reads the words the glass prints, VERSION's rows among them, with the rest of the page.
 
 The unit is a touch panel with no keyboard, but the simulator runs in a browser, so the touch
 targets can be reached with Tab and activated with Enter / Space, save the rotaries, scroll bars and title keys
