@@ -45,7 +45,7 @@ interface Column {
   name: string;
 }
 
-const col = (key: SafeKey, label: string): Column => ({ key, label, name: label.replace("-\n", "").replace("\n", " ") });
+const col = (key: SafeKey, label: string): Column => ({ key, label, name: label.replaceAll("-\n", "").replaceAll("\n", " ") });
 
 /** The Input tab's parameter columns, in the unit's order (confirmed on a URX44V). */
 const INPUT_COLUMNS: readonly Column[] = [
@@ -635,7 +635,7 @@ function othersTab(ctx: AppContext): HTMLElement {
           return el("button", {
             class: `safe-other${on ? " is-on" : ""}`,
             text: b.label,
-            attrs: { "aria-label": `${group.band} ${b.label.replace("\n", " ")}`, "aria-pressed": String(on) },
+            attrs: { "aria-label": `${group.band} ${b.label.replaceAll("\n", " ")}`, "aria-pressed": String(on) },
             onTap: writing(otherPath(b.key), () => void ctx.store.set(otherPath(b.key), !on)),
           });
         }),

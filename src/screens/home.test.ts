@@ -1203,7 +1203,7 @@ describe("the menus that change with the model", () => {
       const row = want[id];
       const shell = await mount(id);
       const names = (selector: string): string[] =>
-        [...shell.root.querySelectorAll(selector)].map((n) => accessibleName(n).replace("\n", " "));
+        [...shell.root.querySelectorAll(selector)].map((n) => accessibleName(n).replaceAll("\n", " "));
       expect(names(".toolbar-icons .icon-btn"), "HOME's icons").toEqual(row.icons);
 
       shell.ctx.nav.openTop({ id: "setup" });
@@ -1212,7 +1212,7 @@ describe("the menus that change with the model", () => {
       // A screen reader is handed the slash as its word.
       expect(names(".menu-btn").includes("Date slash Time"), "SETUP's Date/Time").toBe(row.dateTime);
       // The URX22 leaves Date/Time's place empty, and Software Integration stays at the end of its row.
-      expect([...shell.root.querySelectorAll(".setup-menu > *")].map((n) => (n.textContent ?? "").replace("\n", " ")), "SETUP's places").toEqual([
+      expect([...shell.root.querySelectorAll(".setup-menu > *")].map((n) => (n.textContent ?? "").replaceAll("\n", " ")), "SETUP's places").toEqual([
         "User Defined Knobs", "", "", "Sampling Frequency", "Output Patch", "Peripheral", "Power Management", row.dateTime ? "Date/Time" : "",
         "Software Integration",
       ]);
@@ -3809,9 +3809,9 @@ describe("the oscillator's Assign tab", () => {
     await shell.ctx.store.set("ui.oscTab", "Assign");
     await flush();
     const target = (label: string): HTMLElement | undefined =>
-      [...shell.root.querySelectorAll<HTMLElement>(".osc-target")].find((b) => (b.textContent ?? "").replace("\n", " ") === label);
+      [...shell.root.querySelectorAll<HTMLElement>(".osc-target")].find((b) => (b.textContent ?? "").replaceAll("\n", " ") === label);
     const lit = (): string[] =>
-      [...shell.root.querySelectorAll(".osc-target.is-on")].map((b) => (b.textContent ?? "").replace("\n", " "));
+      [...shell.root.querySelectorAll(".osc-target.is-on")].map((b) => (b.textContent ?? "").replaceAll("\n", " "));
     const assigned = (): string[] => OSC_TARGETS.filter((t) => shell.ctx.store.bool(`osc.assign.${t.id}`, t.shipped)).map((t) => t.id);
     expect(lit(), "as the unit ships").toEqual(["STEREO L", "STEREO R"]);
     target("MIX 2 R")?.click();
@@ -6109,7 +6109,7 @@ describe("the MONITOR Setting toggles", () => {
     const cue = [...shell.root.querySelectorAll<HTMLElement>(".mon-cue")];
     const mono = [...shell.root.querySelectorAll<HTMLElement>(".mon-mono")];
     expect([cue.length, mono.length]).toEqual([2, 2]);
-    for (const b of [...cue, ...mono]) expect(b.classList.contains("mon-btn"), (b.textContent ?? "").replace("\n", " ")).toBe(true);
+    for (const b of [...cue, ...mono]) expect(b.classList.contains("mon-btn"), (b.textContent ?? "").replaceAll("\n", " ")).toBe(true);
     expect(cue.map((b) => b.classList.contains("is-on")), "the off one takes the pale face").toEqual([true, false]);
     expect(mono.map((b) => b.classList.contains("is-on")), "and MONO follows its own bus").toEqual([false, true]);
   });

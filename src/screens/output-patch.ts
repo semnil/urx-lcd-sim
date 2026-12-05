@@ -55,7 +55,7 @@ export function patchSourceSheet(ctx: AppContext, caption: string, path: string,
     label: `${caption} output source`,
     build: (close) => {
       const pick = (label: string): void => {
-        void ctx.store.set(path, label.replace("\n", " "));
+        void ctx.store.set(path, label.replaceAll("\n", " "));
         close();
         ctx.repaint();
       };
@@ -64,7 +64,7 @@ export function patchSourceSheet(ctx: AppContext, caption: string, path: string,
           row.map((label) =>
             label === null
               ? null
-              : toggle(label, label.replace("\n", " ") === current, writing(path, () => pick(label)), "source-btn"),
+              : toggle(label, label.replaceAll("\n", " ") === current, writing(path, () => pick(label)), "source-btn"),
           ),
         ),
       );
