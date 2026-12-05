@@ -573,4 +573,55 @@ describe("the EQ screen's readout bar", () => {
     await flush();
     expect(back, "up 6px, then back to 5px").toEqual([0.67, 0.7]);
   });
+
+  /** Open a strip's EQ screen on `band`, with `values` set first, and turn that band's Q cell. */
+  async function eqQ(strip: string, band: string, box: string, values: Record<string, string | number> = {}) {
+    const model = unitById("URX44V");
+    const store = new DeviceStore();
+    await store.attach(new SimTransport(factoryState(model)));
+    for (const [path, value] of Object.entries({ "ui.eqBand": band, ...values })) await store.set(path, value);
+    const shell = new Shell(buildRegistry(), store, model, [{ id: "channel-view", strip }, { id: "ch.eq", strip }]);
+    await flush();
+    const q = (): HTMLElement | undefined =>
+      [...shell.root.querySelectorAll<HTMLElement>(".knob-cell")].find((c) => c.querySelector(".knob-cell-label")?.textContent === `${box} Q`);
+    const read = (): string => q()?.querySelector(".knob-cell-value")?.textContent ?? "";
+    const turn = async (key: string, times = 1): Promise<string[]> => {
+      const seen: string[] = [];
+      for (let i = 0; i < times; i++) {
+        q()?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+        await flush();
+        seen.push(read());
+      }
+      return seen;
+    };
+    return { read, turn };
+  }
+
+  // Every band on a Bell and every bus's EQ takes the same stops the same way (confirmed on a URX44V: CH 1's LOW and
+  // HIGH taken to Bell, and the L-MID of MIX 1 and of STEREO, from 0.71 to 0.67 a detent to the right and back to
+  // 0.71 a detent to the left).
+  it.each([
+    ["ch1", "low", "LOW"],
+    ["ch1", "high", "HIGH"],
+    ["bus.mix1", "lowMid", "L-MID"],
+    ["bus.stereo", "lowMid", "L-MID"],
+  ])("turns %s's %s Q a stop down to the right and back to the left", async (strip, band, box) => {
+    const { read, turn } = await eqQ(strip, band, box, { [`ch.${strip}.eq.${band}.shape`]: "Bell" });
+    expect(read()).toBe("0.71");
+    expect([...(await turn("ArrowRight")), ...(await turn("ArrowLeft"))]).toEqual(["0.67", "0.71"]);
+  });
+
+  // The table's ends are 0.50 and 16.00, and the knob stops at them (confirmed on a URX44V: CH 1's H-MID Q stayed at
+  // 0.50 a detent to the right, and read 0.53 and 0.56 a detent at a time to the left; from 16.00 it read 15.10,
+  // 14.25 and 13.45 a detent at a time to the right).
+  it.each([
+    [0.5, "ArrowRight", 1, ["0.50"]],
+    [0.5, "ArrowLeft", 2, ["0.53", "0.56"]],
+    [16, "ArrowLeft", 1, ["16.00"]],
+    [16, "ArrowRight", 3, ["15.10", "14.25", "13.45"]],
+  ])("turns H-MID's Q from %s with %s %s time(s)", async (from, key, times, reads) => {
+    const { read, turn } = await eqQ("ch1", "highMid", "H-MID", { "ch.ch1.eq.highMid.q": from });
+    expect(read()).toBe(from.toFixed(2));
+    expect(await turn(key, times)).toEqual(reads);
+  });
 });

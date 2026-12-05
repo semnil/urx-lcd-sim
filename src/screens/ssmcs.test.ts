@@ -391,6 +391,28 @@ describe("the compressor the strip runs", () => {
     expect(await ends("Mid Q")).toEqual(["0.5", "0.5", "16", "16"]);
   });
 
+  // The strip's two Qs go up to the right, the other way from a four-band EQ's, a twelfth of an octave a detent
+  // (confirmed on a URX44V: CH 2's Mid Q from 1.59 to 1.68 and SC-Q from 0.75 to 0.79 a detent to the right, and
+  // back a detent to the left).
+  it.each([
+    ["ch.ssmcs.eq", "Mid Q", "ch.ch1.ssmcs.eq.mid.q", 1.59, ["1.68", "1.59"]],
+    ["ch.ssmcs.sc", "SC-Q", "ch.ch1.ssmcs.sc.q", 0.75, ["0.79", "0.75"]],
+  ])("turns %s's %s a stop up to the right and back to the left", async (id, label, path, from, reads) => {
+    const shell = await strip(id);
+    await shell.ctx.store.set(path, from);
+    await flush();
+    const cell = (): HTMLElement | undefined =>
+      [...shell.root.querySelectorAll<HTMLElement>(".knob-cell")].find((c) => c.querySelector(".knob-cell-label")?.textContent === label);
+    const seen: string[] = [];
+    for (const key of ["ArrowRight", "ArrowLeft"]) {
+      cell()?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+      await flush();
+      seen.push(cell()?.getAttribute("aria-valuetext") ?? "");
+    }
+    expect(cell(), "the cell").toBeDefined();
+    expect(seen).toEqual(reads);
+  });
+
   it("offers Soft, Medium and Hard, and bends the curve over and under the corner as far as each reaches", async () => {
     const shell = await strip("ch.ssmcs.comp");
     const pulldown = (): HTMLElement | null => shell.root.querySelector<HTMLElement>(".ssmcs-knee .pulldown");
