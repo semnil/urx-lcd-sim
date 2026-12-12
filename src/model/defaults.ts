@@ -133,6 +133,17 @@ export function compEqBankDefaults(): readonly [string, ParamValue][] {
     ["comp.autoMakeup", COMP_DEFAULTS.autoMakeup],
     ["comp.oneKnob.on", false],
     ["comp.oneKnob.level", 0],
+    ...eqBankDefaults(),
+  ];
+  return out;
+}
+
+/**
+ * The four-band EQ and the EQ 1-knob as the unit holds them at the factory: the
+ * EQ half of the COMP -> EQ bank, and what a bus's EQ Type switch loads.
+ */
+export function eqBankDefaults(): readonly [string, ParamValue][] {
+  const out: [string, ParamValue][] = [
     ["eq.on", true],
     ["eq.oneKnob.on", false],
     ["eq.oneKnob.type", "Intensity"],

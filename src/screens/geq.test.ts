@@ -3,7 +3,8 @@ import type { Route } from "../app/navigator";
 import { Shell } from "../app/shell";
 import { DeviceStore } from "../device/store";
 import { SimTransport } from "../device/sim-transport";
-import { factoryState } from "../model/defaults";
+import type { ParamValue } from "../device/path";
+import { eqBankDefaults, factoryState } from "../model/defaults";
 import { GEQ_BANDS, geqBandPath } from "../model/geq";
 import { findStrip } from "../model/types";
 import { unitById } from "../model/units";
@@ -58,15 +59,58 @@ describe("the EQ Type", () => {
     expect([s.str(`ch.${id}.eqType`, ""), s.bool(`ch.${id}.eq.on`, false), s.str(`ch.${id}.geq.link`, "")]).toEqual(["Flex12GEQ", true, link]);
   });
 
-  it("changes nothing else when it goes back to 4band PEQ", async () => {
+  it.each([
+    ["bus.stereo", "Flex12GEQ"],
+    ["bus.stereo", "4band PEQ"],
+    ["bus.mix1", "Flex12GEQ"],
+    ["bus.mix1", "4band PEQ"],
+  ] as const)("switched to %s's %s, turns the EQ and both [GEQ] on and puts the 4band PEQ and EQ 1-knob back", async (id, type) => {
     const shell = await mount();
     const s = shell.ctx.store;
-    setEqType(shell.ctx, strip(shell, "bus.mix1"), "Flex12GEQ");
-    await s.set("ch.bus.mix1.eq.on", false);
-    await s.set("ch.bus.mix1.geq.link", "R>L");
+    const b = `ch.${id}`;
+    if (type === "4band PEQ") setEqType(shell.ctx, strip(shell, id), "Flex12GEQ");
+    await flush();
+    const factory = eqBankDefaults().filter(([p]) => p !== "eq.on" && p !== "eq.oneKnob.on");
+    const tuned: [string, ParamValue][] = [
+      ["eq.on", false],
+      ["geq.l.on", false],
+      ["geq.r.on", false],
+      ["eq.oneKnob.type", "Loudness"],
+      ["eq.oneKnob.level", 40],
+      ["eq.low.gain", 3],
+      ["eq.low.shape", "Bell"],
+      ["eq.lowMid.freq", 2000],
+      ["eq.highMid.q", 2],
+      ["eq.high.on", false],
+      ["eq.oneKnob.base.low", 3],
+      ...(id === "bus.mix1" ? ([["geq.link", "L>R"]] as [string, ParamValue][]) : []),
+    ];
+    for (const [p, v] of tuned) await s.set(`${b}.${p}`, v);
+    setEqType(shell.ctx, strip(shell, id), type);
+    await flush();
+    const read = (p: string): ParamValue => s.get(`${b}.${p}`, "absent");
+    expect(read("eqType")).toBe(type);
+    expect(["eq.on", "geq.l.on", "geq.r.on", "geq.link", "eq.oneKnob.base.low"].map(read)).toEqual([true, true, true, "Off", 0]);
+    expect(factory.map(([p]) => [p, read(p)])).toEqual(factory);
+  });
+
+  it("turns the EQ 1-knob off when it goes to Flex12GEQ", async () => {
+    const shell = await mount();
+    const s = shell.ctx.store;
+    await s.set("ch.bus.stereo.eq.oneKnob.on", true);
+    setEqType(shell.ctx, strip(shell, "bus.stereo"), "Flex12GEQ");
+    await flush();
+    expect(s.bool("ch.bus.stereo.eq.oneKnob.on", true)).toBe(false);
+  });
+
+  it("changes nothing when the bus already runs the type", async () => {
+    const shell = await mount();
+    const s = shell.ctx.store;
+    await s.set("ch.bus.mix1.eq.low.gain", 3);
+    await s.set("ch.bus.mix1.geq.l.on", false);
     setEqType(shell.ctx, strip(shell, "bus.mix1"), "4band PEQ");
     await flush();
-    expect([s.str("ch.bus.mix1.eqType", ""), s.bool("ch.bus.mix1.eq.on", true), s.str("ch.bus.mix1.geq.link", "")]).toEqual(["4band PEQ", false, "R>L"]);
+    expect([s.num("ch.bus.mix1.eq.low.gain", 0), s.bool("ch.bus.mix1.geq.l.on", true)]).toEqual([3, false]);
   });
 });
 
