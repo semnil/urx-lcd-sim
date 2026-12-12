@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Shell } from "./app/shell";
 import type { Route } from "./app/navigator";
 import { SimTransport } from "./device/sim-transport";
+import type { ParamPath, ParamValue } from "./device/path";
 import { DeviceStore, type WriteFailure } from "./device/store";
 import type { Unit, UnitActions, UnitOp } from "./device/unit";
 import { computerClock, emulatedActions, refusedActions } from "./device/unit";
@@ -163,6 +164,36 @@ describe("the embedded glass", () => {
     const { sim } = await mount(simulated({ params }));
     sim.dispose();
     expect(close).toHaveBeenCalledOnce();
+  });
+});
+
+/** A unit whose selection moves to `strip` while the glass is reading its values. */
+class SelectingWhileRead extends SimTransport {
+  constructor(private readonly strip: string) {
+    super(factoryState(unitById("URX44V")));
+  }
+
+  override async snapshot(): Promise<Map<ParamPath, ParamValue>> {
+    const read = await super.snapshot();
+    this.inject("ui.selectedStrip", this.strip);
+    return read;
+  }
+}
+
+describe("a selection the unit makes while the glass reads its values", () => {
+  it.each([
+    ["fx2", "input", 2],
+    ["bus.stereo", "output", 0],
+    ["ch3", "input", 0],
+  ] as const)("turns HOME to the bank that holds %s", async (strip, side, bank) => {
+    const { sim } = await mount(simulated({ params: new SelectingWhileRead(strip) }));
+    expect(sim.store.str("ui.selectedStrip", "")).toBe(strip);
+    expect([sim.store.str("ui.bankSide", ""), sim.store.num("ui.bank", 0)]).toEqual([side, bank]);
+  });
+
+  it("leaves HOME on its bank when the unit moves nothing while the values are read", async () => {
+    const { sim } = await mount();
+    expect([sim.store.str("ui.bankSide", ""), sim.store.num("ui.bank", 0)]).toEqual(["input", 0]);
   });
 });
 

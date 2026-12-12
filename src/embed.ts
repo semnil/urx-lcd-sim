@@ -24,6 +24,7 @@ import { buildRegistry } from "./screens";
 import { startDateTimeClock } from "./screens/date-time";
 import { startMeterTicker } from "./screens/meters";
 import { startRecorderClock } from "./screens/recording";
+import { followSelected, noteUnitSelection } from "./screens/selection-follow";
 import { GLASS_ROOT } from "./ui/widgets";
 import { buildPanel } from "./ui/panel";
 import type { SimLock } from "./ui/locks";
@@ -113,9 +114,12 @@ export async function mountSim(host: HTMLElement, options: EmbedOptions): Promis
   const releaseStyle = holdStylesheet(sheets);
   const model = unitById(options.model);
   const store = new DeviceStore();
+  // A selection the unit makes while its values are read lands before the Shell follows one.
+  const selectionMoved = noteUnitSelection(store);
   try {
     await store.attach(options.unit.params);
   } catch (err) {
+    selectionMoved();
     releaseStyle();
     throw err;
   }
@@ -128,6 +132,7 @@ export async function mountSim(host: HTMLElement, options: EmbedOptions): Promis
     ...(options.locks ? { locks: options.locks } : {}),
     ...(options.insertValuesFromPage ? { insertValuesFromPage: true } : {}),
   });
+  if (selectionMoved()) followSelected(shell.ctx);
   const root = document.createElement("div");
   root.className = ROOT_CLASS;
   const shadow = root.attachShadow({ mode: "open" });
