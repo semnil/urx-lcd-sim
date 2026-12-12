@@ -85,7 +85,10 @@ the unit is asynchronous, which is why the values are held twice.
   a write still awaiting it shows (a redraw is asked for then). A move announced while a write is yet
   to go out is heard only once a refusal puts it on screen; a value announced again is no move, and a
   move is heard once, however often a refusal puts the same value back. SCENE LIST follows its
-  selection by it.
+  selection by it, and so does the selected strip (`src/screens/selection-follow.ts`): every channel
+  screen on the stack comes onto the strip the unit selected, a screen with no strip staying where it
+  is, and HOME turns to the side and the bank that hold it, a selection the unit makes while an embedded glass
+  reads its values included. A strip selected on the glass moves neither.
 - **The writes one edit carries with it** — `DeviceStore` holds a single write rule, handed to it by
   the Shell at start-up and made of the following: `src/screens/stereo-link.ts` carries an edit on one channel
   of a stereo-linked pair onto the other, and `src/screens/date-time.ts` brings the DATE / TIME

@@ -80,6 +80,38 @@ describe("Navigator", () => {
     expect(nav.current, "HOME carries no strip").toEqual({ id: "home" });
   });
 
+  it("follows a strip with every channel screen on the stack, and leaves a screen with no strip on top", () => {
+    const nav = new Navigator();
+    const listener = vi.fn();
+    nav.push({ id: "channel-view", strip: "ch1" });
+    nav.push({ id: "ch.gate", strip: "ch1" });
+    nav.push({ id: "setup" });
+    nav.onChange(listener);
+
+    nav.followStrip("ch3");
+
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect([nav.current, nav.depth]).toEqual([{ id: "setup" }, 4]);
+    nav.back();
+    expect(nav.current).toEqual({ id: "ch.gate", strip: "ch3" });
+    nav.back();
+    expect(nav.current).toEqual({ id: "channel-view", strip: "ch3" });
+  });
+
+  it("does not move a stack with no channel screen, or one already on the strip", () => {
+    const nav = new Navigator();
+    const listener = vi.fn();
+    nav.onChange(listener);
+    nav.followStrip("ch3");
+    nav.push({ id: "channel-view", strip: "ch3" });
+    listener.mockClear();
+
+    nav.followStrip("ch3");
+
+    expect(listener).not.toHaveBeenCalled();
+    expect([nav.current, nav.depth]).toEqual([{ id: "channel-view", strip: "ch3" }, 2]);
+  });
+
   it("notifies once per move", () => {
     const nav = new Navigator();
     const listener = vi.fn();

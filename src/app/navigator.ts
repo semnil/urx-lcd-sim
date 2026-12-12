@@ -82,6 +82,18 @@ export class Navigator {
     this.emit("replace");
   }
 
+  /**
+   * Put every channel screen on the stack onto `strip` — what a selection the
+   * unit makes elsewhere does to the screens showing the one it left. A screen
+   * with no strip stays as it is, and a stack with no channel screen does not
+   * move.
+   */
+  followStrip(strip: string): void {
+    if (!this.stack.some((route) => route.strip !== undefined && route.strip !== strip)) return;
+    this.stack = this.stack.map((route) => (route.strip !== undefined ? { ...route, strip } : route));
+    this.emit("replace");
+  }
+
   /** The toolbar's back arrow. Never empties the stack. */
   back(): void {
     if (!this.canGoBack) return;
