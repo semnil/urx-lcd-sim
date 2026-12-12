@@ -5,6 +5,8 @@ import type { AppContext } from "../app/context";
 import type { DeviceStore, WriteRule } from "../device/store";
 import type { Strip } from "../model/types";
 import { allStrips } from "../model/types";
+import { EQ_BAND_KEYS } from "../model/channel-eq";
+import { eqBankDefaults } from "../model/defaults";
 import {
   EQ_TYPES,
   EQ_TYPE_SHIPPED,
@@ -17,6 +19,7 @@ import {
   geqClamp,
   geqLimitPath,
   geqLinkPath,
+  geqOnPath,
   geqOverRate,
   type EqType,
   type GeqSide,
@@ -47,17 +50,21 @@ export function runsGeq(ctx: GeqCtx, strip: Strip): boolean {
 const linked = (ctx: GeqCtx, strip: Strip): boolean => ctx.store.str(geqLinkPath(base(strip)), "Off") !== "Off";
 
 /**
- * [EQ Type], as one operation of the store. Switching to Flex12GEQ turns the
- * bus's EQ on and, on a MIX, the GEQ Link off; switching back to 4band PEQ
- * changes nothing else.
+ * [EQ Type], as one operation of the store. Switching either way turns the bus's
+ * EQ and both sides' [GEQ] on, flattens the curve the EQ 1-knob works from, puts
+ * the 4band PEQ and the EQ 1-knob's type and level back to their factory values
+ * and, on a MIX, turns the GEQ Link off; switching to Flex12GEQ also turns the
+ * EQ 1-knob off.
  */
 export function setEqType(ctx: GeqCtx, strip: Strip, type: EqType): void {
   const b = base(strip);
   if (eqTypeOf(ctx, strip) === type) return;
   ctx.store.operation(() => {
     void ctx.store.set(eqTypePath(b), type);
-    if (type !== "Flex12GEQ") return;
-    void ctx.store.set(`${b}.eq.on`, true);
+    if (type === "Flex12GEQ") void ctx.store.set(`${b}.eq.oneKnob.on`, false);
+    for (const [path, value] of eqBankDefaults()) if (path !== "eq.oneKnob.on") void ctx.store.set(`${b}.${path}`, value);
+    for (const band of EQ_BAND_KEYS) void ctx.store.set(`${b}.eq.oneKnob.base.${band}`, 0);
+    for (const side of GEQ_SIDES) void ctx.store.set(geqOnPath(b, side), true);
     if (strip.kind === "mix") void ctx.store.set(geqLinkPath(b), "Off");
   });
 }
