@@ -1,7 +1,7 @@
 // Which screens carry the submenu, what stands where in it, and what lights its
 // [Paste] buttons: the readings on a URX44V that `submenu.ts` carries.
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Shell } from "../app/shell";
 import { DeviceStore } from "../device/store";
 import { SimTransport } from "../device/sim-transport";
@@ -316,6 +316,33 @@ describe("the submenu's buttons", () => {
     await press(shell, "CH Copy");
     await at(shell, "channel-view", "bus.mix2");
     await expect(press(shell, "CH Paste", "Incoming Sends")).rejects.toThrow();
+  });
+
+  it.each([undefined, "Incoming Sends"])("a MIX bus's CH Paste (%s) sends the EQ Type ahead of the EQ", async (sub) => {
+    const shell = await mount();
+    const { store } = shell.ctx;
+    await store.set("ch.bus.mix1.eq.low.gain", 3);
+    await store.set("ch.bus.mix1.eq.oneKnob.level", 30);
+    await store.set("ch.bus.mix2.eqType", "Flex12GEQ");
+    await at(shell, "channel-view", "bus.mix1");
+    await press(shell, "CH Copy", sub);
+    await at(shell, "channel-view", "bus.mix2");
+    const sent: string[] = [];
+    const original = SimTransport.prototype.write;
+    const write = vi.spyOn(SimTransport.prototype, "write").mockImplementation(function (this: SimTransport, path, value, onSent) {
+      sent.push(path);
+      return original.call(this, path, value, onSent);
+    });
+    try {
+      await press(shell, "CH Paste", sub);
+    } finally {
+      write.mockRestore();
+    }
+    const type = sent.indexOf("ch.bus.mix2.eqType");
+    expect(type, "the paste sends the EQ Type").toBeGreaterThanOrEqual(0);
+    for (const path of ["ch.bus.mix2.eq.low.gain", "ch.bus.mix2.eq.oneKnob.level"])
+      expect(sent.indexOf(path), `${path} after the EQ Type`).toBeGreaterThan(type);
+    expect([store.num("ch.bus.mix2.eq.low.gain"), store.num("ch.bus.mix2.eq.oneKnob.level")]).toEqual([3, 30]);
   });
 
   it("Gain Flat asks first and on [OK] sets the gains to 0 dB", async () => {
