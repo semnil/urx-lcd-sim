@@ -999,8 +999,9 @@ M-H Xover on its second row (Release is not there). A band's page reads Threshol
 Release, with that band's own Gain at the left of its second row. Every page frames the value it sets out in
 a box: Out Gain on the first, Attack on a band's.
 
-Switching 1-knob on hands the bands, Release, L-M Xover and M-H Xover to the unit: the boxes keep their
-readings and take no touch, [Bypass] leaves the page, and the knob strip carries its Level alone. The grips
+Switching 1-knob on from off puts each band's Attack and [Bypass], the Release, the two Xovers and Out Gain
+back to the effect's own values and the Level at 0 (confirmed on a URX44V). Switching 1-knob on hands the
+bands, Release, L-M Xover and M-H Xover to the unit: the boxes keep showing their readings and take no touch, [Bypass] leaves the page, and the knob strip carries its Level alone. The grips
 on the plot go to half-size rings without letters, drawn in a thin pale line, their face and the curve's fill
 a faint magenta and the curve's line magenta, as the EQ's do under its own knob. The channel's own COMP
 draws G, T and R the same way while its 1-knob is on. A grip, its rim included, stays inside the plot's

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Shell } from "../app/shell";
 import { DeviceStore } from "../device/store";
 import { SimTransport } from "../device/sim-transport";
@@ -444,17 +444,72 @@ describe("the EQ 1-knob's chain", () => {
     expect(switches(), "Vocal takes the other three on").toEqual([false, true, true, true]);
   });
 
-  it("leaves the COMP 1-knob writing its own switch alone", async () => {
+  it("leaves the EQ 1-knob alone when COMP's 1-knob is switched on", async () => {
     const { shell, store } = await mount();
-    await store.set("ch.ch1.comp.oneKnob.level", 30);
+    await store.set("ch.ch1.eq.oneKnob.type", "Loudness");
+    await store.set("ch.ch1.eq.oneKnob.level", 40);
     await open(shell, "channel-view", "ch1");
     await open(shell, "ch.comp", "ch1");
     shell.root.querySelector<HTMLElement>(".oneknob")?.click();
     await flush();
-    expect([store.bool("ch.ch1.comp.oneKnob.on", false), store.num("ch.ch1.comp.oneKnob.level", -1)]).toEqual([
-      true,
-      30,
+    expect([
+      store.bool("ch.ch1.comp.oneKnob.on", false),
+      store.bool("ch.ch1.eq.oneKnob.on", true),
+      store.str("ch.ch1.eq.oneKnob.type", ""),
+      store.num("ch.ch1.eq.oneKnob.level", -1),
+    ]).toEqual([true, false, "Loudness", 40]);
+  });
+});
+
+// The unit, switching COMP's 1-knob on from off, puts Attack at 24.87 ms, Release at 295.5 ms, Auto Makeup off and
+// the level at 0, whatever they held (URX44V); switched off, it moves nothing else.
+describe("COMP's 1-knob switch", () => {
+  const comp = "ch.ch1.comp";
+  const mounted = async (held: [string, number | boolean][]): Promise<Mounted> => {
+    const m = await mount();
+    for (const [path, value] of held) await m.store.set(`${comp}.${path}`, value);
+    await open(m.shell, "channel-view", "ch1");
+    await open(m.shell, "ch.comp", "ch1");
+    return m;
+  };
+  const press = async (shell: Shell): Promise<void> => {
+    shell.root.querySelector<HTMLElement>(".oneknob")?.click();
+    await flush();
+  };
+  const read = (store: DeviceStore): unknown[] =>
+    ["oneKnob.on", "attack", "release", "autoMakeup", "oneKnob.level"].map((p) => store.get(`${comp}.${p}`, "absent"));
+
+  it("switched on from off, takes Attack, Release, Auto Makeup and the level to the knob's, the level after the switch", async () => {
+    const { shell, store } = await mounted([
+      ["attack", 10],
+      ["release", 100],
+      ["autoMakeup", true],
+      ["oneKnob.level", 30],
     ]);
+    const sent = vi.spyOn(SimTransport.prototype, "write");
+    await press(shell);
+    expect(read(store)).toEqual([true, 24.87, 295.5, false, 0]);
+    expect(sent.mock.calls.map(([path]) => String(path).slice(comp.length + 1))).toEqual([
+      "attack",
+      "release",
+      "autoMakeup",
+      "oneKnob.on",
+      "oneKnob.level",
+    ]);
+  });
+
+  it("switched off, moves nothing but the switch", async () => {
+    const { shell, store } = await mounted([
+      ["oneKnob.on", true],
+      ["attack", 10],
+      ["release", 100],
+      ["autoMakeup", true],
+      ["oneKnob.level", 30],
+    ]);
+    const sent = vi.spyOn(SimTransport.prototype, "write");
+    await press(shell);
+    expect(read(store)).toEqual([false, 10, 100, true, 30]);
+    expect(sent.mock.calls.map(([path]) => path)).toEqual([`${comp}.oneKnob.on`]);
   });
 });
 

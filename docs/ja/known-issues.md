@@ -33,9 +33,11 @@
 - **Clip Safe の下げ始め。** 実機は、手を叩いてクリップさせたとき、最後のクリップからではなく、大きな音が
   終わってから 0.5〜1.5 秒で入力を下げ始めた (URX44V で
   実機確認)。このシミュレーターはクリップを読み取った直後から下げる。
-- **M.B.Comp の 1-knob は行を預かるだけ。** 入にすると帯域の Threshold / Ratio / Gain / Attack と
-  Release と 2 つの Xover と Out Gain は、実機と同じく読みだけを残して操作を受けず ([Bypass] は
-  ページから消える)。ただし 1-knob Level に合わせて値を計算し直さない。
+- **M.B.Comp の 1-knob は行を預かるだけ。** 切から入にすると、帯域ごとの Attack と [Bypass]、Release、
+  2 つの Xover、Out Gain をエフェクトの初めの値に戻し、1-knob Level を 0 にする (URX44V で実機確認)。
+  入のあいだ、帯域の Threshold / Ratio / Gain / Attack と Release と 2 つの Xover と Out Gain は、実機と
+  同じく読みだけを残して操作を受けず ([Bypass] はページから消える)。ただし 1-knob Level に合わせて
+  値を計算し直さない。
 - **SSMCS の Morphing と Sweet Spot Data は自分の値だけを動かす。** 実機はどちらを動かしても
   ストリップの連続値 (コンプの Attack / Release / Ratio / Knee、サイドチェーンの Q / Freq. /
   Gain、EQ 3 バンドの Freq. / Gain と MID の Q、Out Gain) を計算し直すが、その計算の中身は
@@ -57,9 +59,11 @@
   設定ファイル 1 件分の空きが無いカードへの新しい名前の [Save as] と、そこにある設定ファイルへの上書きで実機が何をするかも、
   実機で確かめていない。このシミュレーターは何も出さずに新しい設定ファイルを書かず、カードにある設定ファイルへの上書きは書く。
 - **COMP の 1-knob も行を預かるだけ。** 実機は入にすると Threshold を 0 dB、Ratio を 1.00:1、Gain を 0 dB、
-  Attack を 24.87 ms、Release を 295.5 ms、Knee を Medium、Level を 0 にし、入のあいだ Level から
-  Threshold / Ratio / Gain を計算し直す。Knee・Attack・Release は Level に従わない (URX44V で実機確認)。
-  その計算の中身は分かっていない。このシミュレーターは実機と同じく他の行を操作させないが、値は動かさない。
+  Attack を 24.87 ms、Release を 295.5 ms、Knee を Medium、Auto Makeup を切、Level を 0 にし、入のあいだ
+  Level から Threshold / Ratio / Gain を計算し直す。Knee・Attack・Release は Level に従わない (URX44V で
+  実機確認)。その計算の中身は分かっていない。このシミュレーターは実機と同じく他の行を操作させない。
+  切から入にすると、Attack・Release・Auto Makeup・Level は実機と同じ値にし、Threshold・Ratio・Gain・Knee
+  はそのままにする。
 - **1-knob EQ の Intensity の 0.1 dB。** 実機は 1-knob を入れたときのゲインに Level / 50 を掛けて 0.1 dB に揃えるが、
   一部の基準と Level の組でそれより 0.1 dB 高い値を出す (基準 +12.3 dB の Level 1・14・27・38% で 0.3 / 3.5 / 6.7 / 9.4 dB。
   読む時刻にも Level を動かす向きにもよらない。URX44V で実機確認)。どの組で起きるかの規則は分かっていないので、

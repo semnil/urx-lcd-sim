@@ -12,6 +12,7 @@ import { blockReduction, meterLevels, readGrSpec, setMeterSource } from "./meter
 import { buildRegistry } from "./index";
 import { spoken } from "../ui/spoken";
 import { readBack } from "../style/css-read";
+import { MBC_ONE_KNOB_RESET, effectParams } from "../model/effects";
 
 // Taking an effect, setting it, and the states the unit will not let a channel
 // reach: an effect the sampling frequency is too high for, an effect another
@@ -1000,6 +1001,60 @@ describe("the screen an effect is set on", () => {
     expect(outGain.length).toBe(1);
     expect(outGain[0]!.getAttribute("aria-disabled"), "held by the unit").toBe("true");
     expect(knobLabels(shell)).toEqual(["1-knob Level", "", "", ""]);
+  });
+
+  // The unit, switching M.B.Comp's 1-knob on from off, puts each band's Attack and [Bypass], the Release, the two
+  // Xovers and Out Gain back to the type's own values and the Level at 0 (URX44V); switched off, it moves nothing
+  // else.
+  it("switched on from off, puts back the rows the unit resets and the Level at 0, the Level after the switch", async () => {
+    const shell = await openParams("bus.stereo", "M.B.Comp");
+    const s = shell.ctx.store;
+    const b = "ch.bus.stereo.insFx";
+    const tuned: [string, number | boolean][] = [
+      ["oneKnobLevel", 30],
+      ["lowAttack", 50],
+      ["lowBypass", true],
+      ["midAttack", 60],
+      ["midBypass", true],
+      ["highAttack", 40],
+      ["highBypass", true],
+      ["release", 200],
+      ["xoverLowMid", 200],
+      ["xoverMidHigh", 5000],
+      ["outGain", -3],
+      ["lowThreshold", -30],
+    ];
+    for (const [key, value] of tuned) await s.set(`${b}.${key}`, value);
+    await flush();
+    const sent = vi.spyOn(SimTransport.prototype, "write");
+    await click(shell, ".oneknob");
+    const own = new Map(effectParams("M.B.Comp").map((p) => [p.key, p.fallback] as const));
+    expect(MBC_ONE_KNOB_RESET.map((key) => [key, s.get(`${b}.${key}`, "absent")])).toEqual(
+      MBC_ONE_KNOB_RESET.map((key) => [key, own.get(key)]),
+    );
+    expect([s.get(`${b}.oneKnobOn`, "absent"), s.get(`${b}.oneKnobLevel`, "absent"), s.get(`${b}.lowThreshold`, "absent")]).toEqual([
+      true,
+      0,
+      -30,
+    ]);
+    expect(sent.mock.calls.map(([path]) => String(path).slice(b.length + 1))).toEqual([
+      ...MBC_ONE_KNOB_RESET,
+      "oneKnobOn",
+      "oneKnobLevel",
+    ]);
+  });
+
+  it("switched off, moves nothing of M.B.Comp's but the switch", async () => {
+    const shell = await openParams("bus.stereo", "M.B.Comp");
+    const s = shell.ctx.store;
+    const b = "ch.bus.stereo.insFx";
+    await s.set(`${b}.oneKnobOn`, true);
+    await s.set(`${b}.oneKnobLevel`, 30);
+    await flush();
+    const sent = vi.spyOn(SimTransport.prototype, "write");
+    await click(shell, ".oneknob");
+    expect([s.get(`${b}.oneKnobOn`, "absent"), s.get(`${b}.oneKnobLevel`, "absent")]).toEqual([false, 30]);
+    expect(sent.mock.calls.map(([path]) => path)).toEqual([`${b}.oneKnobOn`]);
   });
 
   it("leaves the times its own knob is driving out of the Tab order and turning on no key", async () => {

@@ -15,6 +15,7 @@ import {
   FX_EFFECT_DEFAULT,
   MBC_GAIN_RANGE,
   MBC_ONE_KNOB_HELD,
+  MBC_ONE_KNOB_RESET,
   MBC_PLOT_HZ,
   NO_EFFECT,
   PITCH_NOTE_NAMES,
@@ -635,7 +636,9 @@ function mbcBody(
     class: "dyn-row dyn-row-makeup mbc-top",
     children: [
       el("span", { class: "mbc-band-name", text: band?.label ?? "" }),
-      oneKnob && level ? oneKnobPanel(ctx, level, `${holder.base}.oneKnobOn`) : oneKnobButton(ctx, `${holder.base}.oneKnobOn`),
+      oneKnob && level
+        ? oneKnobPanel(ctx, level, `${holder.base}.oneKnobOn`, undefined, (next) => setMbcOneKnob(ctx, holder.base, next))
+        : oneKnobButton(ctx, `${holder.base}.oneKnobOn`, (next) => setMbcOneKnob(ctx, holder.base, next)),
     ],
   });
   return {
@@ -646,6 +649,28 @@ function mbcBody(
     knobs: oneKnob && level ? [level] : page.knobs,
     ...(oneKnob && level ? { boxed: level } : page.boxed ? { boxed: page.boxed } : {}),
   };
+}
+
+/**
+ * Switching M.B.Comp's 1-knob on from off puts `MBC_ONE_KNOB_RESET` back to the effect's own values and takes
+ * its Level to 0, in one operation of the store: the rows the knob holds still ahead of the switch, and the
+ * Level, which is offered only while the knob is on, after it. Switching it off, or on again, moves nothing
+ * else.
+ */
+export function setMbcOneKnob(ctx: AppContext, base: string, on: boolean): void {
+  if (!on || ctx.store.bool(`${base}.oneKnobOn`, false)) {
+    void ctx.store.set(`${base}.oneKnobOn`, on);
+    return;
+  }
+  const own = new Map(effectParams("M.B.Comp").map((p) => [p.key, p.fallback] as const));
+  ctx.store.operation(() => {
+    for (const key of MBC_ONE_KNOB_RESET) {
+      const value = own.get(key);
+      if (value !== undefined) void ctx.store.set(`${base}.${key}`, value);
+    }
+    void ctx.store.set(`${base}.oneKnobOn`, true);
+    void ctx.store.set(`${base}.oneKnobLevel`, 0);
+  });
 }
 
 /** The rows the unit holds still, which the operator cannot turn. */
