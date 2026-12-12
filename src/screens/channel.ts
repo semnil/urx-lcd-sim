@@ -2097,8 +2097,8 @@ export function oneKnobPanel(
   ctx: AppContext,
   level: NumericSpec,
   onPath: string,
-  lead?: HTMLElement,
-  onTap?: (next: boolean) => void,
+  lead: HTMLElement | undefined,
+  onTap: (next: boolean) => void,
 ): HTMLElement {
   return el("div", {
     class: "oneknob-panel",
@@ -2120,10 +2120,13 @@ function lockedPulldown(value: string): HTMLElement {
   });
 }
 
-/** The [1 1-knob] button the COMP and EQ screens carry, named as writing what switching it writes. */
-export function oneKnobButton(ctx: AppContext, path: string, onTap?: (next: boolean) => void): HTMLElement {
+/**
+ * The [1 1-knob] button the COMP, EQ and M.B.Comp screens carry, named as writing what switching it writes:
+ * each screen hands it the switch it makes, since the unit moves other values with the switch on each.
+ */
+export function oneKnobButton(ctx: AppContext, path: string, onTap: (next: boolean) => void): HTMLElement {
   const on = ctx.store.bool(path, false);
-  const turn = (): void => (onTap ? onTap(!on) : void ctx.store.set(path, !on));
+  const turn = (): void => onTap(!on);
   const node = el("button", {
     class: "oneknob",
     onTap: writing(ctx.store.writesOf(turn), turn),
