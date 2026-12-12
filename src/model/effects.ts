@@ -413,6 +413,17 @@ export const MBC_ONE_KNOB_HELD: readonly string[] = [
   "outGain",
 ];
 
+/** The rows the unit's multi-band compressor puts back to the type's own values when 1-knob is switched on from
+ *  off, besides taking its Level to 0 (confirmed on a URX44V): each band's Attack and [Bypass], the Release, the
+ *  two Xovers and Out Gain. */
+export const MBC_ONE_KNOB_RESET: readonly string[] = [
+  ...["low", "mid", "high"].flatMap((b) => [`${b}Attack`, `${b}Bypass`]),
+  "release",
+  "xoverLowMid",
+  "xoverMidHigh",
+  "outGain",
+];
+
 const SEMITONES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const noteName = (n: number): string => `${SEMITONES[n % 12] ?? "C"}${Math.floor(n / 12) - 2}`;
 const PITCH_SCALES = [
