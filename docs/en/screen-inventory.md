@@ -364,8 +364,8 @@ place of their 4-band EQ (p97-98, p104).
 - Switching the EQ Type, either way, switches the bus's EQ and both sides' [GEQ] on, flattens the curve the
   EQ 1-knob works from, puts the 4band PEQ (each band's ON, filter type, Q, frequency and gain) and the EQ
   1-knob's type and level back to their factory values, and on a MIX bus switches the GEQ Link off (confirmed
-  on a URX44V with the EQ 1-knob off). Taking Flex12GEQ with the EQ 1-knob on also switches the 1-knob off
-  (confirmed on a URX44V). Each side holds its own [GEQ] switch and GEQ Limit (confirmed on a URX44V). The simulator ships every bus with its GEQ Link off, as a unit reset to the factory under System firmware V1.5
+  on a URX44V with the EQ 1-knob off: on the stereo bus and MIX 1 either way, and on MIX 2 to Flex12GEQ). Taking
+  Flex12GEQ with the EQ 1-knob on also switches the 1-knob off (confirmed on a URX44V, on the stereo bus and MIX 1). Each side holds its own [GEQ] switch and GEQ Limit (confirmed on a URX44V). The simulator ships every bus with its GEQ Link off, as a unit reset to the factory under System firmware V1.5
   holds it (confirmed on a URX22 and a URX44V).
 - A narrower GEQ Limit pulls each band of the side into its window, `-24dB` taking every band above
   0 dB to 0 dB, and a wider one leaves them where they were pulled to. While the GEQ Link is on, the

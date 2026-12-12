@@ -330,8 +330,8 @@ Flex12GEQ を使える (p97-98・p104)。
   本体が項目を消すので EQ Type を出さない。
 - EQ Type をどちらへ切り替えても、バスの EQ と両側の [GEQ] がオンになり、EQ 1-knob が元にするカーブが平らになり、
   4band PEQ (各バンドの ON・フィルターの形・Q・周波数・ゲイン) と EQ 1-knob の種類とレベルが工場出荷の値に戻る。
-  MIX バスでは GEQ Link がオフになる (EQ 1-knob がオフのときに URX44V で確認)。EQ 1-knob がオンのまま Flex12GEQ に
-  すると、1-knob もオフになる (URX44V で確認)。[GEQ] のスイッチと GEQ Limit は側ごとに持つ (URX44V で確認)。シミュレーターの出荷時の状態では、どのバスも GEQ Link は
+  MIX バスでは GEQ Link がオフになる (EQ 1-knob がオフのときに URX44V で確認。STEREO バスと MIX 1 は両方の向き、MIX 2 は
+  Flex12GEQ への向き)。EQ 1-knob がオンのまま Flex12GEQ にすると、1-knob もオフになる (URX44V の STEREO バスと MIX 1 で確認)。[GEQ] のスイッチと GEQ Limit は側ごとに持つ (URX44V で確認)。シミュレーターの出荷時の状態では、どのバスも GEQ Link は
   オフで、System ファームウェア V1.5 で工場出荷の状態に戻した本体と同じ (URX22 と URX44V で確認)。
 - GEQ Limit を狭めると、その側のバンドを新しい範囲へ寄せる。`-24dB` では 0 dB より上のバンドが 0 dB になる。
   広げても、寄せた値は戻らない。GEQ Link がオンのあいだは、もう片側も同じ Limit になる (URX44V で確認)。
