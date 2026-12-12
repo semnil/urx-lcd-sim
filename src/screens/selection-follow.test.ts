@@ -54,6 +54,17 @@ describe("a selection the unit makes itself", () => {
     expect(home(shell)).toMatchObject({ side: "input", bank: 0, selected: "CH 3" });
   });
 
+  it("moves nothing when it names no strip of the model", async () => {
+    const { shell, transport } = await mount([{ id: "channel-view", strip: "ch1" }]);
+    transport.inject("ui.selectedStrip", "fx2");
+    await flush();
+    // A URX22's stereo input: the URX44V has no such strip.
+    transport.inject("ui.selectedStrip", "ch_3_4");
+    await flush();
+    expect([shell.ctx.store.str("ui.bankSide", "input"), shell.ctx.store.num("ui.bank", 0)]).toEqual(["input", 2]);
+    expect(shell.ctx.nav.current).toEqual({ id: "channel-view", strip: "fx2" });
+  });
+
   it("brings the channel screens onto it, and a screen with no strip stays on top", async () => {
     const { shell, transport } = await mount([{ id: "channel-view", strip: "ch1" }]);
 

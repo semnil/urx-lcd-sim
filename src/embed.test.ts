@@ -167,15 +167,19 @@ describe("the embedded glass", () => {
   });
 });
 
-/** A unit whose selection moves to `strip` while the glass is reading its values. */
-class SelectingWhileRead extends SimTransport {
-  constructor(private readonly strip: string) {
-    super(factoryState(unitById("URX44V")));
+/** A unit that changes `path` to `value` while the glass is reading its values. */
+class ChangingWhileRead extends SimTransport {
+  constructor(
+    private readonly path: ParamPath,
+    private readonly value: ParamValue,
+    held: Iterable<[ParamPath, ParamValue]> = [],
+  ) {
+    super([...factoryState(unitById("URX44V")), ...held]);
   }
 
   override async snapshot(): Promise<Map<ParamPath, ParamValue>> {
     const read = await super.snapshot();
-    this.inject("ui.selectedStrip", this.strip);
+    this.inject(this.path, this.value);
     return read;
   }
 }
@@ -186,7 +190,7 @@ describe("a selection the unit makes while the glass reads its values", () => {
     ["bus.stereo", "output", 0],
     ["ch3", "input", 0],
   ] as const)("turns HOME to the bank that holds %s", async (strip, side, bank) => {
-    const { sim } = await mount(simulated({ params: new SelectingWhileRead(strip) }));
+    const { sim } = await mount(simulated({ params: new ChangingWhileRead("ui.selectedStrip", strip) }));
     expect(sim.store.str("ui.selectedStrip", "")).toBe(strip);
     expect([sim.store.str("ui.bankSide", ""), sim.store.num("ui.bank", 0)]).toEqual([side, bank]);
   });
@@ -194,6 +198,13 @@ describe("a selection the unit makes while the glass reads its values", () => {
   it("leaves HOME on its bank when the unit moves nothing while the values are read", async () => {
     const { sim } = await mount();
     expect([sim.store.str("ui.bankSide", ""), sim.store.num("ui.bank", 0)]).toEqual(["input", 0]);
+  });
+
+  it("leaves HOME on its bank when the unit changes something else while the values are read", async () => {
+    // HOME holds a bank away from the selected CH 1, which following the selection would leave.
+    const { sim } = await mount(simulated({ params: new ChangingWhileRead("ch.ch1.on", false, [["ui.bank", 2]]) }));
+    expect(sim.store.get("ch.ch1.on", true)).toBe(false);
+    expect([sim.store.str("ui.selectedStrip", ""), sim.store.num("ui.bank", 0)]).toEqual(["ch1", 2]);
   });
 });
 
