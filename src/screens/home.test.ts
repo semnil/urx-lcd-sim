@@ -4599,9 +4599,10 @@ describe("the channel the dedicated screens show", () => {
     ]).toEqual(["ST R", "STEREO R", "STR L", "MIX 2 R", "FX 1 L", "CH 6", "CH 1"]);
   });
 
-  it("lets a stereo input's name area pick the channel its screens open on, leaving the selection alone", async () => {
+  it("lets the selected stereo input's name area pick the channel its screens open on, leaving the selection alone", async () => {
     const shell = await mount();
     await shell.ctx.store.set("ui.bank", 1);
+    await shell.ctx.store.set("ui.selectedStrip", "ch_5_6");
     shell.ctx.repaint();
     await flush();
     const name = (): HTMLElement | undefined =>
@@ -4609,11 +4610,10 @@ describe("the channel the dedicated screens show", () => {
     expect(name()?.querySelector(".strip-id .is-other")?.textContent, "CH 5 first, CH 6 in the dark ink").toBe("6");
     expect(declarations(CSS, ".strip-id .is-other")["color"]).toBe("var(--strip-id-other)");
     expect(declarations(TOKENS, ":root")["--strip-id-other"]).toBe("#000000");
-    const selected = shell.ctx.store.str("ui.selectedStrip", "");
     name()?.click();
     await flush();
     expect(name()?.querySelector(".strip-id .is-other")?.textContent, "a tap swaps the channel").toBe("5");
-    expect(shell.ctx.store.str("ui.selectedStrip", ""), "the selection stays").toBe(selected);
+    expect(shell.ctx.store.str("ui.selectedStrip", ""), "the selection stays").toBe("ch_5_6");
     shell.ctx.nav.push({ id: "channel-view", strip: "ch_5_6" });
     await flush();
     expect(shell.root.querySelector(".ch-chip-id")?.textContent, "the screens open on CH 6").toBe("CH 6");
@@ -4621,9 +4621,26 @@ describe("the channel the dedicated screens show", () => {
     expect([gain?.dataset["meterLane"], gain?.querySelectorAll(".meter-bar").length], "its gain meter shows CH 6 alone").toEqual(["1", 1]);
   });
 
+  it("selects a stereo input at a tap on its name area while another strip is selected, keeping the channel it shows", async () => {
+    const shell = await mount();
+    await shell.ctx.store.set("ui.bank", 1);
+    await shell.ctx.store.set("ui.lane.ch_5_6", 1);
+    shell.ctx.repaint();
+    await flush();
+    const name = (): HTMLElement | undefined =>
+      [...shell.root.querySelectorAll<HTMLElement>(".strip-name")].find((n) => n.querySelector(".strip-id")?.textContent === "CH 5/6");
+    const dark = (): string | null | undefined => name()?.querySelector(".strip-id .is-other")?.textContent;
+    expect(shell.ctx.store.str("ui.selectedStrip", ""), "CH 1 is selected").toBe("ch1");
+    name()?.click();
+    await flush();
+    expect(shell.ctx.store.str("ui.selectedStrip", ""), "the tap selects CH 5/6").toBe("ch_5_6");
+    expect(dark(), "and it keeps showing CH 6").toBe("5");
+  });
+
   it("takes a stereo input back to its first channel at a second tap on its name area", async () => {
     const shell = await mount();
     await shell.ctx.store.set("ui.bank", 1);
+    await shell.ctx.store.set("ui.selectedStrip", "ch_5_6");
     shell.ctx.repaint();
     await flush();
     const name = (): HTMLElement | undefined =>
@@ -6581,6 +6598,7 @@ describe("screens laid out from the guide's figures", () => {
   it("lights a stereo strip's Φ mark for the side its name area is showing", async () => {
     const shell = await mount();
     await shell.ctx.store.set("ui.bank", 1);
+    await shell.ctx.store.set("ui.selectedStrip", "ch_5_6");
     await flush();
     const strip = (): Element | null | undefined =>
       shell.root.querySelector('[data-lamp-source="ch_5_6@input"]')?.closest(".strip");

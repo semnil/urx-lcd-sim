@@ -2553,8 +2553,9 @@ a pixel lower (HPF / GATE at y115..123 in p048-1). The name panel's two lines en
 apart, and the meter takes room for two lanes (8px) even for mono, so the block is 74px.
 
 A stereo input's first name line reads `CH 5/6` with both numbers, the one its channel screens do not open on drawn in
-`--strip-id-other` (the second line does not change). A tap on the name area swaps the channel they open on and leaves the
-selection alone, and a channel stepped to with `‹` `›` on those screens stays on HOME too. FX, MIX, STEREO and STREAMING have no
+`--strip-id-other` (the second line does not change). On the selected stereo input a tap on the name area swaps the channel
+they open on and leaves the selection alone; on a stereo input that is not selected it selects the strip and leaves the channel
+as it was (confirmed on a URX44V). A channel stepped to with `‹` `›` on those screens stays on HOME too. FX, MIX, STEREO and STREAMING have no
 such choice, and HOME opens them on L. A tap on the indicator rows selects the strip, and opens the channel view on a strip already
 selected.
 

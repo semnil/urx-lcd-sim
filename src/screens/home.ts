@@ -309,10 +309,12 @@ function stripView(ctx: AppContext, strip: Strip, selected: boolean, linkedTo?: 
       ...(sendless || streaming ? [] : [strippedLevel]),
         ],
   });
-  // On a stereo input the name area picks which of its channels the screens
-  // open on and which side its Φ mark shows, and leaves the selection alone.
+  // On the selected stereo input the name area picks which of its channels the
+  // screens open on and which side its Φ mark shows, and leaves the selection
+  // alone. On any other strip it selects the strip, a stereo input keeping the
+  // side it shows.
   makeTappable(nameArea, () => {
-    if (strip.kind === "stIn") setStripLane(ctx, strip, lane === 0 ? 1 : 0);
+    if (strip.kind === "stIn" && selected) setStripLane(ctx, strip, lane === 0 ? 1 : 0);
     else selectStrip(ctx, strip.id);
     ctx.repaint();
   });
