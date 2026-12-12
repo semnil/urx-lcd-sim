@@ -1401,14 +1401,14 @@ export const compScreen: ScreenDef = {
           el("div", {
             class: "dyn-row dyn-row-makeup",
             children: oneKnob
-              ? [oneKnobPanel(ctx, level, `${b}.comp.oneKnob.on`)]
+              ? [oneKnobPanel(ctx, level, `${b}.comp.oneKnob.on`, undefined, (next) => setCompOneKnob(ctx, b, next))]
               : [
                   el("span", { class: "dyn-caption", text: "Auto\nMakeup" }),
                   pulldown(ctx, makeup ? "On" : "Off", ["Off", "On"], (v) => void ctx.store.set(`${b}.comp.autoMakeup`, v === "On"), {
                     path: `${b}.comp.autoMakeup`,
                     label: "Auto Makeup",
                   }),
-                  oneKnobButton(ctx, `${b}.comp.oneKnob.on`),
+                  oneKnobButton(ctx, `${b}.comp.oneKnob.on`, (next) => setCompOneKnob(ctx, b, next)),
                 ],
           }),
           el("div", {
@@ -1946,6 +1946,34 @@ function setEqOneKnob(ctx: AppContext, base: string, on: boolean): void {
   ctx.store.operation(() => {
     void ctx.store.set(`${base}.eq.oneKnob.on`, on);
     if (on) takeEqOneKnobType(ctx, base, "Intensity");
+  });
+}
+
+/**
+ * What the unit puts in a COMP when its 1-knob is switched on from off, besides taking the 1-knob level to 0
+ * (confirmed on a URX44V): Attack and Release at the one pair the knob runs at and Auto Makeup off, whatever
+ * they held before.
+ */
+const COMP_ONE_KNOB_ON: readonly (readonly [string, ParamValue])[] = [
+  ["comp.attack", 24.87],
+  ["comp.release", 295.5],
+  ["comp.autoMakeup", false],
+];
+
+/**
+ * Switching COMP's 1-knob on from off puts those values in, in one operation of the store: the values the knob
+ * holds still ahead of the switch, and the level, which is offered only while the knob is on, after it.
+ * Switching it off, or on again, moves nothing else.
+ */
+export function setCompOneKnob(ctx: AppContext, base: string, on: boolean): void {
+  if (!on || ctx.store.bool(`${base}.comp.oneKnob.on`, false)) {
+    void ctx.store.set(`${base}.comp.oneKnob.on`, on);
+    return;
+  }
+  ctx.store.operation(() => {
+    for (const [path, value] of COMP_ONE_KNOB_ON) void ctx.store.set(`${base}.${path}`, value);
+    void ctx.store.set(`${base}.comp.oneKnob.on`, true);
+    void ctx.store.set(`${base}.comp.oneKnob.level`, 0);
   });
 }
 
