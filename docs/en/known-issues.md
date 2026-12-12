@@ -36,10 +36,11 @@ is built is in [screen-inventory.md](screen-inventory.md).
   down 0.5 to 1.5 seconds after the loud sound ended, not after the last clip (confirmed on a
   URX44V). The simulator takes it down as soon as it has read
   the clip.
-- **M.B.Comp's 1-knob only takes the rows.** Switching it on leaves each band's Threshold, Ratio,
-  Gain and Attack, the Release, the two Xovers and Out Gain reading but not turning, and takes
-  [Bypass] off the page, as the unit does. What it does not do is recompute any of them from the
-  1-knob Level.
+- **M.B.Comp's 1-knob only takes the rows.** Switched on from off, it puts each band's Attack and
+  [Bypass], the Release, the two Xovers and Out Gain back to the effect's own values and the 1-knob Level
+  at 0 (confirmed on a URX44V). While it is on, each band's Threshold, Ratio, Gain and Attack, the
+  Release, the two Xovers and Out Gain read but do not turn, and [Bypass] is off the page, as on the
+  unit. What it does not do is recompute any of them from the 1-knob Level.
 - **SSMCS's Morphing and Sweet Spot Data move their own value alone.** On the unit either of them
   recomputes the strip's continuous values (the compressor's Attack, Release, Ratio and Knee, the side
   chain's Q, Freq. and Gain, the three EQ bands' Freq. and Gain with MID's Q, and Out Gain). What that
@@ -66,10 +67,12 @@ is built is in [screen-inventory.md](screen-inventory.md).
   a settings file there, has not been tried on the unit either. This simulator writes no new settings file, saying
   nothing, and writes over a settings file already on the card.
 - **COMP's 1-knob only takes the rows too.** Switching it on, the unit sets Threshold to 0 dB, Ratio to
-  1.00:1, Gain to 0 dB, Attack to 24.87 ms, Release to 295.5 ms, Knee to Medium and Level to 0, and while it
-  is on it recomputes Threshold, Ratio and Gain from the Level; Knee, Attack and Release do not follow the
-  Level (confirmed on a URX44V). What that computation is is not known, so this
-  simulator leaves the other rows out of reach, as the unit does, and moves no value.
+  1.00:1, Gain to 0 dB, Attack to 24.87 ms, Release to 295.5 ms, Knee to Medium, Auto Makeup off and Level to
+  0, and while it is on it recomputes Threshold, Ratio and Gain from the Level; Knee, Attack and Release do
+  not follow the Level (confirmed on a URX44V). What that computation is is not known, so this
+  simulator leaves the other rows out of reach, as the unit does. Switched on from off, it sets Attack,
+  Release, Auto Makeup and the Level as the unit does, and leaves Threshold, Ratio, Gain and Knee where they
+  stand.
 - **A tenth of a dB on 1-knob EQ's Intensity.** The unit multiplies the gains it took when 1-knob went on by Level / 50
   and lands them on a tenth of a dB, but for some pairs of gain and Level it gives a tenth of a dB more (a gain of
   +12.3 dB at Level 1, 14, 27 and 38% reads 0.3 / 3.5 / 6.7 / 9.4 dB, whenever it is read and whichever way the Level

@@ -868,7 +868,9 @@ x4 から始まり、幅は同じ 200px。1 ページ目のグラフだけ 265px
 (Release はここに無い)。帯域のページは Threshold / Ratio / Attack / Release で、2 段目の左端にその帯域の Gain。
 どのページも、値の箱で出している値 (1 ページ目は Out Gain、帯域のページは Attack) にフォーカスの枠が付く。
 
-1-knob を入れると、帯域の値と Release・L-M Xover・M-H Xover は実機が自分で持つので、箱は読みだけを残して
+切から 1-knob を入れると、帯域ごとの Attack と [Bypass]、Release、2 つの Xover、Out Gain はエフェクトの
+初めの値に戻り、Level は 0 になる (URX44V で実機確認)。1-knob を入れると、帯域の値と Release・L-M Xover・
+M-H Xover は実機が自分で持つので、箱は読みだけを残して
 操作を受けず、[Bypass] はページから消え、つまみの読み出し帯は 1-knob Level だけになる。グラフのつまみは
 EQ の 1-knob と同じく文字の無い半分の大きさの輪 (細い灰色の線) になり、中と曲線の塗りは淡いマゼンタ、
 曲線の線はマゼンタに変わる。チャンネルの COMP 画面の G・T・R も 1-knob 中は同じ描き方になる。つまみは
