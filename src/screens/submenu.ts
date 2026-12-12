@@ -128,8 +128,11 @@ const CHANNEL_BLOCKS: readonly string[] = [
  * MIX 2's EQ, GEQ link and send to STEREO, and every send into MIX 2 (level, ON,
  * tap) took MIX 1's. The name, the colour, the Insert FX and CUE are taken to stay,
  * as a channel's do, and so are the bus type and Pan Link, which shape the bus.
+ * The EQ Type goes ahead of the EQ: switching the type puts the bus's 4band PEQ
+ * and EQ 1-knob back to their factory values on the unit, so the EQ pasted after
+ * it is what the bus keeps.
  */
-const MIX_BLOCKS: readonly string[] = ["on", "level", "eq", "eqType", "geq", "balance", "send"];
+const MIX_BLOCKS: readonly string[] = ["on", "level", "eqType", "eq", "geq", "balance", "send"];
 
 /** The kinds a channel's and a SEND FROM's copies go by. */
 const CHANNEL_COPY = "channel";
