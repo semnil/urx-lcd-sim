@@ -36,6 +36,7 @@ import { evenPairCues, pairWriteRule } from "../screens/stereo-link";
 import { panLinkWriteRule } from "../screens/mix-bus";
 import { geqLinkWriteRule } from "../screens/geq";
 import { screenOnly } from "../screens/screen-only";
+import { followUnitSelection } from "../screens/selection-follow";
 import { bankSide, bankTotal, currentBank, stepBank } from "../screens/strip-state";
 import { INCOMING_COPY, submenuFor } from "../screens/submenu";
 import type { SubmenuSpec } from "../screens/submenu";
@@ -117,6 +118,7 @@ export class Shell {
   private readonly offStore: () => void;
   private readonly offWriteRule: () => void;
   private readonly offScreenOnly: () => void;
+  private readonly offSelectionFollow: () => void;
   private readonly press: Press;
   private readonly offFocusRing: () => void;
   private readonly offSwipe: () => void;
@@ -244,6 +246,7 @@ export class Shell {
       ),
     );
     this.offScreenOnly = store.setScreenOnly(screenOnly);
+    this.offSelectionFollow = followUnitSelection(this.ctx);
     this.offSwipe = this.attachSwipe();
     this.attachBackdrop();
     this.press = attachPress(this.lcd);
@@ -263,6 +266,7 @@ export class Shell {
     this.offStore();
     this.offWriteRule();
     this.offScreenOnly();
+    this.offSelectionFollow();
     this.offLocked();
     this.offRefusal();
     this.press.off();

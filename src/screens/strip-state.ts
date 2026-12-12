@@ -5,7 +5,7 @@
 import type { AppContext } from "../app/context";
 import type { ParamPath } from "../device/path";
 import type { Strip, StripKind, StripSide } from "../model/types";
-import { SENDS_TARGET_SHIPPED, allStrips, bankCount, bankStrips, findStrip } from "../model/types";
+import { SENDS_TARGET_SHIPPED, STRIPS_PER_BANK, allStrips, bankCount, bankStrips, findStrip } from "../model/types";
 import { CH_COLOR_OFF } from "../model/units";
 import { eqOutOfUse } from "../model/channel-eq";
 
@@ -114,6 +114,15 @@ export function selectedStrip(ctx: AppContext): Strip | undefined {
 
 export function selectStrip(ctx: AppContext, id: string): void {
   void ctx.store.set("ui.selectedStrip", id);
+}
+
+/** Turn HOME onto the side and the bank that hold `strip`, and leave it where it is when they do already. */
+export function showStrip(ctx: AppContext, strip: Strip): void {
+  const side: StripSide = ctx.model.inputs.includes(strip) ? "input" : "output";
+  const bank = Math.floor(sideStrips(ctx, side).indexOf(strip) / STRIPS_PER_BANK);
+  if (bank < 0) return;
+  if (bankSide(ctx) !== side) void ctx.store.set("ui.bankSide", side);
+  if (ctx.store.num("ui.bank", 0) !== bank) void ctx.store.set("ui.bank", bank);
 }
 
 /** A mono input is one channel; every other strip is two, L and R (or its two channel numbers). */
