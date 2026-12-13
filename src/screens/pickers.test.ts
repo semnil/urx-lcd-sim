@@ -651,7 +651,7 @@ describe("a pulldown's list on the glass", () => {
 
   it("opens with the focus on its first option where the box holds none of them", async () => {
     const { shell } = await open();
-    const box = pulldown(shell.ctx, "Z", ["A", "B"], () => undefined, { label: "Letters" });
+    const box = pulldown(shell.ctx, "Z", ["A", "B"], () => undefined, { label: "Letters", path: "ui.letters" });
     shell.root.querySelector(".main")?.appendChild(box);
     box.focus();
     await press("Enter");

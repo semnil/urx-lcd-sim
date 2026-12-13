@@ -149,7 +149,7 @@ Each lock (`SimLock`) is a target and the reason the page gives for it. A target
   Post, All Nominal and Dup.Stereo, a Paste and a Compare, counted as the submenu is drawn — and the
   question Gain Flat and Default put names on its [OK] what that writes, so a Paste whose copy would
   change a held value is drawn shut, and one whose copy matches the target there pastes. That [OK], and a
-  list's choice that counts what it writes, counts it again each time the glass is drawn (`writing` and
+  choice on a list or a sheet that counts what it writes, counts it again each time the glass is drawn (`writing` and
   `aimed` given a function), so one left up while the unit moves a held value is drawn shut where taking it
   would now change that value, and open again where it would not. A control that names none is drawn as it
   is, while the refusals above still hold for it.

@@ -132,8 +132,9 @@ export function effectSheet(
     title: EFFECT_SHEET_TITLE,
     label: EFFECT_SHEET_TITLE,
     build: (close) => {
+      // Where an effect is taken turns on whether the pair is linked, which the unit can change while the sheet is up.
       const tile = (o: EffectChoice): HTMLElement =>
-        markShut(toggle(o.name, o.name === spec.current, writing(spec.writes(o.name), () => {
+        markShut(toggle(o.name, o.name === spec.current, writing(() => spec.writes(o.name), () => {
           if (!o.enabled) return;
           spec.onPick(o.name);
           close();

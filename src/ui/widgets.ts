@@ -322,8 +322,8 @@ export function optionSheet(
   current: string,
   onPick: (value: string) => void,
   columns = SHEET_COLUMNS,
-  onClose?: () => void,
-  pickWrites?: (value: string) => readonly ParamPath[],
+  onClose: (() => void) | undefined,
+  pickWrites: (value: string) => readonly ParamPath[],
 ): HTMLElement {
   return pickerSheet(ctx, {
     title: label,
@@ -332,8 +332,9 @@ export function optionSheet(
     build: (close) => {
       const rows: (HTMLElement | null)[][] = [];
       for (let i = 0; i < options.length; i += columns) {
+        // What a choice writes can turn on values the unit can move while the sheet is up, as on a list.
         const row = options.slice(i, i + columns).map((o) =>
-          toggle(o, o === current, writing(pickWrites?.(o) ?? [], () => {
+          toggle(o, o === current, writing(() => pickWrites(o), () => {
             onPick(o);
             close();
             ctx.repaint();
@@ -369,7 +370,7 @@ export function pulldown(
     /** The setting the box sets, which leads the name a reader hears and names the sheet a long list opens on. */
     label: string;
     /** The value a pick writes (or each of several), which holds the box shut while the embedding page holds any of them shut. */
-    path?: ParamPath | readonly ParamPath[];
+    path: ParamPath | readonly ParamPath[];
     open?: () => void;
     columns?: number;
     /** What the list marks as held, where the box prints the value by another name. */
@@ -386,7 +387,7 @@ export function pulldown(
     children: [drawFace(el("span", { class: "pulldown-value", text: value }), value, look.face), el("span", { class: "pulldown-mark" })],
   });
   const { label, path, open, columns, current, face, writes: pickWrites, ...list } = look;
-  const paths = typeof path === "string" ? [path] : (path ?? []);
+  const paths = typeof path === "string" ? [path] : path;
   for (const p of paths) writes(node, p);
   // A choice on the list names what picking it writes: the value the box picks where nothing
   // more is given.

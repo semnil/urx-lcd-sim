@@ -459,9 +459,9 @@ describe("a submenu button whose press writes a value the page holds", () => {
 describe("an effect setting the page holds shut", () => {
   const INS = "ch.ch1.insFx";
 
-  /** CH 1's INS FX screen running `effect`, on page `page`. */
-  async function effectOn(effect: string, page: number): Promise<Shell> {
-    const shell = await shellOn([{ id: "channel-view", strip: "ch1" }, { id: "ch.insfx", strip: "ch1" }]);
+  /** CH 1's INS FX screen running `effect`, on page `page`, on `unit` where one is given. */
+  async function effectOn(effect: string, page: number, unit?: SimTransport): Promise<Shell> {
+    const shell = await shellOn([{ id: "channel-view", strip: "ch1" }, { id: "ch.insfx", strip: "ch1" }], [], emulatedActions, unit);
     shell.root.querySelector<HTMLElement>(".insfx-effect")?.click();
     await flush();
     byText(shell, ".source-sheet .source-btn", effect)?.click();
@@ -621,6 +621,28 @@ describe("an effect setting the page holds shut", () => {
       await taken(shell, "D");
     });
 
+    // The unit can move the scale while the sheet is up: what a key fills in moves with it, and each choice follows.
+    it("draws a choice shut once the unit moves the scale to one under which it would change a held note, and open again once the unit puts it back", async () => {
+      const unit = new SimTransport(factoryState(unitById("URX44V")));
+      const shell = await effectOn("Pitch Fix", 1, unit);
+      shell.setLocks([{ target: { kind: "path", path: `${INS}.note0` }, reason: REASON }]);
+      await flush();
+      await openKeySheet(shell);
+      // Under the Chromatic scale Pitch Fix ships with, D leaves every note on, C's included.
+      drawnOpen(choice(shell, "D"));
+      unit.inject(`${INS}.scale`, "Major");
+      await flush();
+      drawnShut(choice(shell, "D"));
+      await refused(shell, "D");
+      unit.inject(`${INS}.scale`, "Chromatic");
+      await flush();
+      drawnOpen(choice(shell, "D"));
+      choice(shell, "D")?.click();
+      await flush();
+      expect(shell.ctx.store.str(`${INS}.key`, "")).toBe("D");
+      expect(keySheetUp(shell)).toBe(false);
+    });
+
     it("draws its choices shut as the page takes hold of the key with the sheet up, and takes one once the page lets it go", async () => {
       const shell = await effectOn("Pitch Fix", 1);
       await openKeySheet(shell);
@@ -739,6 +761,40 @@ describe("an effect's name the page holds shut", () => {
     title()?.click();
     key(title(), "Enter");
     await flush();
+    expect(sheet(shell)).toBeNull();
+  });
+
+  // The unit can link the pair while the sheet is up, which moves the insert an effect is taken on to the pair's first channel.
+  it("draws an effect on the sheet shut once the unit links the channel to a pair whose insert the page holds, and open again once it unlinks it", async () => {
+    const unit = new SimTransport(factoryState(unitById("URX44V")));
+    const shell = await shellOn(
+      [{ id: "channel-view", strip: "ch2" }, { id: "ch.insfx", strip: "ch2" }],
+      [{ target: { kind: "path", path: "ch.ch1.insFx.effect" }, reason: REASON }],
+      emulatedActions,
+      unit,
+    );
+    const clean = (): HTMLElement | undefined => byText(shell, ".source-sheet .source-btn", "Clean");
+    const linked = (type: string): void => {
+      unit.inject("ch.ch1.signalType", type);
+      unit.inject("ch.ch2.signalType", type);
+    };
+    shell.root.querySelector<HTMLElement>(".insfx-effect")?.click();
+    await flush();
+    drawnOpen(clean());
+    linked("STEREO");
+    await flush();
+    drawnShut(clean());
+    clean()?.click();
+    key(clean(), "Enter");
+    await flush();
+    expect(shell.ctx.store.str("ch.ch1.insFx.effect", ""), "the pair's insert is kept").toBe("No Effect");
+    expect(sheet(shell), "the sheet stays up").not.toBeNull();
+    linked("MONO x 2");
+    await flush();
+    drawnOpen(clean());
+    clean()?.click();
+    await flush();
+    expect(shell.ctx.store.str("ch.ch2.insFx.effect", "")).toBe("Clean");
     expect(sheet(shell)).toBeNull();
   });
 
