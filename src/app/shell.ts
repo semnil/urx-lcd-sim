@@ -694,26 +694,6 @@ export class Shell {
           if (path !== undefined && this.ctx.store.has(path)) void this.ctx.store.set(path, value);
         }
       }, origin);
-    // What Default puts back: an effect's own values, which keep the effect chosen, or the factory's.
-    const defaults = (): Map<string, ParamValue> => {
-      const values = new Map<string, ParamValue>();
-      if (!copy || strip === undefined) return values;
-      if (copy.effectDefaults) {
-        for (const [rest, value] of copy.effectDefaults) values.set(rest, value);
-        return values;
-      }
-      const head = `ch.${strip}`;
-      const factory = factoryState(this.ctx.model);
-      for (const [path, value] of factory) {
-        if (copy.blocks?.some((block) => inSubtree(path, `${head}.${block}`))) values.set(path.slice(head.length + 1), value);
-      }
-      for (const key of HEAD_AMP_KEYS) {
-        const path = headAmpPath(key);
-        const value = path === undefined ? undefined : factory.get(path);
-        if (value !== undefined) values.set(`#${key}`, value);
-      }
-      return values;
-    };
     // What a press writes at once, where it writes anything: SEND FROM's four, a Paste and a Compare. A
     // button that asks first writes from its question's [OK], which names what it writes.
     const edit = (b: NonNullable<SubmenuSpec["left"][number]>): (() => void) | undefined => {
@@ -778,7 +758,22 @@ export class Shell {
         this.copied.set(copy.kind, now);
         this.showMessage(`${copy.name} Parameters Swapped with Copy Buffer.`);
       } else if (b.act === "default" && strip !== undefined && copy.blocks) {
-        const values = defaults();
+        // What Default puts back: an effect's own values, which keep the effect chosen, or the factory's.
+        const values = new Map<string, ParamValue>();
+        if (copy.effectDefaults) {
+          for (const [rest, value] of copy.effectDefaults) values.set(rest, value);
+        } else {
+          const head = `ch.${strip}`;
+          const factory = factoryState(this.ctx.model);
+          for (const [path, value] of factory) {
+            if (copy.blocks.some((block) => inSubtree(path, `${head}.${block}`))) values.set(path.slice(head.length + 1), value);
+          }
+          for (const key of HEAD_AMP_KEYS) {
+            const path = headAmpPath(key);
+            const value = path === undefined ? undefined : factory.get(path);
+            if (value !== undefined) values.set(`#${key}`, value);
+          }
+        }
         const reset = (): void => {
           put(values);
           this.showMessage(`${copy.name} Parameters Initialized.`);

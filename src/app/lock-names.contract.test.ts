@@ -5,6 +5,7 @@ import { SimTransport } from "../device/sim-transport";
 import { type CardEntry, writeCard } from "../model/card";
 import { factoryState } from "../model/defaults";
 import { FX_EFFECTS, INPUT_INSERT_EFFECTS, NO_EFFECT, OUTPUT_INSERT_EFFECTS, effectParams } from "../model/effects";
+import { carriesGeq, eqTypePath } from "../model/geq";
 import type { Strip, StripKind } from "../model/types";
 import { carriesInsert, findStrip } from "../model/types";
 import { unitById } from "../model/units";
@@ -80,7 +81,7 @@ function effectStates(id: string): Record<string, Seed> {
 /**
  * The units a route's presses start from: as it ships, and in the states that bring controls
  * the factory state leaves out of reach or undrawn into reach on that route — a strip in the
- * cue and a card holding an open folder with a take in it playing, 1-knob on, Follow USB off,
+ * cue and a card holding an open folder with a take in it playing, 1-knob on, Follow USB off, a bus on Flex12GEQ,
  * and each effect a channel can carry.
  */
 function statesFor(route: Route): Record<string, Seed> {
@@ -98,6 +99,9 @@ function statesFor(route: Route): Record<string, Seed> {
       for (const path of store.paths()) if (/\.(eq|comp)\.oneKnob\.on$/.test(path)) await store.set(path, true);
     };
   if (id === "setup.rate") states["with Follow USB off"] = async (store) => void (await store.set("setup.followUsb", false));
+  const strip = route.strip === undefined ? undefined : findStrip(MODEL, route.strip);
+  if (["ch.setting", "ch.geq"].includes(id) && strip && carriesGeq(strip))
+    states["on Flex12GEQ"] = async (store) => void (await store.set(eqTypePath(`ch.${strip.id}`), "Flex12GEQ"));
   if ((id === "ch.insfx" || id === "ch.effect") && route.strip) Object.assign(states, effectStates(route.strip));
   return states;
 }

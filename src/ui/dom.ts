@@ -207,11 +207,6 @@ export function aimedAs<F extends (...args: never[]) => unknown>(handler: F, fro
   return handler;
 }
 
-/** What `handler` was named as doing, as it stands now, where it was named; nothing where it was not. */
-export function aimOf(handler: object): readonly LockTarget[] {
-  return [...(AIMS.get(handler) ?? []), ...(LIVE_AIMS.get(handler)?.() ?? [])];
-}
-
 /** Name on `node` what `handler` was named as doing: the fixed targets now, the others each time the glass is drawn. */
 export function nameAims(node: HTMLElement | SVGElement, handler: object): void {
   for (const aim of AIMS.get(handler) ?? []) lockable(node, aim);
