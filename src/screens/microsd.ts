@@ -746,7 +746,7 @@ export const recorderScreen: ScreenDef = {
       headerLeft: (() => {
         const node = dropdown(ctx, {
           label: "Track Count",
-          value: `${tracks} Tracks`,
+          value: () => `${ctx.store.num("sd.trackCount", 16)} Tracks`,
           options: TRACK_COUNTS.map((n) => `${n} Tracks`),
           // A count the frequency cannot carry stays in the list on a face that
           // cannot be used, so the list keeps the unit's own two-by-four shape.

@@ -1979,7 +1979,7 @@ recording: the meter of the slot set to STEREO is lit, and the slots set to CH p
 Its list prints all eight in two columns of four (p084-3). How many tracks the recorder carries is set
 by the sampling frequency — 16 at 44.1 / 48 kHz, 8 at 88.2 / 96 kHz and 2 at 176.4 / 192 kHz. The
 counts it cannot carry stay in the list, drawn on a face that takes nothing, and a list left up while the frequency
-moves is drawn again under the new ceiling. **Raising the frequency
+or the count moves is drawn again under the ceiling and lighting the count of that moment. **Raising the frequency
 lowers the count to that ceiling, and lowering the frequency again does not raise it back.** The drop
 happens when the frequency moves, and three paths move it — the SAMPLING FREQUENCY screen, a settings
 file being loaded, and a unit coming back from storage. This [Track Count] is the only way back up. The copy mark on a slot's Source button is drawn the softened way the unit

@@ -85,6 +85,23 @@ describe("the RECORDER track count", () => {
     shell.root.remove();
   });
 
+  it("lights the count the recorder holds as it moves while the list is up", async () => {
+    const shell = await mount();
+    const lit = (): string[] => options(shell).filter((o) => o.classList.contains("is-on")).map((o) => o.textContent ?? "");
+    const selected = (): string[] =>
+      options(shell).filter((o) => o.getAttribute("aria-selected") === "true").map((o) => o.textContent ?? "");
+    await openList(shell);
+    expect(lit()).toEqual(["16 Tracks"]);
+    await shell.ctx.store.set("sd.trackCount", 8);
+    await flush();
+    expect([lit(), selected()]).toEqual([["8 Tracks"], ["8 Tracks"]]);
+    // And with the frequency's ceiling moving at once.
+    await shell.ctx.store.set("setup.samplingFrequency", 192000);
+    await shell.ctx.store.set("sd.trackCount", 2);
+    await flush();
+    expect([lit(), selected()]).toEqual([["2 Tracks"], ["2 Tracks"]]);
+  });
+
   it("takes the setting picked and closes", async () => {
     const shell = await mount();
     const listed = await openList(shell);

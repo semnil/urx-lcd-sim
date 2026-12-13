@@ -414,7 +414,7 @@ export function pulldown(
         : () => {
             expand(true);
             openOptions(ctx, {
-              value: held,
+              value: () => held,
               options,
               onPick,
               anchor: node,
@@ -1079,7 +1079,8 @@ export interface DialogOptions {
 export interface DropdownSpec {
   /** What the box says. */
   label: string;
-  value: string;
+  /** The value held, read as the box and its list are drawn: the list lights it again as the unit moves it. */
+  value: () => string;
   options: readonly string[];
   onPick: (value: string) => void;
   /** Carries where the list opens and how its columns run. */
@@ -1104,7 +1105,8 @@ function offsetWithin(node: HTMLElement, root: HTMLElement): { left: number; top
 }
 
 interface OptionListSpec {
-  value: string;
+  /** The value held, which the list lights, read as it is drawn. */
+  value: () => string;
   options: readonly string[];
   onPick: (value: string) => void;
   /** Places the list. Without one it opens against `anchor`. */
@@ -1148,18 +1150,18 @@ function openOptions(ctx: AppContext, spec: OptionListSpec): void {
   // The choices are on the list before it goes up, so the page's locks are drawn on them as it does.
   let close = (): void => undefined;
   MODALS.set(sheet, { cancel: () => close() });
-  const draw = (out: readonly string[]): { nodes: HTMLElement[]; held: HTMLElement | null } => {
+  const draw = (out: readonly string[], value: string): { nodes: HTMLElement[]; held: HTMLElement | null } => {
     let held: HTMLElement | null = null;
     const nodes = spec.options.map((option, index) => {
       const shut = out.includes(option);
       // What a choice writes can turn on the values the list stands over, which the unit can move while it is up.
-      const node = listOption(option, option === spec.value, writing(() => spec.writes(option), () => {
+      const node = listOption(option, option === value, writing(() => spec.writes(option), () => {
         if (shut) return;
         close();
         spec.onPick(option);
       }), `dropdown-option ${spec.optionClass ?? ""}${shut ? " is-disabled" : ""}`.trim());
       if (shut) node.setAttribute("aria-disabled", "true");
-      if (option === spec.value) held = node;
+      if (option === value) held = node;
       const at = spec.place?.(option, index);
       if (at) {
         node.style.gridRow = String(at.row);
@@ -1174,21 +1176,25 @@ function openOptions(ctx: AppContext, spec: OptionListSpec): void {
     });
     return { nodes, held };
   };
-  let out = spec.disabled?.() ?? [];
-  const first = draw(out);
+  // The options out of reach and the value held, as the list was last drawn: the unit can move either while it
+  // is up, and the options are drawn again as it does, the focus kept on the option it stood on.
+  const face = (): { out: readonly string[]; value: string; key: string } => {
+    const out = spec.disabled?.() ?? [];
+    const value = spec.value();
+    return { out, value, key: JSON.stringify([out, value]) };
+  };
+  let drawn = face();
+  const first = draw(drawn.out, drawn.value);
   list.append(...first.nodes);
-  const disabled = spec.disabled;
-  const off = disabled
-    ? ctx.store.onChange(() => {
-        const now = disabled();
-        if (JSON.stringify(now) === JSON.stringify(out)) return;
-        out = now;
-        const at = [...list.children].indexOf(activeIn(list) as Element);
-        const { nodes } = draw(out);
-        list.replaceChildren(...nodes);
-        nodes[at]?.focus();
-      })
-    : (): void => undefined;
+  const off = ctx.store.onChange(() => {
+    const now = face();
+    if (now.key === drawn.key) return;
+    drawn = now;
+    const at = [...list.children].indexOf(activeIn(list) as Element);
+    const { nodes } = draw(now.out, now.value);
+    list.replaceChildren(...nodes);
+    nodes[at]?.focus();
+  });
   sheet.addEventListener("click", (ev) => {
     if ((ev.target as HTMLElement).closest(".dropdown-list")) return;
     close();
@@ -1220,7 +1226,7 @@ export function dropdown(ctx: AppContext, spec: DropdownSpec): HTMLElement {
   const { path, ...list } = spec;
   const node = el("button", {
     class: "dropdown-box",
-    attrs: { "aria-haspopup": "listbox", "aria-expanded": "false", "aria-label": `${spec.label}: ${spec.value}` },
+    attrs: { "aria-haspopup": "listbox", "aria-expanded": "false", "aria-label": `${spec.label}: ${spec.value()}` },
     children: [el("span", { text: spec.label }), el("span", { class: "dropdown-mark", text: "▼" })],
     onTap: () => {
       node.setAttribute("aria-expanded", "true");
