@@ -934,6 +934,9 @@ Threshold -36 dB・Ratio 2.0:1・Width 24 dB、Compander-S を Threshold -36 dB�
 | チャンネルが 1 本のステレオ信号を運んでいる | ギターアンプ 4 種と Pitch Fix |
 | 同じ枠を他のチャンネルが使っている | ギターアンプ 4 種で 1 枠、Pitch Fix で 1 枠、コンパンダー 2 種で 1 枠、出力側は M.B.Comp とコンパンダー 2 種で 1 枠 |
 
+シートを開いたまま本体がこれらを動かすと (組のリンクやその解除、サンプリング周波数の変更、ほかのチャンネルでのエフェクトの選択)、
+シートはそのときにチャンネルが取れるもので描き直され、そのときにチャンネルが使っているエフェクトを点灯させる。
+
 URX22 の 48kHz では、Signal Type が STEREO の CH 1・CH 2 の一覧に Clean・Crunch・Lead・Drive・Pitch Fix が
 薄い表示で残り、Compander-H・Compander-S は通常表示になる。PAN と BAL で同じ表示であり、MONO x 2 では
 これらのエフェクトの項目は通常表示になる。

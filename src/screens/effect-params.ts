@@ -79,6 +79,8 @@ export interface EffectHolder {
   onPath: string;
   /** The effect being run, or [No Effect] where the insert is empty. */
   name: string;
+  /** The same, read when it is asked: the sheet the effect is chosen on asks again as the unit moves it. */
+  current(): string;
   /** The name in the middle of the toolbar. An insert's is also its switch; an
    *  FX channel's names the channel, and that effect has no switch at all. */
   title: string;
@@ -102,18 +104,21 @@ export function effectHolder(ctx: AppContext, strip: Strip): EffectHolder | null
   if (strip.kind === "fx") {
     const base = `ch.${strip.id}.effect`;
     const options: readonly EffectOption[] = FX_EFFECTS[strip.id] ?? [];
-    const rate = ctx.store.num("setup.samplingFrequency", 48000);
     const fallback = FX_EFFECT_DEFAULT[strip.id] ?? "";
     return {
       base,
       namePath: `${base}.type`,
       name: ctx.store.str(`${base}.type`, fallback),
+      current: () => ctx.store.str(`${base}.type`, fallback),
       title: strip.label,
       switches: false,
       onPath: "",
       onFallback: true,
       switchable: false,
-      choices: () => options.map((o) => ({ name: o.name, enabled: o.maxRate === undefined || rate <= o.maxRate })),
+      choices: () => {
+        const rate = ctx.store.num("setup.samplingFrequency", 48000);
+        return options.map((o) => ({ name: o.name, enabled: o.maxRate === undefined || rate <= o.maxRate }));
+      },
       // The reverbs fill the first row and the two delays the second.
       perRow: 3,
       pick: (name) => {
@@ -130,6 +135,7 @@ export function effectHolder(ctx: AppContext, strip: Strip): EffectHolder | null
     namePath: `${base}.effect`,
     onPath: `${base}.on`,
     name: ctx.store.str(`${base}.effect`, NO_EFFECT),
+    current: () => ctx.store.str(`${insertBase(ctx, strip)}.effect`, NO_EFFECT),
     title: "INS FX",
     switches: true,
     onFallback: false,
@@ -185,8 +191,8 @@ function effectButton(ctx: AppContext, holder: EffectHolder): HTMLElement {
 /** Drop the sheet the effect is chosen on. */
 function chooseEffect(ctx: AppContext, holder: EffectHolder): void {
   void effectSheet(ctx, {
-    current: holder.name,
-    choices: holder.choices(),
+    current: holder.current,
+    choices: holder.choices,
     perRow: holder.perRow,
     onPick: holder.pick,
     writes: holder.writes,

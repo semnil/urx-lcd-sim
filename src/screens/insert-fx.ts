@@ -11,6 +11,7 @@ import type { Strip } from "../model/types";
 import { allStrips, carriesInsert } from "../model/types";
 import { markShut, writing } from "../ui/dom";
 import { pickerGrid, pickerSheet, toggle } from "../ui/widgets";
+import { activeIn } from "../ui/active";
 import { insertBase } from "./signal-flow";
 import { carriesStereo } from "./stereo-link";
 
@@ -126,32 +127,64 @@ export const EFFECT_SHEET_TITLE = "EFFECT TYPE";
 
 export function effectSheet(
   ctx: AppContext,
-  spec: { current: string; choices: EffectChoice[]; perRow: number; onPick: (name: string) => void; writes: (name: string) => readonly string[] },
+  spec: {
+    /** The effect being run, read as the sheet is drawn. */
+    current: () => string;
+    /** What the sheet offers, read as it is drawn. */
+    choices: () => EffectChoice[];
+    perRow: number;
+    onPick: (name: string) => void;
+    writes: (name: string) => readonly string[];
+  },
 ): HTMLElement {
+  // The unit can move what the channel runs and what it can take while the sheet is up: link the pair, change
+  // the sampling frequency, take an effect on another channel. The tiles are drawn again as the store moves,
+  // before anything can touch the old ones.
+  let off = (): void => undefined;
   return pickerSheet(ctx, {
     title: EFFECT_SHEET_TITLE,
     label: EFFECT_SHEET_TITLE,
+    onClose: () => off(),
     build: (close) => {
-      // Where an effect is taken turns on whether the pair is linked, which the unit can change while the sheet is up.
-      const tile = (o: EffectChoice): HTMLElement =>
-        markShut(toggle(o.name, o.name === spec.current, writing(() => spec.writes(o.name), () => {
+      // Where an effect is taken turns on whether the pair is linked, so what a tile writes is named as it is drawn.
+      const tile = (o: EffectChoice, current: string): HTMLElement =>
+        markShut(toggle(o.name, o.name === current, writing(() => spec.writes(o.name), () => {
           if (!o.enabled) return;
           spec.onPick(o.name);
           close();
           ctx.repaint();
         }), "source-btn"), !o.enabled);
-      const rows: (HTMLElement | null)[][] = [];
       const pad = (row: HTMLElement[]): (HTMLElement | null)[] => [
         ...row,
         ...Array<null>(Math.max(0, spec.perRow - row.length)).fill(null),
       ];
-      // Taking the effect off stands alone at the head of the list; the effects
-      // themselves start at the left of the row under it.
-      const empty = spec.choices.filter((o) => o.name === NO_EFFECT);
-      if (empty.length > 0) rows.push(pad(empty.map(tile)));
-      const rest = spec.choices.filter((o) => o.name !== NO_EFFECT);
-      for (let i = 0; i < rest.length; i += spec.perRow) rows.push(pad(rest.slice(i, i + spec.perRow).map(tile)));
-      return pickerGrid(rows);
+      const rowsOf = (choices: EffectChoice[], current: string): (HTMLElement | null)[][] => {
+        const rows: (HTMLElement | null)[][] = [];
+        // Taking the effect off stands alone at the head of the list; the effects
+        // themselves start at the left of the row under it.
+        const empty = choices.filter((o) => o.name === NO_EFFECT);
+        if (empty.length > 0) rows.push(pad(empty.map((o) => tile(o, current))));
+        const rest = choices.filter((o) => o.name !== NO_EFFECT);
+        for (let i = 0; i < rest.length; i += spec.perRow) rows.push(pad(rest.slice(i, i + spec.perRow).map((o) => tile(o, current))));
+        return rows;
+      };
+      const face = (): { choices: EffectChoice[]; current: string; key: string } => {
+        const choices = spec.choices();
+        const current = spec.current();
+        return { choices, current, key: JSON.stringify([current, choices]) };
+      };
+      let drawn = face();
+      const grid = pickerGrid(rowsOf(drawn.choices, drawn.current));
+      off = ctx.store.onChange(() => {
+        const now = face();
+        if (now.key === drawn.key) return;
+        drawn = now;
+        const focused = activeIn(grid);
+        const name = focused !== null && grid.contains(focused) ? focused.textContent : null;
+        grid.replaceChildren(...pickerGrid(rowsOf(now.choices, now.current)).childNodes);
+        if (name !== null) [...grid.querySelectorAll<HTMLElement>(".source-btn")].find((b) => b.textContent === name)?.focus();
+      });
+      return grid;
     },
   });
 }

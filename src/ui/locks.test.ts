@@ -773,28 +773,29 @@ describe("an effect's name the page holds shut", () => {
       emulatedActions,
       unit,
     );
-    const clean = (): HTMLElement | undefined => byText(shell, ".source-sheet .source-btn", "Clean");
+    // A stereo signal runs it, so linking the pair moves where it goes and leaves it within reach.
+    const compander = (): HTMLElement | undefined => byText(shell, ".source-sheet .source-btn", "Compander-H");
     const linked = (type: string): void => {
       unit.inject("ch.ch1.signalType", type);
       unit.inject("ch.ch2.signalType", type);
     };
     shell.root.querySelector<HTMLElement>(".insfx-effect")?.click();
     await flush();
-    drawnOpen(clean());
+    drawnOpen(compander());
     linked("STEREO");
     await flush();
-    drawnShut(clean());
-    clean()?.click();
-    key(clean(), "Enter");
+    drawnShut(compander());
+    compander()?.click();
+    key(compander(), "Enter");
     await flush();
     expect(shell.ctx.store.str("ch.ch1.insFx.effect", ""), "the pair's insert is kept").toBe("No Effect");
     expect(sheet(shell), "the sheet stays up").not.toBeNull();
     linked("MONO x 2");
     await flush();
-    drawnOpen(clean());
-    clean()?.click();
+    drawnOpen(compander());
+    compander()?.click();
     await flush();
-    expect(shell.ctx.store.str("ch.ch2.insFx.effect", "")).toBe("Clean");
+    expect(shell.ctx.store.str("ch.ch2.insFx.effect", "")).toBe("Compander-H");
     expect(sheet(shell)).toBeNull();
   });
 

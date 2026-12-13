@@ -1078,6 +1078,10 @@ drawn on a face that does nothing when touched. Three things put an effect out o
 | The channel is carrying one stereo signal | The four guitar amps and Pitch Fix |
 | Another channel is holding the same one | One holder for the four guitar amps, one for Pitch Fix, one for the two companders, and one shared by M.B.Comp and the two companders across the outputs |
 
+A sheet left up while the unit moves one of these — a pair linked or unlinked, the sampling frequency changed, an
+effect taken on another channel — is drawn again with what the channel can take then, and lights the effect the
+channel runs then.
+
 On URX22 at 48kHz, the CH 1 and CH 2 lists keep Clean, Crunch, Lead, Drive and Pitch Fix visible but
 dimmed while Signal Type is STEREO, in PAN and BAL alike; Compander-H and Compander-S keep their normal
 appearance. In MONO x 2, those effect entries have their normal appearance.
