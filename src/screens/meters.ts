@@ -149,7 +149,7 @@ export function shownLevels(store: DeviceStore, id: string, channels: number, at
 
 /** Whether the ticker moves the meters: under reduced motion they stand as drawn. */
 function metersMove(): boolean {
-  return !(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
+  return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /**
