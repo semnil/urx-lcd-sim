@@ -58,6 +58,33 @@ describe("the RECORDER track count", () => {
     expect(listed.filter((o) => o.classList.contains("is-on")).map((o) => o.textContent)).toEqual(["16 Tracks"]);
   });
 
+  it("puts the counts a rising sampling frequency cannot carry out of reach while the list is up, and takes nothing from them", async () => {
+    const shell = await mount();
+    const outOfReach = (): string[] => options(shell).filter((o) => o.getAttribute("aria-disabled") === "true").map((o) => o.textContent ?? "");
+    await shell.ctx.store.set("sd.trackCount", 4);
+    await flush();
+    await openList(shell);
+    expect(outOfReach()).toEqual([]);
+    await shell.ctx.store.set("setup.samplingFrequency", 96000);
+    await flush();
+    expect(outOfReach()).toEqual(["10 Tracks", "12 Tracks", "14 Tracks", "16 Tracks"]);
+    options(shell).find((o) => o.textContent === "12 Tracks")?.click();
+    await flush();
+    expect(shell.ctx.store.num("sd.trackCount", 0), "the count is kept").toBe(4);
+    expect(shell.root.querySelector(".dropdown-sheet"), "the list stays up").not.toBeNull();
+    // And back within reach once it comes down again, keeping the focus on the count it stood on.
+    document.body.append(shell.root);
+    options(shell).find((o) => o.textContent === "4 Tracks")?.focus();
+    await shell.ctx.store.set("setup.samplingFrequency", 48000);
+    await flush();
+    expect(outOfReach()).toEqual([]);
+    expect(document.activeElement?.textContent).toBe("4 Tracks");
+    options(shell).find((o) => o.textContent === "12 Tracks")?.click();
+    await flush();
+    expect(shell.ctx.store.num("sd.trackCount", 0)).toBe(12);
+    shell.root.remove();
+  });
+
   it("takes the setting picked and closes", async () => {
     const shell = await mount();
     const listed = await openList(shell);

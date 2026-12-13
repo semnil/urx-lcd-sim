@@ -744,14 +744,16 @@ export const recorderScreen: ScreenDef = {
       side: tabs,
       headerRight: ejectButton(ctx),
       headerLeft: (() => {
-        const ceiling = trackCountCeiling(ctx.store.num("setup.samplingFrequency", 48000));
         const node = dropdown(ctx, {
           label: "Track Count",
           value: `${tracks} Tracks`,
           options: TRACK_COUNTS.map((n) => `${n} Tracks`),
           // A count the frequency cannot carry stays in the list on a face that
           // cannot be used, so the list keeps the unit's own two-by-four shape.
-          disabled: TRACK_COUNTS.filter((n) => n > ceiling).map((n) => `${n} Tracks`),
+          disabled: () => {
+            const ceiling = trackCountCeiling(ctx.store.num("setup.samplingFrequency", 48000));
+            return TRACK_COUNTS.filter((n) => n > ceiling).map((n) => `${n} Tracks`);
+          },
           onPick: (v) => void ctx.store.set("sd.trackCount", Number.parseInt(v, 10)),
           listClass: "rec-track-list",
           path: "sd.trackCount",
