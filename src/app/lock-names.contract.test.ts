@@ -154,7 +154,8 @@ async function mount(route: Route, seed: Seed, shown: readonly Edit[]): Promise<
   const shell = new Shell(registry, store, MODEL, [route]);
   alive.push(shell);
   await flush();
-  // What a press writes, less what a control counts as it is drawn (`writesOf`), which writes nothing.
+  // What a press writes, less what a control counts as it is drawn (`writesOf`), which writes nothing, and
+  // less an edit of the value the store holds already, which writes nothing either and is not refused.
   const edits: Edit[] = [];
   let counting = 0;
   const set = store.set.bind(store);
@@ -168,7 +169,7 @@ async function mount(route: Route, seed: Seed, shown: readonly Edit[]): Promise<
     }
   };
   store.set = (path: ParamPath, value: ParamValue): Promise<void> => {
-    if (counting === 0) edits.push([path, value]);
+    if (counting === 0 && (!store.has(path) || store.get(path, value) !== value)) edits.push([path, value]);
     return set(path, value);
   };
   return { shell, edits };

@@ -236,15 +236,17 @@ describe("a value the page holds shut", () => {
 
 describe("a choice on the short list Signal Type opens", () => {
   const SIGNAL = "ch.ch1.signalType";
-  // Taking STEREO takes the insert effect off both channels of the pair; staying MONO writes nothing.
+  // Taking STEREO takes the insert effect off both channels of the pair, so CH 1 carries one; staying MONO writes nothing.
   const INSERT = "ch.ch1.insFx.effect";
   // The glass draws the box again as the page's locks change, so whether the list is up is read off the list.
   const boxExpanded = (shell: Shell): boolean => pulldownFor(shell, "Signal Type")?.getAttribute("aria-expanded") === "true";
   const listUp = (shell: Shell): boolean => shell.root.querySelector("[data-overlay] .dropdown-list") !== null;
   const choice = (shell: Shell, name: string): HTMLElement | undefined => byText(shell, "[data-overlay] .dropdown-option", name);
 
-  async function signalTypeOn(locks: readonly SimLock[] = []): Promise<Shell> {
+  async function signalTypeOn(locks: readonly SimLock[] = [], effect = "Clean"): Promise<Shell> {
     const shell = await shellOn([{ id: "channel-view", strip: "ch1" }, { id: "ch.setting", strip: "ch1" }], locks);
+    await shell.ctx.store.restore(INSERT, effect);
+    await flush();
     const box = pulldownFor(shell, "Signal Type");
     expect(box?.getAttribute("aria-haspopup"), "the list opens on the glass").toBe("listbox");
     drawnOpen(box);
@@ -282,6 +284,16 @@ describe("a choice on the short list Signal Type opens", () => {
     drawnOpen(choice(shell, "MONO x 2"));
     await refused(shell);
     await taken(shell);
+  });
+
+  it("draws a choice open where the value the page holds is one it leaves as it is, and takes it", async () => {
+    const shell = await signalTypeOn([{ target: { kind: "path", path: INSERT }, reason: REASON }], "No Effect");
+    drawnOpen(choice(shell, "STEREO"));
+    choice(shell, "STEREO")?.click();
+    await flush();
+    expect(shell.ctx.store.str(SIGNAL, "")).toBe("STEREO");
+    expect(shell.ctx.store.str(INSERT, ""), "the insert stays off").toBe("No Effect");
+    expect(listUp(shell)).toBe(false);
   });
 
   it("draws its choices shut as the page takes hold of the value with the list up, and takes one once the page lets it go", async () => {
@@ -448,7 +460,11 @@ describe("an effect setting the page holds shut", () => {
     }
 
     it("draws a choice shut where the page holds a note it fills in and the box does not, and takes it once the page lets the note go", async () => {
-      const shell = await effectShut("Pitch Fix", 1, `${INS}.note2`);
+      // Under Major, D takes C out; the Chromatic Pitch Fix ships with leaves every note on whatever the key.
+      const shell = await effectOn("Pitch Fix", 1);
+      await shell.ctx.store.set(`${INS}.scale`, "Major");
+      shell.setLocks([{ target: { kind: "path", path: `${INS}.note0` }, reason: REASON }]);
+      await flush();
       drawnOpen(pulldownFor(shell, "Key"));
       await openKeySheet(shell);
       drawnShut(choice(shell, "D"));

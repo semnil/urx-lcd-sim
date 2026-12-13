@@ -1073,6 +1073,63 @@ describe("DeviceStore locks", () => {
     expect(writes.map((w) => w.path)).toEqual(["b", "a"]);
   });
 
+  it("takes an operation that edits a held path to the value it holds, writing nothing to that path", async () => {
+    const { transport, writes } = heldDevice([["a", 1], ["b", 1]]);
+    const store = new DeviceStore();
+    await store.attach(transport);
+    store.setLocked((path) => path === "a");
+
+    store.operation(() => {
+      void store.set("a", 1);
+      void store.set("b", 2);
+    });
+    await tick();
+    expect([store.num("a"), store.num("b")]).toEqual([1, 2]);
+    expect(writes.map((w) => [w.path, w.value])).toEqual([["b", 2]]);
+
+    store.operation(() => {
+      void store.set("a", 3);
+      void store.set("b", 3);
+    });
+    await tick();
+    expect([store.num("a"), store.num("b")], "one that would change it is refused whole").toEqual([1, 2]);
+    expect(writes.map((w) => [w.path, w.value])).toEqual([["b", 2]]);
+  });
+
+  it("takes an edit that carries the value a held path holds onto it, and refuses one that carries another", async () => {
+    const { transport, writes } = heldDevice([["a", 1], ["c", 2]]);
+    const store = new DeviceStore();
+    await store.attach(transport);
+    store.setWriteRule((path, value) => (path === "a" ? [["c", value]] : []));
+    store.setLocked((path) => path === "c");
+
+    void store.set("a", 3);
+    await tick();
+    expect([store.num("a"), store.num("c")], "refused whole").toEqual([1, 2]);
+    expect(writes).toEqual([]);
+
+    void store.set("a", 2);
+    await tick();
+    expect([store.num("a"), store.num("c")]).toEqual([2, 2]);
+    expect(writes.map((w) => [w.path, w.value]), "the held path is not written").toEqual([["a", 2]]);
+  });
+
+  it("refuses an operation that edits a held path to the value it holds while a write of it awaits the device", async () => {
+    const { transport, writes } = heldDevice([["a", 1], ["b", 1]]);
+    const store = new DeviceStore();
+    await store.attach(transport);
+    void store.set("a", 2);
+    store.setLocked((path) => path === "a");
+
+    store.operation(() => {
+      void store.set("a", 2);
+      void store.set("b", 2);
+    });
+    await tick();
+    expect(store.num("b"), "the edit would send the held path again").toBe(1);
+    expect(writes.map((w) => [w.path, w.value])).toEqual([["a", 2]]);
+  });
+
   it("holds nothing once it is handed no function", async () => {
     const { transport, writes } = heldDevice([["a", 1]]);
     const store = new DeviceStore();
@@ -1105,7 +1162,7 @@ describe("DeviceStore locks", () => {
 });
 
 describe("DeviceStore.writesOf", () => {
-  it("counts every path an operation's edits name, a value already held and the writes the rule carries, writing none of them", async () => {
+  it("counts every path an operation's edits would write, the writes the rule carries included, writing none of them", async () => {
     const { transport, writes } = heldDevice([["a", 1], ["b", 1], ["c", 1]]);
     const store = new DeviceStore();
     await store.attach(transport);
@@ -1122,7 +1179,7 @@ describe("DeviceStore.writesOf", () => {
       }),
     );
     await tick();
-    expect(counted).toEqual(["a", "c", "b", "d"]);
+    expect(counted, "b holds 1 already, so its edit writes nothing").toEqual(["a", "c", "d"]);
     expect([store.num("a"), store.num("b"), store.num("c"), store.has("d")], "the mirror is as it was").toEqual([1, 1, 1, false]);
     expect(writes, "nothing reached the device").toEqual([]);
     expect(heard, "and no listener heard of it").not.toHaveBeenCalled();
@@ -1137,6 +1194,19 @@ describe("DeviceStore.writesOf", () => {
     await store.attach(transport);
     store.setLocked((path) => path === "a");
     expect(store.writesOf(() => void store.set("a", 2))).toEqual(["a"]);
+  });
+
+  it("counts an edit of the value a path holds already only while a write of it awaits the device", async () => {
+    const { transport, writes } = heldDevice([["a", 1]]);
+    const store = new DeviceStore();
+    await store.attach(transport);
+    expect(store.writesOf(() => void store.set("a", 1))).toEqual([]);
+
+    void store.set("a", 2);
+    expect(store.writesOf(() => void store.set("a", 2)), "the edit would send it again").toEqual(["a"]);
+    writes[0]!.take();
+    await tick();
+    expect(store.writesOf(() => void store.set("a", 2))).toEqual([]);
   });
 
   it("counts the edits of a count taken inside an operation in the count around it, the inner count naming none", async () => {
