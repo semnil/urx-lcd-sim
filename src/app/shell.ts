@@ -4,6 +4,7 @@
 
 import { clamp, combineWriteRules } from "../device/store";
 import type { DeviceStore } from "../device/store";
+import type { WriteOrigin } from "../device/transport";
 import type { UnitActions } from "../device/unit";
 import { emulatedActions } from "../device/unit";
 import { allStrips, findStrip, type UnitModel } from "../model/types";
@@ -720,14 +721,15 @@ export class Shell {
         const from = allStrips(this.ctx.model).find((s) => held.startsWith(`${s.id}.`));
         return from ? `ch.${from.id}.send.${strip}.${held.slice(from.id.length + 1)}` : undefined;
       };
-      const put = (values: ReadonlyMap<string, ParamValue>): void =>
+      // A Paste's and a Compare's values go to the transport as a copy's (`origin`); what their rules carry, as any write.
+      const put = (values: ReadonlyMap<string, ParamValue>, origin?: WriteOrigin): void =>
         this.ctx.store.operation(() => {
           // Only what the channel up holds: a copy from another kind of channel carries paths it has not.
           for (const [rest, value] of values) {
             const path = rest.startsWith("@") ? sendInto(rest.slice(1)) : rest.startsWith("#") ? headAmpPath(rest.slice(1) as HeadAmpKey) : `ch.${strip}.${rest}`;
             if (path !== undefined && this.ctx.store.has(path)) void this.ctx.store.set(path, value);
           }
-        });
+        }, origin);
       const held = this.copied.get(copy.kind);
       if (b.act === "copy" || b.act === "copyIncoming") {
         const taken = take();
@@ -742,11 +744,11 @@ export class Shell {
         this.showMessage(`${copy.name} Parameters Copied.`);
         this.render();
       } else if (b.act === "paste" && strip !== undefined && held) {
-        put(held);
+        put(held, "copy");
         this.showMessage(copy.pasted ?? `${copy.name} Parameters Pasted.`);
       } else if (b.act === "compare" && strip !== undefined && held) {
         const now = take();
-        put(held);
+        put(held, "copy");
         this.copied.set(copy.kind, now);
         this.showMessage(`${copy.name} Parameters Swapped with Copy Buffer.`);
       } else if (b.act === "default" && strip !== undefined && blocks) {

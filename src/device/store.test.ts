@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { DeviceStore, type WriteFailure } from "./store";
 import { SimTransport } from "./sim-transport";
-import type { DeviceTransport, Notify } from "./transport";
+import type { DeviceTransport, Notify, WriteOrigin } from "./transport";
 import type { ParamPath, ParamValue } from "./path";
 import { applyScene } from "../model/scene-state";
 
@@ -835,6 +835,68 @@ describe("DeviceStore", () => {
     await store.restore("ch.ch1.level", -9);
     expect([store.num("ch.ch1.level"), store.num("ch.ch2.level")]).toEqual([-9, 0]);
     expect(transport.peek("ch.ch1.level"), "and it reached the device").toBe(-9);
+  });
+
+  it("sends an operation's origin with each write it makes, and none with a write a rule carries or one made after it", async () => {
+    const { store, transport } = simStore([
+      ["a", 0],
+      ["b", 0],
+      ["c", 0],
+    ]);
+    await store.attach(transport);
+    store.setWriteRule((path, value) => (path === "a" ? [["b", value]] : []));
+    const sent: [ParamPath, ParamValue, WriteOrigin | undefined][] = [];
+    const original = transport.write.bind(transport);
+    vi.spyOn(transport as DeviceTransport, "write").mockImplementation((path, value, onSent, origin) => {
+      sent.push([path, value, origin]);
+      return original(path, value, onSent);
+    });
+
+    store.operation(() => {
+      void store.set("a", 3);
+      void store.set("c", 4);
+    }, "copy");
+    await store.set("c", 5);
+    expect(sent).toEqual([
+      ["b", 3, undefined],
+      ["a", 3, "copy"],
+      ["c", 4, "copy"],
+      ["c", 5, undefined],
+    ]);
+  });
+
+  it("sends a copy's value with its origin where a write the same operation carried put it on the path already", async () => {
+    const { store, transport } = simStore([
+      ["a", 0],
+      ["b", 0],
+    ]);
+    await store.attach(transport);
+    store.setWriteRule((path, value) => (path === "a" ? [["b", value]] : []));
+    const sent: [ParamPath, ParamValue, WriteOrigin | undefined][] = [];
+    const original = transport.write.bind(transport);
+    vi.spyOn(transport as DeviceTransport, "write").mockImplementation((path, value, onSent, origin) => {
+      sent.push([path, value, origin]);
+      return original(path, value, onSent);
+    });
+
+    store.operation(() => {
+      void store.set("a", 3);
+      void store.set("b", 3);
+    }, "copy");
+    await tick();
+    // Without an origin, the same edits send the value the rule put there once.
+    store.operation(() => {
+      void store.set("a", 4);
+      void store.set("b", 4);
+    });
+    await tick();
+    expect(sent).toEqual([
+      ["b", 3, undefined],
+      ["a", 3, "copy"],
+      ["b", 3, "copy"],
+      ["b", 4, undefined],
+      ["a", 4, undefined],
+    ]);
   });
 
   it("settles rather than looping when a rule points back at the write", async () => {

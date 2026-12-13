@@ -33,7 +33,7 @@ import { type EmbeddedStylesheet, type FontUrls, embedStylesheet } from "./embed
 export type { FontUrls } from "./embed-css";
 export type { CardFile, LevelReader, SceneBank, Unit, UnitAction, UnitActions, UnitClock, UnitLevels, UnitOp } from "./device/unit";
 export { computerClock, refusedActions } from "./device/unit";
-export type { DeviceTransport, Notify } from "./device/transport";
+export type { DeviceTransport, Notify, WriteOrigin } from "./device/transport";
 export type { ParamPath, ParamValue } from "./device/path";
 export type { ModelId } from "./model/types";
 export type { LockTarget, SimLock } from "./ui/locks";
