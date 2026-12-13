@@ -364,7 +364,8 @@ export function pulldown(
   value: string,
   options: readonly string[],
   onPick: (v: string) => void,
-  look: Pick<OptionListSpec, "render" | "optionClass" | "listClass" | "place" | "writes"> & {
+  look: Pick<OptionListSpec, "render" | "optionClass" | "listClass" | "place"> &
+    Partial<Pick<OptionListSpec, "writes">> & {
     /** The setting the box sets, which leads the name a reader hears and names the sheet a long list opens on. */
     label: string;
     /** The value a pick writes (or each of several), which holds the box shut while the embedding page holds any of them shut. */
@@ -1084,7 +1085,7 @@ export interface DropdownSpec {
   /** Options the list draws on a face that cannot be used, and that take nothing. */
   disabled?: readonly string[];
   /** The value a pick writes, which the box and each choice on its list are named as writing. */
-  path?: ParamPath;
+  path: ParamPath;
 }
 
 /** Where `node` sits inside `root`, in the frame's own pixels. */
@@ -1118,7 +1119,7 @@ interface OptionListSpec {
   /** Runs once the list is down, however it was shut. */
   onClose?: () => void;
   /** The values picking an option writes, which the option is named as writing. */
-  writes?: (option: string) => readonly ParamPath[];
+  writes: (option: string) => readonly ParamPath[];
 }
 
 /** A choice on a list: lit while it is the value held, which a reader hears as the option selected. */
@@ -1146,7 +1147,7 @@ function openOptions(ctx: AppContext, spec: OptionListSpec): void {
   for (const option of spec.options) {
     const out = spec.disabled?.includes(option) === true;
     // What a choice writes can turn on the values the list stands over, which the unit can move while it is up.
-    const node = listOption(option, option === spec.value, writing(spec.writes ? () => spec.writes!(option) : [], () => {
+    const node = listOption(option, option === spec.value, writing(() => spec.writes(option), () => {
       if (out) return;
       close();
       spec.onPick(option);
@@ -1199,12 +1200,12 @@ export function dropdown(ctx: AppContext, spec: DropdownSpec): HTMLElement {
       node.setAttribute("aria-expanded", "true");
       openOptions(ctx, {
         ...list,
-        ...(path === undefined ? {} : { writes: () => [path] }),
+        writes: () => [path],
         onClose: () => node.setAttribute("aria-expanded", "false"),
       });
     },
   });
-  if (path !== undefined) writes(node, path);
+  writes(node, path);
   return node;
 }
 
