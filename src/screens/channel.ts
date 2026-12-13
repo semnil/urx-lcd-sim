@@ -847,7 +847,7 @@ export const chSettingScreen: ScreenDef = {
         field(
           "Rec Point",
           "rec",
-          pulldown(ctx, ctx.store.str(`${base}.recPoint`, REC_POINT_DEFAULT), recPoints(ctx, strip), (v) => void ctx.store.set(`${base}.recPoint`, v), {
+          pulldown(ctx, () => ctx.store.str(`${base}.recPoint`, REC_POINT_DEFAULT), () => recPoints(ctx, strip), (v) => void ctx.store.set(`${base}.recPoint`, v), {
             path: `${base}.recPoint`,
             label: "Rec Point",
             listClass: "chs-rec-list",
@@ -857,8 +857,8 @@ export const chSettingScreen: ScreenDef = {
     }
     if (strip.kind === "monoIn") {
       children.push(
-        field("COMP / EQ", "comp", pulldown(ctx, ctx.store.str(`${base}.compEqOrder`, "COMP->EQ"), COMP_EQ_ORDERS, (v) => setCompEq(ctx, strip, v), { path: `${base}.compEqOrder`, label: "COMP / EQ", writes: (v) => ctx.store.writesOf(() => setCompEq(ctx, strip, v)), listClass: "chs-comp-list" })),
-        field("Signal Type", "signal", pulldown(ctx, signalType(ctx, strip), SIGNAL_TYPES, (v) => setSignalType(ctx, strip, v), { path: `${base}.signalType`, label: "Signal Type", writes: (v) => ctx.store.writesOf(() => setSignalType(ctx, strip, v)), listClass: "chs-signal-list" })),
+        field("COMP / EQ", "comp", pulldown(ctx, () => ctx.store.str(`${base}.compEqOrder`, "COMP->EQ"), COMP_EQ_ORDERS, (v) => setCompEq(ctx, strip, v), { path: `${base}.compEqOrder`, label: "COMP / EQ", writes: (v) => ctx.store.writesOf(() => setCompEq(ctx, strip, v)), listClass: "chs-comp-list" })),
+        field("Signal Type", "signal", pulldown(ctx, () => signalType(ctx, strip), SIGNAL_TYPES, (v) => setSignalType(ctx, strip, v), { path: `${base}.signalType`, label: "Signal Type", writes: (v) => ctx.store.writesOf(() => setSignalType(ctx, strip, v)), listClass: "chs-signal-list" })),
       );
       // A stereo pair is placed either by one PAN per channel or by the pair's
       // balance, so it offers the choice under the Signal Type.
@@ -880,7 +880,7 @@ export const chSettingScreen: ScreenDef = {
         field(
           "EQ Type",
           "eqtype",
-          pulldown(ctx, eqTypeOf(ctx, strip), EQ_TYPES, (v) => setEqType(ctx, strip, v as EqType), {
+          pulldown(ctx, () => eqTypeOf(ctx, strip), EQ_TYPES, (v) => setEqType(ctx, strip, v as EqType), {
             path: `${base}.eqType`,
             writes: (v) => ctx.store.writesOf(() => setEqType(ctx, strip, v as EqType)),
             label: "EQ Type",
@@ -896,7 +896,7 @@ export const chSettingScreen: ScreenDef = {
         field(
           "BUS Type",
           "bustype",
-          pulldown(ctx, busType(ctx, strip), BUS_TYPES, (v) => setBusType(ctx, strip, v), {
+          pulldown(ctx, () => busType(ctx, strip), BUS_TYPES, (v) => setBusType(ctx, strip, v), {
             path: `${base}.busType`,
             writes: (v) => ctx.store.writesOf(() => setBusType(ctx, strip, v)),
             label: "BUS Type",
@@ -912,7 +912,7 @@ export const chSettingScreen: ScreenDef = {
         field(
           "GEQ Limit",
           "geqlimit",
-          pulldown(ctx, geqLimitOf(ctx, strip, side), GEQ_LIMITS, (v) => setGeqLimit(ctx, strip, side, v), {
+          pulldown(ctx, () => geqLimitOf(ctx, strip, side), GEQ_LIMITS, (v) => setGeqLimit(ctx, strip, side, v), {
             path: geqLimitPath(base, side),
             writes: (v) => ctx.store.writesOf(() => setGeqLimit(ctx, strip, side, v)),
             label: "GEQ Limit",
@@ -1360,7 +1360,6 @@ export const compScreen: ScreenDef = {
     ctx.setKnobs([threshold, ratio, gain, attack, release]);
 
     const on = ctx.store.bool(`${b}.comp.on`, false);
-    const makeup = autoMakeup;
     const t = ctx.store.num(threshold.path, threshold.fallback);
     const r = Math.max(1, ctx.store.num(ratio.path, ratio.fallback));
     const g = ctx.store.num(gain.path, gain.fallback);
@@ -1404,7 +1403,7 @@ export const compScreen: ScreenDef = {
               ? [oneKnobPanel(ctx, level, `${b}.comp.oneKnob.on`, undefined, (next) => setCompOneKnob(ctx, b, next))]
               : [
                   el("span", { class: "dyn-caption", text: "Auto\nMakeup" }),
-                  pulldown(ctx, makeup ? "On" : "Off", ["Off", "On"], (v) => void ctx.store.set(`${b}.comp.autoMakeup`, v === "On"), {
+                  pulldown(ctx, () => (ctx.store.bool(`${b}.comp.autoMakeup`, false) ? "On" : "Off"), ["Off", "On"], (v) => void ctx.store.set(`${b}.comp.autoMakeup`, v === "On"), {
                     path: `${b}.comp.autoMakeup`,
                     label: "Auto Makeup",
                   }),
@@ -1417,7 +1416,7 @@ export const compScreen: ScreenDef = {
               el("span", { class: "dyn-caption", text: "Knee" }),
               oneKnob
                 ? lockedPulldown(ctx.store.str(`${b}.comp.knee`, "Medium"))
-                : pulldown(ctx, ctx.store.str(`${b}.comp.knee`, "Medium"), COMP_KNEES, (v) => void ctx.store.set(`${b}.comp.knee`, v), {
+                : pulldown(ctx, () => ctx.store.str(`${b}.comp.knee`, "Medium"), COMP_KNEES, (v) => void ctx.store.set(`${b}.comp.knee`, v), {
                     path: `${b}.comp.knee`,
                     label: "Knee",
                   }),
@@ -1481,10 +1480,10 @@ export const duckerScreen: ScreenDef = {
               el("span", { class: "dyn-caption", text: "Ducker Source" }),
               (() => {
                 const sources = duckerSources(ctx.model);
-                const held = ctx.store.str(`${b}.ducker.source`, DUCKER_SOURCE_DEFAULT);
+                const heldNow = (): string => ctx.store.str(`${b}.ducker.source`, DUCKER_SOURCE_DEFAULT);
                 // The box carries the channel's own name; the list under it
                 // carries the numbers alone.
-                const box = sources.find((s) => s.label === held)?.boxed ?? held;
+                const boxed = (held: string): string => sources.find((s) => s.label === held)?.boxed ?? held;
                 // The unit lays the list out three rows by eight: the mono
                 // channels along the first, the stereo ones along the second
                 // with the stereo bus at its far end, and the mixes on the third.
@@ -1496,11 +1495,11 @@ export const duckerScreen: ScreenDef = {
                   if (i === mono + stereo) return { row: 2, column: DUCKER_SOURCE_COLUMNS };
                   return { row: 3, column: i - mono - stereo };
                 };
-                return pulldown(ctx, box, sources.map((s) => s.label), (v) => void ctx.store.set(`${b}.ducker.source`, v), {
+                return pulldown(ctx, () => boxed(heldNow()), sources.map((s) => s.label), (v) => void ctx.store.set(`${b}.ducker.source`, v), {
                   path: `${b}.ducker.source`,
                   label: "Ducker Source",
                   listClass: "ducker-source-list",
-                  current: held,
+                  current: heldNow,
                   place,
                 });
               })(),
@@ -1678,7 +1677,7 @@ export const delayScreen: ScreenDef = {
             children: [
               el("span", { class: "delay-caption", text: "Frame rate" }),
               // The unit sets the rates two across and four down.
-              pulldown(ctx, rate, DELAY_FRAME_RATES, (v) => void ctx.store.set(`${b}.delay.frameRate`, v), {
+              pulldown(ctx, () => delayFrameRate(ctx, b), DELAY_FRAME_RATES, (v) => void ctx.store.set(`${b}.delay.frameRate`, v), {
                 path: `${b}.delay.frameRate`,
                 label: "Frame rate",
                 columns: 2,
@@ -1855,7 +1854,7 @@ export const eqScreen: ScreenDef = {
                   ctx,
                   level,
                   `${base}.eq.oneKnob.on`,
-                  pulldown(ctx, ctx.store.str(`${base}.eq.oneKnob.type`, "Intensity"), EQ_ONE_KNOB_TYPES, (v) => setEqOneKnobType(ctx, base, v), {
+                  pulldown(ctx, () => ctx.store.str(`${base}.eq.oneKnob.type`, "Intensity"), EQ_ONE_KNOB_TYPES, (v) => setEqOneKnobType(ctx, base, v), {
                     path: [`${base}.eq.oneKnob.type`, `${base}.eq.oneKnob.level`],
                     label: "1-knob type",
                   }),
@@ -1864,7 +1863,7 @@ export const eqScreen: ScreenDef = {
               ]
             : [
                 shapeBox(
-                  pulldown(ctx, shape, shapes, (v) => void ctx.store.set(`${base}.eq.${band.key}.shape`, v), {
+                  pulldown(ctx, () => eqBandShape(ctx.store, base, band.key), shapes, (v) => void ctx.store.set(`${base}.eq.${band.key}.shape`, v), {
                     path: `${base}.eq.${band.key}.shape`,
                     label: `${band.label} Shape`,
                     render: (option) => Icons.eqShape(option),

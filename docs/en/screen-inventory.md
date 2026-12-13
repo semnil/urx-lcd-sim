@@ -2488,6 +2488,11 @@ with more than five: DUCKER's Ducker Source opens as the panel three rows by eig
 amp column in the channel view"), and a delay's Note as three rows of five. A card on USER DEFINED KNOBS
 is not such a box: a tap on it opens USER DEFINED KNOBS' assignment sheet.
 
+A list or a sheet left up while the unit moves the value the box holds, or what it can take — Rec Point
+losing PRE EQ to the morphing strip, Pitch Fix's Scale under MIDI Control — is drawn again with the choices
+it offers then, lighting the value held then. The focus stays on the choice it stood on, and goes to the
+one held where that choice has gone, or to the first where none is held.
+
 A list's panel sets its choices 4px inside it on every edge, with 4px between them (measured on
 p084-3: the panel runs y46..225, its first tile starts at y50 and its last ends at y221).
 

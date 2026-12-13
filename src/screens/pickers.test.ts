@@ -690,9 +690,63 @@ describe("a pulldown's list on the glass", () => {
     expect(options.map((o) => o.classList.contains("is-on")), "the held one still lit").toEqual([false, false, false, false, true]);
   });
 
+  it("follows the unit moving the point it holds and the points it can take while the list is up, the focus kept on its option", async () => {
+    const { shell, box } = await open();
+    box()?.click();
+    await flush();
+    const options = (): HTMLElement[] => [...shell.root.querySelectorAll<HTMLElement>(".dropdown-list > *")];
+    const named = (name: string): HTMLElement | undefined => options().find((o) => o.textContent === name);
+    const face = (): (string | string[] | undefined)[][] => [
+      options().map((o) => o.textContent ?? ""),
+      options().filter((o) => o.classList.contains("is-on")).map((o) => o.textContent ?? ""),
+      options().filter((o) => o.getAttribute("aria-selected") === "true").map((o) => o.textContent ?? ""),
+      [document.activeElement?.textContent ?? undefined],
+    ];
+    const all = ["PRE GATE", "PRE COMP", "PRE EQ", "PRE INS FX", "PRE FADER"];
+    await shell.ctx.store.set("ch.ch1.recPoint", "PRE EQ");
+    await flush();
+    named("PRE INS FX")?.focus();
+    expect(face(), "the point the unit moved to lit").toEqual([all, ["PRE EQ"], ["PRE EQ"], ["PRE INS FX"]]);
+    await shell.ctx.store.set("ch.ch1.recPoint", "PRE FADER");
+    await shell.ctx.store.set("ch.ch1.compEqOrder", "SSMCS");
+    await flush();
+    const ssmcs = all.filter((o) => o !== "PRE EQ");
+    expect(face(), "the morphing strip takes PRE EQ off the list").toEqual([ssmcs, ["PRE FADER"], ["PRE FADER"], ["PRE INS FX"]]);
+    await shell.ctx.store.set("ch.ch1.compEqOrder", "COMP->EQ");
+    await flush();
+    named("PRE EQ")?.focus();
+    await shell.ctx.store.set("ch.ch1.compEqOrder", "SSMCS");
+    await flush();
+    expect(face(), "the option the focus stood on gone, the focus on the one held").toEqual([ssmcs, ["PRE FADER"], ["PRE FADER"], ["PRE FADER"]]);
+  });
+
+  it.each([
+    ["list", ["A", "B", "C", "D"], ".dropdown-list > *"],
+    ["sheet", ["A", "B", "C", "D", "E", "F", "G"], ".source-btn"],
+  ])("puts the focus on the %s's held choice, or its first, where the unit takes away the one it stood on", async (_kind, letters, choice) => {
+    const { shell } = await open();
+    let offered: readonly string[] = letters;
+    const box = pulldown(shell.ctx, () => shell.ctx.store.str("ui.letters", "A"), () => offered, () => undefined, { label: "Letters", path: "ui.letters" });
+    shell.root.querySelector(".main")?.appendChild(box);
+    box.click();
+    await flush();
+    const choices = (): HTMLElement[] => [...shell.root.querySelectorAll<HTMLElement>(choice)];
+    const focused = (): string | null | undefined => document.activeElement?.textContent;
+    choices().find((c) => c.textContent === "B")?.focus();
+    offered = letters.filter((l) => l !== "B");
+    await shell.ctx.store.set("ui.letters", "C");
+    await flush();
+    expect([choices().map((c) => c.textContent).includes("B"), focused()], "B gone, the focus on the C held").toEqual([false, "C"]);
+    choices().find((c) => c.textContent === "D")?.focus();
+    offered = letters.filter((l) => l !== "B" && l !== "D");
+    await shell.ctx.store.set("ui.letters", "Z");
+    await flush();
+    expect(focused(), "D gone and none held, the focus on the first").toBe("A");
+  });
+
   it("opens with the focus on its first option where the box holds none of them", async () => {
     const { shell } = await open();
-    const box = pulldown(shell.ctx, "Z", ["A", "B"], () => undefined, { label: "Letters", path: "ui.letters" });
+    const box = pulldown(shell.ctx, () => "Z", ["A", "B"], () => undefined, { label: "Letters", path: "ui.letters" });
     shell.root.querySelector(".main")?.appendChild(box);
     box.focus();
     await press("Enter");

@@ -771,7 +771,7 @@ function effectGrid(
       const face = p.notes ? Icons.note : undefined;
       // The note values open in a place of their own, five across from the top left.
       const notes = face ? { face, listClass: "efx-note-list", optionClass: "efx-note-option" } : {};
-      return cell(caption, pulldown(ctx, value, p.options, take, { label: named, path, ...notes }), undefined, place);
+      return cell(caption, pulldown(ctx, () => ctx.store.str(path, p.fallback), p.options, take, { label: named, path, ...notes }), undefined, place);
     }
     const path = `${holder.base}.${p.key}`;
     const on = ctx.store.bool(path, p.fallback);
@@ -953,7 +953,7 @@ function pitchNotes(ctx: AppContext, holder: EffectHolder, params: readonly Effe
           class: "pitch-row",
           children: [
             el("span", { class: "pitch-row-caption", text: p.label }),
-            pulldown(ctx, at(p.key), offered(p), (v) => take(p, v), {
+            pulldown(ctx, () => at(p.key), () => offered(p), (v) => take(p, v), {
               label: p.label,
               path: `${holder.base}.${p.key}`,
               writes: (v) => ctx.store.writesOf(() => take(p, v)),

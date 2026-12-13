@@ -922,6 +922,35 @@ describe("the screen an effect is set on", () => {
     expect(lit(), "Single takes the key alone").toEqual(["F"]);
   });
 
+  it("draws Pitch Fix's Scale sheet again as the unit moves the scales it offers and the scale it holds", async () => {
+    const shell = await openParams("ch1", "Pitch Fix");
+    document.body.appendChild(shell.root);
+    await click(shell, ".efx-page-next");
+    [...shell.root.querySelectorAll<HTMLElement>(".pitch-row")]
+      .find((r) => r.querySelector(".pitch-row-caption")?.textContent === "Scale")
+      ?.querySelector<HTMLElement>(".pulldown")
+      ?.click();
+    await flush();
+    const tiles = (): HTMLElement[] => [...shell.root.querySelectorAll<HTMLElement>(".source-btn")];
+    const face = (): string[][] => [
+      tiles().map((t) => t.textContent ?? ""),
+      tiles().filter((t) => t.getAttribute("aria-pressed") === "true").map((t) => t.textContent ?? ""),
+      [document.activeElement?.textContent ?? ""],
+    ];
+    const named = ["Single", "Major", "Natural Minor", "Harmonic Minor", "Melodic Minor", "Pentatonic"];
+    tiles().find((t) => t.textContent === "Single")?.focus();
+    expect(face(), "Off, as it ships").toEqual([["Custom", ...named, "Chromatic"], ["Chromatic"], ["Single"]]);
+    await shell.ctx.store.set("ch.ch1.insFx.midiControl", "Real Time");
+    await shell.ctx.store.set("ch.ch1.insFx.scale", "Custom");
+    await flush();
+    expect(face(), "Real Time offers Custom and Single").toEqual([["Custom", "Single"], ["Custom"], ["Single"]]);
+    tiles().find((t) => t.textContent === "Custom")?.focus();
+    await shell.ctx.store.set("ch.ch1.insFx.scale", "Single");
+    await flush();
+    expect(face(), "the scale the unit moved to lit").toEqual([["Custom", "Single"], ["Single"], ["Custom"]]);
+    shell.root.remove();
+  });
+
   it("follows MIDI Control with Pitch Fix's keyboard and the scales its list offers, as the unit does", async () => {
     // URX44V, 2026-10-08: Off offers every scale, Setting all but Chromatic, Real Time Custom and Single.
     // Real Time empties the keyboard and turns any scale but Single to Custom; Setting from Off empties a
