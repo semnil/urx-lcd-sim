@@ -263,11 +263,19 @@ function press(node: HTMLElement): void {
 const layered = (root: HTMLElement, before: ReadonlySet<HTMLElement>): HTMLElement[] =>
   controls(root).filter((n) => !before.has(n) && n.closest("[data-overlay]") !== null);
 
-/** The written values of `written` that `node` does not name, unless it hands the unit an operation. */
-function unnamedBy(node: HTMLElement, written: readonly ParamPath[]): string | null {
-  const names = lockNames(node, "path");
-  const missed = lockNames(node, "op").length ? [] : written.filter((p) => !screenOnly(p) && !names.includes(p));
-  return missed.length ? `${describeNode(node)} names [${names.join(", ")}] and writes ${missed.join(", ")}` : null;
+/** What `node` names as it stands, read before a press on it: a control whose writes turn on the values it finds names them afresh. */
+interface Named {
+  node: HTMLElement;
+  paths: string[];
+  ops: string[];
+}
+
+const namedBy = (node: HTMLElement): Named => ({ node, paths: lockNames(node, "path"), ops: lockNames(node, "op") });
+
+/** The written values of `written` that the control did not name as it was pressed, unless it hands the unit an operation. */
+function unnamedBy({ node, paths, ops }: Named, written: readonly ParamPath[]): string | null {
+  const missed = ops.length ? [] : written.filter((p) => !screenOnly(p) && !paths.includes(p));
+  return missed.length ? `${describeNode(node)} names [${paths.join(", ")}] and writes ${missed.join(", ")}` : null;
 }
 
 /** Queue the state of the screen `shown` puts it in, where the survey has not reached it and has room for it. */
@@ -298,16 +306,18 @@ async function take(survey: Survey, task: Task): Promise<string | null> {
     const before = new Set(controls(root));
     const node = [...before][task.i];
     if (!node) throw new Error(`no control ${task.i} on ${route.id}`);
+    const named = namedBy(node);
     press(node);
     await flush();
     if (task.kind === "pick") {
       const pick = layered(root, before)[task.j];
       if (!pick) throw new Error(`no control ${task.j} on what ${describeNode(node)} opens`);
       at.edits.length = 0;
+      const picked = namedBy(pick);
       press(pick);
       await flush();
       survey.picks++;
-      const missed = unnamedBy(pick, [...new Set(at.edits.map(([p]) => p))]);
+      const missed = unnamedBy(picked, [...new Set(at.edits.map(([p]) => p))]);
       return missed && `${missed}, on what ${describeNode(node)} opens`;
     }
     survey.presses++;
@@ -317,7 +327,7 @@ async function take(survey: Survey, task: Task): Promise<string | null> {
       reach(survey, [...task.shown.filter(([p]) => !written.includes(p)), ...at.edits.filter(([p]) => isShown(p))]);
     if (sameScreen && written.every(isShown))
       for (const j of sampled(layered(root, before))) survey.tasks.push({ kind: "pick", shown: task.shown, i: task.i, j });
-    return unnamedBy(node, written);
+    return unnamedBy(named, written);
   } finally {
     release();
   }

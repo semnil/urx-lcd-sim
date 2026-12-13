@@ -752,7 +752,7 @@ export class Shell {
             }
           });
         this.shutSubmenu();
-        this.ctx.overlay(dialog({ message: question, caution: true, onOk: writing(this.ctx.store.writesOf(flatten), flatten) }));
+        this.ctx.overlay(dialog({ message: question, caution: true, onOk: writing(() => this.ctx.store.writesOf(flatten), flatten) }));
         return;
       }
       if (!copy) return;
@@ -789,7 +789,7 @@ export class Shell {
           dialog({
             message: `Return to default ${copy.name} Setting?`,
             caution: true,
-            onOk: writing(this.ctx.store.writesOf(() => put(values)), reset),
+            onOk: writing(() => this.ctx.store.writesOf(() => put(values)), reset),
           }),
         );
       }

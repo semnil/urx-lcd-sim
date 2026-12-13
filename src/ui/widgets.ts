@@ -10,7 +10,7 @@ import { clamp } from "../device/store";
 import { levelBarShare } from "../model/dynamics";
 import { CLIP_DB } from "../model/levels";
 import type { ParamPath } from "../device/path";
-import { LOCKED_CLASS, OFF_MARK, aimOf, aimed, drawnScale, el, fromInnerControl, makeTappable, setPressed, writes, writing } from "./dom";
+import { LOCKED_CLASS, OFF_MARK, aimedAs, drawnScale, el, fromInnerControl, makeTappable, setPressed, writes, writing } from "./dom";
 import { Icons } from "./icons";
 import type { NumericSpec } from "./param-spec";
 import { KNOB_SIZE, KNOB_START_DEG, KNOB_SWEEP_DEG, formatValue, rangeAttrs, unitOf } from "./param-spec";
@@ -1145,7 +1145,8 @@ function openOptions(ctx: AppContext, spec: OptionListSpec): void {
   let held: HTMLElement | null = null;
   for (const option of spec.options) {
     const out = spec.disabled?.includes(option) === true;
-    const node = listOption(option, option === spec.value, writing(spec.writes?.(option) ?? [], () => {
+    // What a choice writes can turn on the values the list stands over, which the unit can move while it is up.
+    const node = listOption(option, option === spec.value, writing(spec.writes ? () => spec.writes!(option) : [], () => {
       if (out) return;
       close();
       spec.onPick(option);
@@ -1257,10 +1258,10 @@ export function dialog(options: DialogOptions): HTMLElement {
       ? null
       : button(
           options.okLabel ?? "OK",
-          aimed(() => {
+          aimedAs(() => {
             close();
             onOk();
-          }, aimOf(onOk)),
+          }, onOk),
         );
   modal.cancel = () => {
     close();
@@ -1272,7 +1273,7 @@ export function dialog(options: DialogOptions): HTMLElement {
       close();
       c.onPick();
     };
-    return button(c.label, aimed(pick, aimOf(c.onPick)));
+    return button(c.label, aimedAs(pick, c.onPick));
   });
   const focusable = ok === null ? [cancel] : options.okOnly === true ? [ok] : [cancel, ok];
   overlay.appendChild(
