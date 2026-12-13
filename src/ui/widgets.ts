@@ -319,8 +319,8 @@ const SHEET_COLUMNS = 4;
 export function optionSheet(
   ctx: AppContext,
   label: string,
-  options: readonly string[],
-  current: string,
+  options: () => readonly string[],
+  current: () => string,
   onPick: (value: string) => void,
   columns = SHEET_COLUMNS,
   onClose: (() => void) | undefined,
@@ -330,12 +330,16 @@ export function optionSheet(
     title: label,
     label,
     ...(onClose ? { onClose } : {}),
+    // The unit can move the choices the sheet offers and the one it holds while it is up.
+    follows: () => [options(), current()],
     build: (close) => {
+      const offered = options();
+      const held = current();
       const rows: (HTMLElement | null)[][] = [];
-      for (let i = 0; i < options.length; i += columns) {
+      for (let i = 0; i < offered.length; i += columns) {
         // What a choice writes can turn on values the unit can move while the sheet is up, as on a list.
-        const row = options.slice(i, i + columns).map((o) =>
-          toggle(o, o === current, writing(() => pickWrites(o), () => {
+        const row = offered.slice(i, i + columns).map((o) =>
+          toggle(o, o === held, writing(() => pickWrites(o), () => {
             onPick(o);
             close();
             ctx.repaint();
@@ -363,8 +367,10 @@ export function drawFace(node: HTMLElement, value: string, face: OptionFace | un
 /** A box that shows its value and opens the list of values it can take, named by the setting it sets and its value. */
 export function pulldown(
   ctx: AppContext,
-  value: string,
-  options: readonly string[],
+  /** The value the box holds, read as the box and its list are drawn: an open list lights it again as the unit moves it. */
+  value: () => string,
+  /** The values it can take, read the same way where the unit can move them. */
+  options: readonly string[] | (() => readonly string[]),
   onPick: (v: string) => void,
   look: Pick<OptionListSpec, "render" | "optionClass" | "listClass" | "place"> &
     Partial<Pick<OptionListSpec, "writes">> & {
@@ -375,7 +381,7 @@ export function pulldown(
     open?: () => void;
     columns?: number;
     /** What the list marks as held, where the box prints the value by another name. */
-    current?: string;
+    current?: () => string;
     /**
      * Draws a value as a mark, in the box and in the list on the glass. The sheet's
      * tiles carry names alone, so a long list that draws marks gives itself a place.
@@ -383,9 +389,11 @@ export function pulldown(
     face?: OptionFace;
   },
 ): HTMLElement {
+  const shown = value();
+  const offered = typeof options === "function" ? options : (): readonly string[] => options;
   const node = el("div", {
     class: "pulldown",
-    children: [drawFace(el("span", { class: "pulldown-value", text: value }), value, look.face), el("span", { class: "pulldown-mark" })],
+    children: [drawFace(el("span", { class: "pulldown-value", text: shown }), shown, look.face), el("span", { class: "pulldown-mark" })],
   });
   const { label, path, open, columns, current, face, writes: pickWrites, ...list } = look;
   const paths = typeof path === "string" ? [path] : path;
@@ -397,7 +405,8 @@ export function pulldown(
   // A list the glass cannot hold opens on the sheet the unit opens a long list
   // on. A list that draws its own faces stays on the glass, since the sheet's
   // tiles carry names alone, and so does one the caller has given a place.
-  const onSheet = !open && !list.render && !list.listClass && options.length > OPTIONS_ON_THE_GLASS;
+  const count = offered().length;
+  const onSheet = !open && !list.render && !list.listClass && count > OPTIONS_ON_THE_GLASS;
   const render = face ? (o: string): Node => face(o) ?? document.createTextNode(o) : undefined;
   node.setAttribute("aria-haspopup", onSheet ? "dialog" : "listbox");
   // The box stands expanded while the list or the sheet it opens is up.
@@ -409,13 +418,13 @@ export function pulldown(
       (onSheet
         ? () => {
             expand(true);
-            optionSheet(ctx, label, options, held, onPick, columns, () => expand(false), optionWrites);
+            optionSheet(ctx, label, offered, held, onPick, columns, () => expand(false), optionWrites);
           }
         : () => {
             expand(true);
             openOptions(ctx, {
-              value: () => held,
-              options,
+              value: held,
+              options: offered,
               onPick,
               anchor: node,
               onClose: () => expand(false),
@@ -425,7 +434,7 @@ export function pulldown(
             });
           }),
   );
-  setSpokenAttr(node, "aria-label", `${label ? `${label}: ` : ""}${value} (${options.length} options)`);
+  setSpokenAttr(node, "aria-label", `${label ? `${label}: ` : ""}${shown} (${count} options)`);
   return node;
 }
 
@@ -471,6 +480,12 @@ export interface PickerSheetSpec {
   onClose?: () => void;
   /** The well the bar runs in, for choices that do not all fit. */
   scroll?: { track: number; unit: number };
+  /**
+   * What the sheet shows that the unit can move while it is up — the value it holds, the choices it offers — read
+   * as the store moves. Where it reads otherwise, `build` draws the choices again in place: the focus stays on the
+   * choice it stood on, and goes to the one held, or to the first, where that choice has gone.
+   */
+  follows?: () => unknown;
 }
 
 /**
@@ -507,6 +522,22 @@ export function pickerSheet(ctx: AppContext, spec: PickerSheetSpec): HTMLElement
     attrs: { role: "dialog", "aria-modal": "true", "aria-label": spec.label ?? spec.title },
     children: [panel],
   });
+  let off = (): void => undefined;
+  if (spec.follows) {
+    const follows = spec.follows;
+    let drawn = JSON.stringify(follows());
+    off = ctx.store.onChange(() => {
+      const now = JSON.stringify(follows());
+      if (now === drawn) return;
+      drawn = now;
+      const focused = activeIn(content);
+      const stood = focused !== null && content.contains(focused) ? focused.textContent : null;
+      content.replaceChildren(...spec.build(() => close()).childNodes);
+      if (stood === null) return;
+      const choices = [...content.querySelectorAll<HTMLElement>("button")];
+      (choices.find((c) => c.textContent === stood) ?? choices.find((c) => c.getAttribute("aria-pressed") === "true") ?? choices[0])?.focus();
+    });
+  }
   let pressOnPanel = false;
   sheet.addEventListener("pointerdown", (ev) => {
     pressOnPanel = panel.contains(ev.target as Node);
@@ -517,7 +548,10 @@ export function pickerSheet(ctx: AppContext, spec: PickerSheetSpec): HTMLElement
     if (!onPanel) close();
   });
   MODALS.set(sheet, { cancel: () => close() });
-  close = ctx.overlay(sheet, spec.onClose);
+  close = ctx.overlay(sheet, () => {
+    off();
+    spec.onClose?.();
+  });
   queueMicrotask(() => back.focus());
   return sheet;
 }
@@ -1107,7 +1141,8 @@ function offsetWithin(node: HTMLElement, root: HTMLElement): { left: number; top
 interface OptionListSpec {
   /** The value held, which the list lights, read as it is drawn. */
   value: () => string;
-  options: readonly string[];
+  /** The values it offers, read as it is drawn. */
+  options: () => readonly string[];
   onPick: (value: string) => void;
   /** Places the list. Without one it opens against `anchor`. */
   listClass?: string;
@@ -1150,9 +1185,9 @@ function openOptions(ctx: AppContext, spec: OptionListSpec): void {
   // The choices are on the list before it goes up, so the page's locks are drawn on them as it does.
   let close = (): void => undefined;
   MODALS.set(sheet, { cancel: () => close() });
-  const draw = (out: readonly string[], value: string): { nodes: HTMLElement[]; held: HTMLElement | null } => {
+  const draw = (options: readonly string[], out: readonly string[], value: string): { nodes: HTMLElement[]; held: HTMLElement | null } => {
     let held: HTMLElement | null = null;
-    const nodes = spec.options.map((option, index) => {
+    const nodes = options.map((option, index) => {
       const shut = out.includes(option);
       // What a choice writes can turn on the values the list stands over, which the unit can move while it is up.
       const node = listOption(option, option === value, writing(() => spec.writes(option), () => {
@@ -1176,24 +1211,26 @@ function openOptions(ctx: AppContext, spec: OptionListSpec): void {
     });
     return { nodes, held };
   };
-  // The options out of reach and the value held, as the list was last drawn: the unit can move either while it
-  // is up, and the options are drawn again as it does, the focus kept on the option it stood on.
-  const face = (): { out: readonly string[]; value: string; key: string } => {
+  // The options offered, those out of reach and the value held, as the list was last drawn: the unit can move
+  // any of them while it is up, and the options are drawn again as it does, the focus kept on the option it
+  // stood on, or put on the one held where that option has gone.
+  const face = (): { options: readonly string[]; out: readonly string[]; value: string; key: string } => {
+    const options = spec.options();
     const out = spec.disabled?.() ?? [];
     const value = spec.value();
-    return { out, value, key: JSON.stringify([out, value]) };
+    return { options, out, value, key: JSON.stringify([options, out, value]) };
   };
   let drawn = face();
-  const first = draw(drawn.out, drawn.value);
+  const first = draw(drawn.options, drawn.out, drawn.value);
   list.append(...first.nodes);
   const off = ctx.store.onChange(() => {
     const now = face();
     if (now.key === drawn.key) return;
+    const stood = drawn.options[[...list.children].indexOf(activeIn(list) as Element)];
     drawn = now;
-    const at = [...list.children].indexOf(activeIn(list) as Element);
-    const { nodes } = draw(now.out, now.value);
+    const { nodes, held } = draw(now.options, now.out, now.value);
     list.replaceChildren(...nodes);
-    nodes[at]?.focus();
+    if (stood !== undefined) (nodes[now.options.indexOf(stood)] ?? held ?? nodes[0])?.focus();
   });
   sheet.addEventListener("click", (ev) => {
     if ((ev.target as HTMLElement).closest(".dropdown-list")) return;
@@ -1223,7 +1260,7 @@ function openOptions(ctx: AppContext, spec: OptionListSpec): void {
 
 /** A box that names a setting and opens the list of values it can take, standing expanded while the list is up. */
 export function dropdown(ctx: AppContext, spec: DropdownSpec): HTMLElement {
-  const { path, ...list } = spec;
+  const { path, options, ...list } = spec;
   const node = el("button", {
     class: "dropdown-box",
     attrs: { "aria-haspopup": "listbox", "aria-expanded": "false", "aria-label": `${spec.label}: ${spec.value()}` },
@@ -1232,6 +1269,7 @@ export function dropdown(ctx: AppContext, spec: DropdownSpec): HTMLElement {
       node.setAttribute("aria-expanded", "true");
       openOptions(ctx, {
         ...list,
+        options: () => options,
         writes: () => [path],
         onClose: () => node.setAttribute("aria-expanded", "false"),
       });

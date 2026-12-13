@@ -11,7 +11,6 @@ import type { Strip } from "../model/types";
 import { allStrips, carriesInsert } from "../model/types";
 import { markShut, writing } from "../ui/dom";
 import { pickerGrid, pickerSheet, toggle } from "../ui/widgets";
-import { activeIn } from "../ui/active";
 import { insertBase } from "./signal-flow";
 import { carriesStereo } from "./stereo-link";
 
@@ -137,14 +136,13 @@ export function effectSheet(
     writes: (name: string) => readonly string[];
   },
 ): HTMLElement {
-  // The unit can move what the channel runs and what it can take while the sheet is up: link the pair, change
-  // the sampling frequency, take an effect on another channel. The tiles are drawn again as the store moves,
-  // before anything can touch the old ones.
-  let off = (): void => undefined;
   return pickerSheet(ctx, {
     title: EFFECT_SHEET_TITLE,
     label: EFFECT_SHEET_TITLE,
-    onClose: () => off(),
+    // The unit can move what the channel runs and what it can take while the sheet is up: link the pair, change
+    // the sampling frequency, take an effect on another channel. The tiles are drawn again as the store moves,
+    // before anything can touch the old ones.
+    follows: () => [spec.current(), spec.choices()],
     build: (close) => {
       // Where an effect is taken turns on whether the pair is linked, so what a tile writes is named as it is drawn.
       const tile = (o: EffectChoice, current: string): HTMLElement =>
@@ -168,23 +166,7 @@ export function effectSheet(
         for (let i = 0; i < rest.length; i += spec.perRow) rows.push(pad(rest.slice(i, i + spec.perRow).map((o) => tile(o, current))));
         return rows;
       };
-      const face = (): { choices: EffectChoice[]; current: string; key: string } => {
-        const choices = spec.choices();
-        const current = spec.current();
-        return { choices, current, key: JSON.stringify([current, choices]) };
-      };
-      let drawn = face();
-      const grid = pickerGrid(rowsOf(drawn.choices, drawn.current));
-      off = ctx.store.onChange(() => {
-        const now = face();
-        if (now.key === drawn.key) return;
-        drawn = now;
-        const focused = activeIn(grid);
-        const name = focused !== null && grid.contains(focused) ? focused.textContent : null;
-        grid.replaceChildren(...pickerGrid(rowsOf(now.choices, now.current)).childNodes);
-        if (name !== null) [...grid.querySelectorAll<HTMLElement>(".source-btn")].find((b) => b.textContent === name)?.focus();
-      });
-      return grid;
+      return pickerGrid(rowsOf(spec.choices(), spec.current()));
     },
   });
 }

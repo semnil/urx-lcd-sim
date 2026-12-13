@@ -77,12 +77,14 @@ const STREAM_SOURCE_ROWS: (string | null)[][] = [
 /** The sheet a bus fed from inside the mixer drops: the buses it can listen to. */
 function busSourceSheet(ctx: AppContext, strip: Strip): HTMLElement {
   const path = `ch.${strip.id}.source`;
-  const current = ctx.store.str(path, "");
+  const held = (): string => ctx.store.str(path, "");
   return pickerSheet(ctx, {
     title: strip.label,
     label: `${strip.label} source`,
-    build: (close) =>
-      pickerGrid(
+    follows: held,
+    build: (close) => {
+      const current = held();
+      return pickerGrid(
         STREAM_SOURCE_ROWS.map((row) =>
           row.map((label) =>
             label === null
@@ -94,7 +96,8 @@ function busSourceSheet(ctx: AppContext, strip: Strip): HTMLElement {
                 }), "source-btn"),
           ),
         ),
-      ),
+      );
+    },
   });
 }
 
@@ -109,13 +112,15 @@ function busSourceSheet(ctx: AppContext, strip: Strip): HTMLElement {
 export function inputSourceSheet(ctx: AppContext, strip: Strip): HTMLElement {
   if (strip.kind === "streaming") return busSourceSheet(ctx, strip);
   const path = `ch.${strip.id}.source`;
-  const current = ctx.store.str(path, "MIC/LINE");
+  const held = (): string => ctx.store.str(path, "MIC/LINE");
   const title = pairTitle(ctx, strip);
   return pickerSheet(ctx, {
     title,
     label: `${title} input source`,
     scroll: { track: BAR_H, unit: ROW_H + ROW_GAP },
+    follows: held,
     build: (close) => {
+      const current = held();
       // Selecting a source on one channel of a mono pair fixes its partner, in
       // one operation of the store.
       const pick = (label: string): void => {

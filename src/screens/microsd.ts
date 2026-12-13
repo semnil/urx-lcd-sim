@@ -1002,12 +1002,14 @@ function recordSourceRows(ctx: AppContext): (string | null)[][] {
  */
 export function recordSourceSheet(ctx: AppContext, slot: number): HTMLElement {
   const key = `sd.track.${slot}`;
-  const current = ctx.store.str(key, "None");
+  const held = (): string => ctx.store.str(key, "None");
   const title = `REC Track ${2 * slot + 1}/${2 * slot + 2}`;
   return pickerSheet(ctx, {
     title,
     label: `${title} source`,
+    follows: held,
     build: (close) => {
+      const current = held();
       const pick = (label: string): void => {
         void ctx.store.set(key, label);
         close();

@@ -29,12 +29,14 @@ const BUS_SOURCE_ROWS: (string | null)[][] = [
  * automatically after selection." */
 function monitorSourceSheet(ctx: AppContext, bus: number): HTMLElement {
   const path = `monitor.${bus}.source`;
-  const current = ctx.store.str(path, "STEREO");
+  const held = (): string => ctx.store.str(path, "STEREO");
   return pickerSheet(ctx, {
     title: `MONITOR ${bus}`,
     label: `Monitor ${bus} source`,
-    build: (close) =>
-      pickerGrid(
+    follows: held,
+    build: (close) => {
+      const current = held();
+      return pickerGrid(
         BUS_SOURCE_ROWS.map((row) =>
           row.map((label) =>
             label === null
@@ -46,7 +48,8 @@ function monitorSourceSheet(ctx: AppContext, bus: number): HTMLElement {
                 }), "source-btn"),
           ),
         ),
-      ),
+      );
+    },
   });
 }
 

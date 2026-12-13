@@ -889,7 +889,7 @@ export const dateTimeScreen: ScreenDef = {
                   class: "dt-format",
                   children: [
                     el("span", { class: "dt-format-head", text: "Date" }),
-                    pulldown(ctx, ctx.store.str("setup.dateTime.dateFormat", "MM/DD/YYYY"), ["MM/DD/YYYY", "DD/MM/YYYY", "YYYY/MM/DD"], (v) => void ctx.store.set("setup.dateTime.dateFormat", v), {
+                    pulldown(ctx, () => ctx.store.str("setup.dateTime.dateFormat", "MM/DD/YYYY"), ["MM/DD/YYYY", "DD/MM/YYYY", "YYYY/MM/DD"], (v) => void ctx.store.set("setup.dateTime.dateFormat", v), {
                       path: "setup.dateTime.dateFormat",
                       label: "Date",
                     }),
@@ -899,7 +899,7 @@ export const dateTimeScreen: ScreenDef = {
                   class: "dt-format",
                   children: [
                     el("span", { class: "dt-format-head", text: "Time" }),
-                    pulldown(ctx, ctx.store.str("setup.dateTime.timeFormat", "24h"), ["24h", "12h"], (v) => void ctx.store.set("setup.dateTime.timeFormat", v), { path: "setup.dateTime.timeFormat", label: "Time" }),
+                    pulldown(ctx, () => ctx.store.str("setup.dateTime.timeFormat", "24h"), ["24h", "12h"], (v) => void ctx.store.set("setup.dateTime.timeFormat", v), { path: "setup.dateTime.timeFormat", label: "Time" }),
                   ],
                 }),
               ],
@@ -928,7 +928,7 @@ export const integrationScreen: ScreenDef = {
               class: "dt-row",
               children: [
                 el("span", { class: "dt-caption", text: `for FX${i + 1}` }),
-                pulldown(ctx, ctx.store.str(`setup.integration.${key}`, "MIX 1"), mixes, (v) => void ctx.store.set(`setup.integration.${key}`, v), { path: `setup.integration.${key}`, label: `for FX${i + 1}` }),
+                pulldown(ctx, () => ctx.store.str(`setup.integration.${key}`, "MIX 1"), mixes, (v) => void ctx.store.set(`setup.integration.${key}`, v), { path: `setup.integration.${key}`, label: `for FX${i + 1}` }),
               ],
             }),
           ),

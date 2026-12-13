@@ -1494,6 +1494,11 @@ A picker sheet's button sets a name on two lines 14px apart. In wide/p060-1, [MO
 y169..177 and `1` on y183..191. p106-2 draws its buttons' lines 16px apart, but every sheet sets them 14px apart
 (the operator's choice).
 
+A picker sheet left up while the unit moves the value it holds — the input, output, recording or MONITOR
+source, the streaming bus's source, SSMCS's Sweet Spot Data — is drawn again, lighting the value held then
+(`follows` on `pickerSheet`). The focus stays on the choice it stood on, and goes to the one held, or to the
+first, where that choice has gone. COLOR lights no colour as held, so nothing on it moves.
+
 The Sends destination sheet lies over HOME's main area and darkens what it does not cover (toolbar,
 side rail, meters, the USER DEFINED KNOBS bar) with `--scrim`. The [Sends] button that opened the sheet
 stays bright (measured on p052-1: the toolbar face (66,73,82) becomes (8,12,16), while [Sends] stays
@@ -2482,6 +2487,11 @@ opens a long list on (DELAY's Frame rate). A list laid out in a panel of its own
 with more than five: DUCKER's Ducker Source opens as the panel three rows by eight under the box ("Head
 amp column in the channel view"), and a delay's Note as three rows of five. A card on USER DEFINED KNOBS
 is not such a box: a tap on it opens USER DEFINED KNOBS' assignment sheet.
+
+A list or a sheet left up while the unit moves the value the box holds, or what it can take — Rec Point
+losing PRE EQ to the morphing strip, Pitch Fix's Scale under MIDI Control — is drawn again with the choices
+it offers then, lighting the value held then. The focus stays on the choice it stood on, and goes to the
+one held where that choice has gone, or to the first where none is held.
 
 A list's panel sets its choices 4px inside it on every edge, with 4px between them (measured on
 p084-3: the panel runs y46..225, its first tile starts at y50 and its last ends at y221).
