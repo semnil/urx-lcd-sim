@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 import { Shell } from "../app/shell";
 import { DeviceStore } from "../device/store";
 import { SimTransport } from "../device/sim-transport";
+import type { ParamValue } from "../device/path";
+import type { DeviceTransport, WriteOrigin } from "../device/transport";
 import { factoryState } from "../model/defaults";
 import { effectParams } from "../model/effects";
 import { unitById } from "../model/units";
@@ -343,6 +345,70 @@ describe("the submenu's buttons", () => {
     for (const path of ["ch.bus.mix2.eq.low.gain", "ch.bus.mix2.eq.oneKnob.level"])
       expect(sent.indexOf(path), `${path} after the EQ Type`).toBeGreaterThan(type);
     expect([store.num("ch.bus.mix2.eq.low.gain"), store.num("ch.bus.mix2.eq.oneKnob.level")]).toEqual([3, 30]);
+  });
+
+  // A copy taken with 1-knob EQ on, its bands driven by the knob, pasted onto a channel with it off.
+  async function oneKnobCopy(shell: Shell, screen: string): Promise<Map<string, ParamValue>> {
+    const { store } = shell.ctx;
+    await store.set("ch.ch1.eq.low.gain", 3);
+    await store.set("ch.ch1.eq.oneKnob.on", true);
+    await store.set("ch.ch1.eq.oneKnob.level", 80);
+    await store.set("ch.ch2.eq.low.gain", -2);
+    await at(shell, screen, "ch1");
+    await press(shell, screen === "channel-view" ? "CH Copy" : "Copy");
+    return new Map(store.pathsUnder("ch.ch1.eq").map((p) => [p.slice("ch.ch1.".length), store.get<ParamValue>(p, 0)]));
+  }
+
+  /** The writes to CH 2's EQ that `act` sends, with the origin each goes with. */
+  async function sentBy(act: () => Promise<void>): Promise<[string, ParamValue, WriteOrigin | undefined][]> {
+    const sent: [string, ParamValue, WriteOrigin | undefined][] = [];
+    const original = SimTransport.prototype.write;
+    const write = vi
+      .spyOn(SimTransport.prototype as DeviceTransport, "write")
+      .mockImplementation(function (this: SimTransport, path, value, onSent, origin) {
+        if (path.startsWith("ch.ch2.eq.")) sent.push([path.slice("ch.ch2.".length), value, origin]);
+        return original.call(this, path, value, onSent);
+      });
+    try {
+      await act();
+    } finally {
+      write.mockRestore();
+    }
+    return sent;
+  }
+
+  it.each([
+    ["channel-view", "CH Paste"],
+    ["ch.eq", "Paste"],
+    ["ch.eq", "Compare"],
+  ])("on %s, %s sends the copy's values as a copy's and what 1-knob EQ carries as none", async (screen, label) => {
+    const shell = await mount();
+    const { store } = shell.ctx;
+    const copy = await oneKnobCopy(shell, screen);
+    await at(shell, screen, "ch2");
+    const sent = await sentBy(() => press(shell, label));
+    const fromCopy = sent.filter(([, , origin]) => origin === "copy");
+    expect(fromCopy.map(([rest]) => rest), "the 1-knob and the bands go as the copy's").toEqual(
+      expect.arrayContaining(["eq.oneKnob.on", "eq.oneKnob.level", "eq.low.gain"]),
+    );
+    for (const [rest, value] of fromCopy) expect(value, rest).toEqual(copy.get(rest));
+    expect(
+      sent.filter(([rest, , origin]) => rest.startsWith("eq.oneKnob.base.") && origin === undefined).length,
+      "switching the 1-knob on keeps the gains, as no copy's",
+    ).toBeGreaterThan(0);
+    for (const [rest, value] of copy) expect(store.get<ParamValue>(`ch.ch2.${rest}`, 0), rest).toEqual(value);
+  });
+
+  it("EQ's Default sends the factory's values as no copy's", async () => {
+    const shell = await mount();
+    await oneKnobCopy(shell, "ch.eq");
+    await at(shell, "ch.eq", "ch2");
+    const sent = await sentBy(async () => {
+      await press(shell, "Default");
+      await ok(shell);
+    });
+    expect(sent.length).toBeGreaterThan(0);
+    expect(sent.filter(([, , origin]) => origin !== undefined)).toEqual([]);
   });
 
   it("Gain Flat asks first and on [OK] sets the gains to 0 dB", async () => {

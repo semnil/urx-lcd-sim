@@ -20,7 +20,7 @@
 
 import type { ParamPath, ParamValue } from "./path";
 import { inSubtree } from "./path";
-import type { DeviceTransport, Notify } from "./transport";
+import type { DeviceTransport, Notify, WriteOrigin } from "./transport";
 
 export type ChangeListener = (paths: ReadonlySet<ParamPath>) => void;
 
@@ -118,6 +118,8 @@ export class DeviceStore {
 
   /** The writes of the edit under way, sent together once it ends; null between edits. */
   private edit: Queued[] | null = null;
+  /** Where the values of the edits being made come from, while an operation that names it runs. */
+  private origin: WriteOrigin | undefined = undefined;
 
   /** Whether a path holds a value the screens keep for themselves. */
   private screenOnly: (path: ParamPath) => boolean = () => false;
@@ -399,13 +401,21 @@ export class DeviceStore {
    * through `onWriteFailure`. A path `setScreenOnly` names holds nothing back:
    * its write goes with the others, and where the transport cannot write it, its
    * value stays in the mirror and is not sent, as with an edit to it. An
-   * operation run inside another is part of it.
+   * operation run inside another is part of it. `origin` says where the values
+   * of the edits `op` makes come from (`WriteOrigin`): each of their writes goes
+   * to the transport with it, and a write their rule carries goes without.
    */
-  operation(op: () => void): void {
-    void this.together(() => {
-      op();
-      return Promise.resolve();
-    });
+  operation(op: () => void, origin?: WriteOrigin): void {
+    const outer = this.origin;
+    if (origin !== undefined) this.origin = origin;
+    try {
+      void this.together(() => {
+        op();
+        return Promise.resolve();
+      });
+    } finally {
+      this.origin = outer;
+    }
   }
 
   private together(op: () => Promise<void>): Promise<void> {
@@ -470,9 +480,13 @@ export class DeviceStore {
       return Promise.resolve();
     }
     const previous = this.mirror.get(path);
+    const origin = carried ? undefined : this.origin;
     // A value the mirror already holds is sent again only while an earlier
     // write to the path awaits the device, and never as a write a rule carries.
-    if (previous === value && (carried || !this.awaiting.has(path))) return Promise.resolve();
+    // A copy's value goes out with its origin even where a write this edit
+    // carried has put it on the path already, so the transport hears it as the copy's.
+    const carriedHere = origin !== undefined && this.edit?.some((q) => q.path === path) === true;
+    if (previous === value && !carriedHere && (carried || !this.awaiting.has(path))) return Promise.resolve();
     this.mirror.set(path, value);
     this.markChanged(path);
     // Each write the rule adds takes the mirror now and goes with this edit. A
@@ -483,14 +497,14 @@ export class DeviceStore {
     const t = this.transport;
     if (!t) return Promise.resolve();
     return new Promise<void>((resolve) => {
-      const queued: Queued = { path, value, previous, send: () => resolve(this.send(t, path, value, previous)), drop: () => resolve() };
+      const queued: Queued = { path, value, previous, send: () => resolve(this.send(t, path, value, previous, origin)), drop: () => resolve() };
       if (this.edit) this.edit.push(queued);
       else queued.send();
     });
   }
 
   /** Send one write the mirror has taken, and go back to what the device holds if it is refused. */
-  private send(t: DeviceTransport, path: ParamPath, value: ParamValue, previous: ParamValue | undefined): Promise<void> {
+  private send(t: DeviceTransport, path: ParamPath, value: ParamValue, previous: ParamValue | undefined, origin?: WriteOrigin): Promise<void> {
     const awaited = this.awaiting.get(path) ?? { newest: 0, sent: 0, open: 0, held: previous, heldOwn: false, heard: 0 };
     const n = ++this.writes;
     awaited.newest = n;
@@ -502,7 +516,8 @@ export class DeviceStore {
     const sent = (): void => {
       awaited.sent = n;
     };
-    return t.write(path, value, sent).then(
+    const written = origin === undefined ? t.write(path, value, sent) : t.write(path, value, sent, origin);
+    return written.then(
       (held) => {
         // What the transport reports the device holding after the write is
         // taken as what it holds, unless the device announced a value after the

@@ -153,6 +153,17 @@ passes `insertValuesFromPage: true` to `mountSim()`: choosing an effect then wri
 switch alone, and the glass shows the values the unit answers with. The FX channels' effects are filled
 either way.
 
+### A copy's values
+
+A Paste or a Compare — [CH Paste], and a processing screen's [Paste] and [Compare] — puts the values of a
+copy back. Each of its own writes reaches the transport with `"copy"` as its fourth argument (`WriteOrigin`,
+through `DeviceStore.operation()`), and the writes the write rule carries with them go without it: as a
+paste switches 1-knob EQ on or moves its level, the four bands it sets go as any edit, and the copy's bands go
+as the copy's. A copy's value goes with its origin even where a write the paste carried has put
+that value on the path already. A Default and every other edit go without one. A page that keeps its own
+value where the unit computes one from others — the four bands under a 1-knob that is on — can take a
+copy's write as the value itself. `SimTransport` and `BridgeTransport` do not read it.
+
 ## Binding table
 
 `BindingTable` (`src/device/binding.ts`) holds the mapping from path to address + encoding.

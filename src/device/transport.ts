@@ -16,6 +16,16 @@ import type { ParamPath, ParamValue } from "./path";
 
 export type TransportKind = "sim" | "bridge";
 
+/**
+ * Where a write's value comes from, where it is not a value the screen chose
+ * or one a rule carried from another write. `"copy"`: a copy put back as it
+ * stood when it was taken, by a Paste or a Compare. A page that holds a value
+ * the unit computes from others (the four bands under a 1-knob that is on) can
+ * take such a write as the value itself. A write a rule carries along with one
+ * of them has none.
+ */
+export type WriteOrigin = "copy";
+
 /** A value change originating from the device (or the simulated device). */
 export interface Notify {
   path: ParamPath;
@@ -42,9 +52,10 @@ export interface DeviceTransport {
    * of leaving the screen showing a value the unit never took. Writes to one
    * path reach the device in the order they were issued. `onSent` is called as
    * the write goes out to the device, before it settles: a notify that comes
-   * before that is older than the write.
+   * before that is older than the write. `origin` is given only to a write whose
+   * value comes from a copy (`WriteOrigin`).
    */
-  write(path: ParamPath, value: ParamValue, onSent?: () => void): Promise<ParamValue>;
+  write(path: ParamPath, value: ParamValue, onSent?: () => void, origin?: WriteOrigin): Promise<ParamValue>;
 
   /**
    * Whether `write` can take `path` at all. False for a path it refuses
