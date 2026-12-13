@@ -13,7 +13,7 @@ import { dropInsertsOverRate } from "./insert-fx";
 import { followRecall, pairStates } from "./stereo-link";
 import { settlePanLink } from "./mix-bus";
 import { onSsmcsStops } from "./ssmcs";
-import { aimOf, aimed, el, lockable, markShut, writing } from "../ui/dom";
+import { aimed, el, markShut, nameAims, writing } from "../ui/dom";
 import { Icons } from "../ui/icons";
 import { LIST_THUMB_MIN_PX, SHORT_PROGRESS_MS, button, dialog, listView, loadingDialog, menuButton, menuGrid, scrollbar, sideTab, toggle } from "../ui/widgets";
 import { draftTitle, openTitleEntry } from "./title-entry";
@@ -300,7 +300,7 @@ function glyphButton(label: string, glyph: SVGSVGElement, enabled: boolean, onTa
       if (enabled) onTap();
     },
   });
-  for (const aim of aimOf(onTap)) lockable(node, aim);
+  nameAims(node, onTap);
   return markShut(node, !enabled);
 }
 

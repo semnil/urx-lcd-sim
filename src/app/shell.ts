@@ -660,76 +660,82 @@ export class Shell {
       layer.appendChild(tab);
       return layer;
     }
+    const copy = spec.copy;
+    const strip = copy?.strip;
+    const stripUp = strip === undefined ? undefined : findStrip(this.ctx.model, strip);
+    // The analog head amp the channel up reads, held as `#<key>`: it belongs to the connector, not the channel.
+    const connector = copy?.headAmp && stripUp ? micLineConnector(this.ctx, stripUp) : undefined;
+    const headAmpPath = (key: HeadAmpKey): ParamPath | undefined => (connector ? jackParam(connector.channels[0] ?? 0, key) : undefined);
+    // What the screen's blocks hold on the channel up, by path under `ch.<channel>`.
+    const take = (): Map<string, ParamValue> => {
+      const taken = new Map<string, ParamValue>();
+      if (strip === undefined || !copy?.blocks) return taken;
+      const head = `ch.${strip}.`;
+      for (const block of copy.blocks) {
+        for (const path of this.ctx.store.pathsUnder(head + block)) taken.set(path.slice(head.length), this.ctx.store.get<ParamValue>(path, 0));
+      }
+      for (const key of HEAD_AMP_KEYS) {
+        const path = headAmpPath(key);
+        if (path !== undefined && this.ctx.store.has(path)) taken.set(`#${key}`, this.ctx.store.get<ParamValue>(path, 0));
+      }
+      return taken;
+    };
+    // A send into the bus copied from, held as `@<source>.<key>`: the same source's send into this one.
+    const sendInto = (held: string): string | undefined => {
+      const from = allStrips(this.ctx.model).find((s) => held.startsWith(`${s.id}.`));
+      return from ? `ch.${from.id}.send.${strip}.${held.slice(from.id.length + 1)}` : undefined;
+    };
+    // A Paste's and a Compare's values go to the transport as a copy's (`origin`); what their rules carry, as any write.
+    const put = (values: ReadonlyMap<string, ParamValue>, origin?: WriteOrigin): void =>
+      this.ctx.store.operation(() => {
+        // Only what the channel up holds: a copy from another kind of channel carries paths it has not.
+        for (const [rest, value] of values) {
+          const path = rest.startsWith("@") ? sendInto(rest.slice(1)) : rest.startsWith("#") ? headAmpPath(rest.slice(1) as HeadAmpKey) : `ch.${strip}.${rest}`;
+          if (path !== undefined && this.ctx.store.has(path)) void this.ctx.store.set(path, value);
+        }
+      }, origin);
+    // What a press writes at once, where it writes anything: SEND FROM's four, a Paste and a Compare. A
+    // button that asks first writes from its question's [OK], which names what it writes.
+    const edit = (b: NonNullable<SubmenuSpec["left"][number]>): (() => void) | undefined => {
+      const bus = spec.sendBus;
+      const act = b.act;
+      if (bus !== undefined && (act === "allPre" || act === "allPost" || act === "allNominal" || act === "dupStereo")) {
+        return () =>
+          this.ctx.store.operation(() => {
+            for (const from of allStrips(this.ctx.model)) {
+              const at = (key: string): string => `ch.${from.id}.send.${bus}.${key}`;
+              if (act === "allPre" || act === "allPost") {
+                if (this.ctx.store.has(at("pre"))) void this.ctx.store.set(at("pre"), act === "allPre");
+              } else if (this.ctx.store.has(at("level"))) {
+                void this.ctx.store.set(at("level"), act === "allNominal" ? 0 : this.ctx.store.num(`ch.${from.id}.level`, 0));
+              }
+            }
+          });
+      }
+      const held = copy && this.copied.get(copy.kind);
+      if ((act === "paste" || act === "compare") && strip !== undefined && held) return () => put(held, "copy");
+      return undefined;
+    };
     const press = (b: NonNullable<SubmenuSpec["left"][number]>): void => {
       if (spec.sendBus !== undefined && (b.act === "allPre" || b.act === "allPost" || b.act === "allNominal" || b.act === "dupStereo")) {
-        const bus = spec.sendBus;
-        const act = b.act;
-        this.ctx.store.operation(() => {
-          for (const from of allStrips(this.ctx.model)) {
-            const at = (key: string): string => `ch.${from.id}.send.${bus}.${key}`;
-            if (act === "allPre" || act === "allPost") {
-              if (this.ctx.store.has(at("pre"))) void this.ctx.store.set(at("pre"), act === "allPre");
-            } else if (this.ctx.store.has(at("level"))) {
-              void this.ctx.store.set(at("level"), act === "allNominal" ? 0 : this.ctx.store.num(`ch.${from.id}.level`, 0));
-            }
-          }
-        });
+        edit(b)?.();
         this.showMessage(`"${b.label}" Completed.`);
         return;
       }
       if (b.act === "flat" && spec.flat) {
-        const { question, gains, strip } = spec.flat;
-        const head = `ch.${strip}.`;
+        const { question, gains, strip: flatStrip } = spec.flat;
+        const head = `ch.${flatStrip}.`;
+        const flatten = (): void =>
+          this.ctx.store.operation(() => {
+            for (const path of this.ctx.store.pathsUnder(head.slice(0, -1))) {
+              if (gains.test(path.slice(head.length))) void this.ctx.store.set(path, 0);
+            }
+          });
         this.shutSubmenu();
-        this.ctx.overlay(
-          dialog({
-            message: question,
-            caution: true,
-            onOk: () =>
-              this.ctx.store.operation(() => {
-                for (const path of this.ctx.store.pathsUnder(head.slice(0, -1))) {
-                  if (gains.test(path.slice(head.length))) void this.ctx.store.set(path, 0);
-                }
-              }),
-          }),
-        );
+        this.ctx.overlay(dialog({ message: question, caution: true, onOk: writing(() => this.ctx.store.writesOf(flatten), flatten) }));
         return;
       }
-      const copy = spec.copy;
       if (!copy) return;
-      const { strip, blocks } = copy;
-      const stripUp = strip === undefined ? undefined : findStrip(this.ctx.model, strip);
-      // The analog head amp the channel up reads, held as `#<key>`: it belongs to the connector, not the channel.
-      const connector = copy.headAmp && stripUp ? micLineConnector(this.ctx, stripUp) : undefined;
-      const headAmpPath = (key: HeadAmpKey): ParamPath | undefined => (connector ? jackParam(connector.channels[0] ?? 0, key) : undefined);
-      // What the screen's blocks hold on the channel up, by path under `ch.<channel>`.
-      const take = (): Map<string, ParamValue> => {
-        const taken = new Map<string, ParamValue>();
-        if (strip === undefined || !blocks) return taken;
-        const head = `ch.${strip}.`;
-        for (const block of blocks) {
-          for (const path of this.ctx.store.pathsUnder(head + block)) taken.set(path.slice(head.length), this.ctx.store.get<ParamValue>(path, 0));
-        }
-        for (const key of HEAD_AMP_KEYS) {
-          const path = headAmpPath(key);
-          if (path !== undefined && this.ctx.store.has(path)) taken.set(`#${key}`, this.ctx.store.get<ParamValue>(path, 0));
-        }
-        return taken;
-      };
-      // A send into the bus copied from, held as `@<source>.<key>`: the same source's send into this one.
-      const sendInto = (held: string): string | undefined => {
-        const from = allStrips(this.ctx.model).find((s) => held.startsWith(`${s.id}.`));
-        return from ? `ch.${from.id}.send.${strip}.${held.slice(from.id.length + 1)}` : undefined;
-      };
-      // A Paste's and a Compare's values go to the transport as a copy's (`origin`); what their rules carry, as any write.
-      const put = (values: ReadonlyMap<string, ParamValue>, origin?: WriteOrigin): void =>
-        this.ctx.store.operation(() => {
-          // Only what the channel up holds: a copy from another kind of channel carries paths it has not.
-          for (const [rest, value] of values) {
-            const path = rest.startsWith("@") ? sendInto(rest.slice(1)) : rest.startsWith("#") ? headAmpPath(rest.slice(1) as HeadAmpKey) : `ch.${strip}.${rest}`;
-            if (path !== undefined && this.ctx.store.has(path)) void this.ctx.store.set(path, value);
-          }
-        }, origin);
       const held = this.copied.get(copy.kind);
       if (b.act === "copy" || b.act === "copyIncoming") {
         const taken = take();
@@ -744,57 +750,60 @@ export class Shell {
         this.showMessage(`${copy.name} Parameters Copied.`);
         this.render();
       } else if (b.act === "paste" && strip !== undefined && held) {
-        put(held, "copy");
+        edit(b)?.();
         this.showMessage(copy.pasted ?? `${copy.name} Parameters Pasted.`);
       } else if (b.act === "compare" && strip !== undefined && held) {
         const now = take();
-        put(held, "copy");
+        edit(b)?.();
         this.copied.set(copy.kind, now);
         this.showMessage(`${copy.name} Parameters Swapped with Copy Buffer.`);
-      } else if (b.act === "default" && strip !== undefined && blocks) {
-        const head = `ch.${strip}`;
+      } else if (b.act === "default" && strip !== undefined && copy.blocks) {
+        // What Default puts back: an effect's own values, which keep the effect chosen, or the factory's.
+        const values = new Map<string, ParamValue>();
+        if (copy.effectDefaults) {
+          for (const [rest, value] of copy.effectDefaults) values.set(rest, value);
+        } else {
+          const head = `ch.${strip}`;
+          const factory = factoryState(this.ctx.model);
+          for (const [path, value] of factory) {
+            if (copy.blocks.some((block) => inSubtree(path, `${head}.${block}`))) values.set(path.slice(head.length + 1), value);
+          }
+          for (const key of HEAD_AMP_KEYS) {
+            const path = headAmpPath(key);
+            const value = path === undefined ? undefined : factory.get(path);
+            if (value !== undefined) values.set(`#${key}`, value);
+          }
+        }
+        const reset = (): void => {
+          put(values);
+          this.showMessage(`${copy.name} Parameters Initialized.`);
+        };
         // The submenu goes as the question comes up, and a [Cancel] leaves it gone.
         this.shutSubmenu();
         this.ctx.overlay(
           dialog({
             message: `Return to default ${copy.name} Setting?`,
             caution: true,
-            onOk: () => {
-              const values = new Map<string, ParamValue>();
-              if (copy.effectDefaults) {
-                // An effect goes back to its own values and stays the effect chosen.
-                for (const [rest, value] of copy.effectDefaults) values.set(rest, value);
-              } else {
-                const factory = factoryState(this.ctx.model);
-                for (const [path, value] of factory) {
-                  if (blocks.some((block) => inSubtree(path, `${head}.${block}`))) values.set(path.slice(head.length + 1), value);
-                }
-                for (const key of HEAD_AMP_KEYS) {
-                  const path = headAmpPath(key);
-                  const value = path === undefined ? undefined : factory.get(path);
-                  if (value !== undefined) values.set(`#${key}`, value);
-                }
-              }
-              put(values);
-              this.showMessage(`${copy.name} Parameters Initialized.`);
-            },
+            onOk: writing(() => this.ctx.store.writesOf(() => put(values)), reset),
           }),
         );
       }
     };
-    const cell = (b: SubmenuSpec["left"][number], row: number): HTMLElement =>
-      b
-        ? el("button", {
-            ...(b.enabled && b.act ? { onTap: () => press(b) } : {}),
-            class: `submenu-btn${b.enabled ? "" : " is-disabled"}${row === spec.wideGapBefore ? " is-wide-gap" : ""}`,
-            attrs: b.enabled ? {} : { "aria-disabled": "true" },
-            children: [
-              el("span", { class: "submenu-glyph", children: [Icons.submenu(b.glyph)] }),
-              el("span", { class: "submenu-label", text: b.label }),
-              ...(b.sub === undefined ? [] : [el("span", { class: "submenu-sub", text: b.sub })]),
-            ],
-          })
-        : el("span", { class: `submenu-empty${row === spec.wideGapBefore ? " is-wide-gap" : ""}` });
+    // A button names every value its press writes at once, so the page holding one draws it shut.
+    const cell = (b: SubmenuSpec["left"][number], row: number): HTMLElement => {
+      if (!b) return el("span", { class: `submenu-empty${row === spec.wideGapBefore ? " is-wide-gap" : ""}` });
+      const write = b.enabled && b.act ? edit(b) : undefined;
+      return el("button", {
+        ...(b.enabled && b.act ? { onTap: writing(write ? this.ctx.store.writesOf(write) : [], () => press(b)) } : {}),
+        class: `submenu-btn${b.enabled ? "" : " is-disabled"}${row === spec.wideGapBefore ? " is-wide-gap" : ""}`,
+        attrs: b.enabled ? {} : { "aria-disabled": "true" },
+        children: [
+          el("span", { class: "submenu-glyph", children: [Icons.submenu(b.glyph)] }),
+          el("span", { class: "submenu-label", text: b.label }),
+          ...(b.sub === undefined ? [] : [el("span", { class: "submenu-sub", text: b.sub })]),
+        ],
+      });
+    };
     const column = (items: SubmenuSpec["left"]): HTMLElement => el("div", { class: "submenu-col", children: items.map(cell) });
     const close = el("button", { class: "submenu-close", attrs: { "aria-label": "Close the submenu" }, children: [Icons.chevronRight()] });
     close.addEventListener("click", shut);

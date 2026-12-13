@@ -302,9 +302,12 @@ export class DeviceStore {
 
   /**
    * The paths no edit may write. The store knows nothing of why; the caller
-   * supplies the meaning. An edit of one of them, or one that carries a write
-   * onto one, is refused whole, as though it had not been made, and reported to
-   * no one: the mirror keeps what it held and nothing goes to the transport. A
+   * supplies the meaning. An edit that would write one of them, or one that
+   * carries a write onto one, is refused whole, as though it had not been made,
+   * and reported to no one: the mirror keeps what it held and nothing goes to
+   * the transport. An edit of the value one holds already, with no write to it
+   * awaiting the device, writes nothing and is not refused; nor is a write an
+   * edit carries of that value. A
    * value put back by `restore` is not an edit and is not refused. The function
    * returned lets it go: the one it replaced is held again, unless another has
    * since taken its place.
@@ -330,7 +333,7 @@ export class DeviceStore {
       return Promise.resolve();
     }
     if (this.locked(path)) {
-      if (this.edit) this.lockRefused = true;
+      if (this.edit && this.wouldSend(path, value, false)) this.lockRefused = true;
       return Promise.resolve();
     }
     return this.together(() => this.write(path, value, true));
@@ -351,9 +354,10 @@ export class DeviceStore {
 
   /**
    * The paths the edits `op` makes would write, each write their rule carries
-   * included, with nothing written: every path an edit names counts, whether or
-   * not it holds that value already, as every one of them is refused while it is
-   * held shut. `op` runs against the mirror, which is put back as it was once it
+   * included, with nothing written: each of them is refused while it is held
+   * shut. A value the mirror holds already writes nothing and does not count,
+   * unless an edit's own write to the path awaits the device, which sends it
+   * again. `op` runs against the mirror, which is put back as it was once it
    * returns; nothing goes to the transport and no listener hears of it. `op` is
    * synchronous: a promise it returns is refused, since what it would do after
    * its first await would be written.
@@ -379,16 +383,23 @@ export class DeviceStore {
     return [...new Set(counting.paths)];
   }
 
-  /** Take `value` at `path` into the mirror while counting, and what the rule carries from it where `carry`. */
-  private count(path: ParamPath, value: ParamValue, carry: boolean, counted: boolean): void {
+  /** Take `value` at `path` into the mirror while counting, and what the rule carries from it where `carry`;
+   *  `counted` names the path among those written where the write would go out (`carried`: one the rule carries). */
+  private count(path: ParamPath, value: ParamValue, carry: boolean, counted: boolean, carried = false): void {
     const counting = this.counting;
     if (!counting) return;
-    if (counted) counting.paths.push(path);
+    if (counted && this.wouldSend(path, value, carried)) counting.paths.push(path);
     const previous = this.mirror.get(path);
     if (previous === value) return;
     counting.held.push([path, previous]);
     this.mirror.set(path, value);
-    if (carry && this.writeRule) for (const [p, v] of this.writeRule(path, value)) this.count(p, v, true, true);
+    if (carry && this.writeRule) for (const [p, v] of this.writeRule(path, value)) this.count(p, v, true, true, true);
+  }
+
+  /** Whether a write of `value` to `path` would go out: a value the mirror holds already goes out again
+   *  only as an edit's own write while an earlier write to the path awaits the device. */
+  private wouldSend(path: ParamPath, value: ParamValue, carried: boolean): boolean {
+    return this.mirror.get(path) !== value || (!carried && this.awaiting.has(path));
   }
 
   /**
@@ -478,7 +489,7 @@ export class DeviceStore {
 
   private write(path: ParamPath, value: ParamValue, carry: boolean, carried = false): Promise<void> {
     if (carried && this.locked(path)) {
-      this.lockRefused = true;
+      if (this.wouldSend(path, value, true)) this.lockRefused = true;
       return Promise.resolve();
     }
     const previous = this.mirror.get(path);

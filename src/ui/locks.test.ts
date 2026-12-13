@@ -19,10 +19,15 @@ const flush = (): Promise<void> => new Promise((resolve) => setImmediate(resolve
 
 const shells: Shell[] = [];
 
-async function shellOn(routes: Route[], locks: readonly SimLock[] = [], actions: UnitActions = emulatedActions): Promise<Shell> {
+async function shellOn(
+  routes: Route[],
+  locks: readonly SimLock[] = [],
+  actions: UnitActions = emulatedActions,
+  unit = new SimTransport(factoryState(unitById("URX44V"))),
+): Promise<Shell> {
   const model = unitById("URX44V");
   const store = new DeviceStore();
-  await store.attach(new SimTransport(factoryState(model)));
+  await store.attach(unit);
   const shell = new Shell(buildRegistry(), store, model, routes, { actions, ownsDocument: false, locks });
   shells.push(shell);
   document.body.appendChild(shell.root);
@@ -236,15 +241,17 @@ describe("a value the page holds shut", () => {
 
 describe("a choice on the short list Signal Type opens", () => {
   const SIGNAL = "ch.ch1.signalType";
-  // Taking STEREO takes the insert effect off both channels of the pair; staying MONO writes nothing.
+  // Taking STEREO takes the insert effect off both channels of the pair, so CH 1 carries one; staying MONO writes nothing.
   const INSERT = "ch.ch1.insFx.effect";
   // The glass draws the box again as the page's locks change, so whether the list is up is read off the list.
   const boxExpanded = (shell: Shell): boolean => pulldownFor(shell, "Signal Type")?.getAttribute("aria-expanded") === "true";
   const listUp = (shell: Shell): boolean => shell.root.querySelector("[data-overlay] .dropdown-list") !== null;
   const choice = (shell: Shell, name: string): HTMLElement | undefined => byText(shell, "[data-overlay] .dropdown-option", name);
 
-  async function signalTypeOn(locks: readonly SimLock[] = []): Promise<Shell> {
-    const shell = await shellOn([{ id: "channel-view", strip: "ch1" }, { id: "ch.setting", strip: "ch1" }], locks);
+  async function signalTypeOn(locks: readonly SimLock[] = [], effect = "Clean", unit?: SimTransport): Promise<Shell> {
+    const shell = await shellOn([{ id: "channel-view", strip: "ch1" }, { id: "ch.setting", strip: "ch1" }], locks, emulatedActions, unit);
+    await shell.ctx.store.restore(INSERT, effect);
+    await flush();
     const box = pulldownFor(shell, "Signal Type");
     expect(box?.getAttribute("aria-haspopup"), "the list opens on the glass").toBe("listbox");
     drawnOpen(box);
@@ -284,6 +291,33 @@ describe("a choice on the short list Signal Type opens", () => {
     await taken(shell);
   });
 
+  // The unit can move the held value while the list is up: each choice follows, as the list is drawn again.
+  it("draws a choice shut once the unit moves the held value to one the choice would change, and open again once the unit puts it back", async () => {
+    const unit = new SimTransport(factoryState(unitById("URX44V")));
+    const shell = await signalTypeOn([{ target: { kind: "path", path: INSERT }, reason: REASON }], "No Effect", unit);
+    drawnOpen(choice(shell, "STEREO"));
+    unit.inject(INSERT, "Clean");
+    await flush();
+    drawnShut(choice(shell, "STEREO"));
+    await refused(shell);
+    unit.inject(INSERT, "No Effect");
+    await flush();
+    drawnOpen(choice(shell, "STEREO"));
+    choice(shell, "STEREO")?.click();
+    await flush();
+    expect(shell.ctx.store.str(SIGNAL, "")).toBe("STEREO");
+  });
+
+  it("draws a choice open where the value the page holds is one it leaves as it is, and takes it", async () => {
+    const shell = await signalTypeOn([{ target: { kind: "path", path: INSERT }, reason: REASON }], "No Effect");
+    drawnOpen(choice(shell, "STEREO"));
+    choice(shell, "STEREO")?.click();
+    await flush();
+    expect(shell.ctx.store.str(SIGNAL, "")).toBe("STEREO");
+    expect(shell.ctx.store.str(INSERT, ""), "the insert stays off").toBe("No Effect");
+    expect(listUp(shell)).toBe(false);
+  });
+
   it("draws its choices shut as the page takes hold of the value with the list up, and takes one once the page lets it go", async () => {
     const shell = await signalTypeOn();
     drawnOpen(choice(shell, "STEREO"));
@@ -293,6 +327,133 @@ describe("a choice on the short list Signal Type opens", () => {
     await refused(shell);
     await taken(shell);
   });
+});
+
+describe("a submenu button whose press writes a value the page holds", () => {
+  /** Bring the submenu out as the keys do. */
+  async function openSubmenu(shell: Shell): Promise<void> {
+    const tab = shell.root.querySelector<HTMLElement>(".submenu-tab");
+    key(tab, "Enter");
+    await flush();
+  }
+
+  const submenuButton = (shell: Shell, label: string): HTMLElement | undefined =>
+    [...shell.root.querySelectorAll<HTMLElement>(".submenu-btn")].find((n) => n.querySelector(".submenu-label")?.textContent === label);
+
+  const dialogButton = (shell: Shell, label: string): HTMLElement | undefined => byText(shell, ".dialog button", label);
+
+  const message = (shell: Shell): string | null | undefined => shell.root.querySelector(".lcd-message")?.textContent;
+
+  it("draws CH Paste shut where the copy would change a held value, and pastes where the target holds that value already", async () => {
+    const PRE = "ch.ch2.send.fx1.pre";
+    const shell = await shellOn([{ id: "channel-view", strip: "ch1" }]);
+    const { store } = shell.ctx;
+    await store.set("ch.ch1.level", -12);
+    await store.set("ch.ch1.send.fx1.pre", true);
+    await openSubmenu(shell);
+    submenuButton(shell, "CH Copy")?.click();
+    await flush();
+    shell.ctx.nav.push({ id: "channel-view", strip: "ch2" });
+    shell.setLocks([{ target: { kind: "path", path: PRE }, reason: REASON }]);
+    await flush();
+    const level = store.num("ch.ch2.level", Number.NaN);
+
+    await openSubmenu(shell);
+    drawnShut(submenuButton(shell, "CH Paste"));
+    submenuButton(shell, "CH Paste")?.click();
+    key(submenuButton(shell, "CH Paste"), "Enter");
+    await flush();
+    expect([store.num("ch.ch2.level", Number.NaN), store.bool(PRE)], "nothing pasted").toEqual([level, false]);
+    expect(message(shell) ?? "", "and nothing said it was").not.toContain("Pasted");
+
+    // A value put back, as a scene does, is not refused: CH 2's send now stands where the copy's does.
+    await store.restore(PRE, true);
+    await flush();
+    drawnOpen(submenuButton(shell, "CH Paste"));
+    submenuButton(shell, "CH Paste")?.click();
+    await flush();
+    expect([store.num("ch.ch2.level", Number.NaN), store.bool(PRE)]).toEqual([-12, true]);
+    expect(message(shell)).toBe("CH 2 Parameter Pasted.");
+  });
+
+  it("draws SEND FROM's All Pre shut where it would turn a held send to PRE, and leaves All Post usable where every send stands at POST", async () => {
+    const PRE = "ch.ch1.send.bus.mix1.pre";
+    const shell = await shellOn([], [{ target: { kind: "path", path: PRE }, reason: REASON }]);
+    shell.ctx.nav.push({ id: "ch.sendfrom", strip: "bus.mix1" });
+    await flush();
+    await openSubmenu(shell);
+    drawnShut(submenuButton(shell, "All Pre"));
+    drawnOpen(submenuButton(shell, "All Post"));
+    submenuButton(shell, "All Pre")?.click();
+    await flush();
+    expect([shell.ctx.store.bool(PRE), shell.ctx.store.bool("ch.ch2.send.bus.mix1.pre")], "no send turned").toEqual([false, false]);
+    expect(message(shell) ?? "").not.toContain("Completed");
+  });
+
+  it("draws the [OK] of Gain Flat and of Default shut where it would write a held value", async () => {
+    const shell = await shellOn([]);
+    const { store } = shell.ctx;
+    const gain = store.pathsUnder("ch.ch1.eq").find((p) => /^ch\.ch1\.eq\.[^.]+\.gain$/.test(p))!;
+    await store.set(gain, 6);
+    shell.ctx.nav.push({ id: "ch.eq", strip: "ch1" });
+    shell.setLocks([{ target: { kind: "path", path: gain }, reason: REASON }]);
+    await flush();
+    for (const label of ["Gain Flat", "Default"]) {
+      await openSubmenu(shell);
+      drawnOpen(submenuButton(shell, label));
+      submenuButton(shell, label)?.click();
+      await flush();
+      drawnShut(dialogButton(shell, "OK"));
+      dialogButton(shell, "OK")?.click();
+      await flush();
+      expect(store.num(gain), `${label} wrote nothing`).toBe(6);
+      dialogButton(shell, "Cancel")?.click();
+      await flush();
+    }
+  });
+
+  // A question left up while the unit moves the held value: its [OK] follows, drawn shut where taking it would
+  // now change that value, and open again where it would not, with no screen to open again.
+  for (const [label, route] of [
+    ["Gain Flat", "ch.eq"],
+    ["Default", "ch.eq"],
+    ["CH Default", "channel-view"],
+  ] as const) {
+    it(`draws ${label}'s [OK] shut once the unit moves the held value off where it would put it, and open again once the unit puts it back`, async () => {
+      const unit = new SimTransport(factoryState(unitById("URX44V")));
+      const shell = await shellOn([], [], emulatedActions, unit);
+      const { store } = shell.ctx;
+      const gains = store.pathsUnder("ch.ch1.eq").filter((p) => /^ch\.ch1\.eq\.[^.]+\.gain$/.test(p));
+      const [low, high] = [gains[0]!, gains.at(-1)!];
+      expect(store.num(low), "the held gain stands where the question puts it").toBe(0);
+      await store.set(high, 3);
+      shell.ctx.nav.push({ id: route, strip: "ch1" });
+      shell.setLocks([{ target: { kind: "path", path: low }, reason: REASON }]);
+      await flush();
+      await openSubmenu(shell);
+      submenuButton(shell, label)?.click();
+      await flush();
+      drawnOpen(dialogButton(shell, "OK"));
+
+      unit.inject(low, 6);
+      await flush();
+      drawnShut(dialogButton(shell, "OK"));
+      dialogButton(shell, "OK")?.click();
+      key(dialogButton(shell, "OK"), "Enter");
+      await flush();
+      expect([store.num(low), store.num(high)], "nothing taken").toEqual([6, 3]);
+      expect(dialogButton(shell, "OK"), "and the question stays up").toBeTruthy();
+      expect(message(shell) ?? "", "with nothing saying it was done").not.toContain("Initialized");
+
+      unit.inject(low, 0);
+      await flush();
+      drawnOpen(dialogButton(shell, "OK"));
+      dialogButton(shell, "OK")?.click();
+      await flush();
+      expect([store.num(low), store.num(high)]).toEqual([0, 0]);
+      expect(dialogButton(shell, "OK"), "the question goes").toBeUndefined();
+    });
+  }
 });
 
 describe("an effect setting the page holds shut", () => {
@@ -448,7 +609,11 @@ describe("an effect setting the page holds shut", () => {
     }
 
     it("draws a choice shut where the page holds a note it fills in and the box does not, and takes it once the page lets the note go", async () => {
-      const shell = await effectShut("Pitch Fix", 1, `${INS}.note2`);
+      // Under Major, D takes C out; the Chromatic Pitch Fix ships with leaves every note on whatever the key.
+      const shell = await effectOn("Pitch Fix", 1);
+      await shell.ctx.store.set(`${INS}.scale`, "Major");
+      shell.setLocks([{ target: { kind: "path", path: `${INS}.note0` }, reason: REASON }]);
+      await flush();
       drawnOpen(pulldownFor(shell, "Key"));
       await openKeySheet(shell);
       drawnShut(choice(shell, "D"));

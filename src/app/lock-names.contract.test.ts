@@ -5,6 +5,7 @@ import { SimTransport } from "../device/sim-transport";
 import { type CardEntry, writeCard } from "../model/card";
 import { factoryState } from "../model/defaults";
 import { FX_EFFECTS, INPUT_INSERT_EFFECTS, NO_EFFECT, OUTPUT_INSERT_EFFECTS, effectParams } from "../model/effects";
+import { carriesGeq, eqTypePath } from "../model/geq";
 import type { Strip, StripKind } from "../model/types";
 import { carriesInsert, findStrip } from "../model/types";
 import { unitById } from "../model/units";
@@ -80,7 +81,7 @@ function effectStates(id: string): Record<string, Seed> {
 /**
  * The units a route's presses start from: as it ships, and in the states that bring controls
  * the factory state leaves out of reach or undrawn into reach on that route — a strip in the
- * cue and a card holding an open folder with a take in it playing, 1-knob on, Follow USB off,
+ * cue and a card holding an open folder with a take in it playing, 1-knob on, Follow USB off, a bus on Flex12GEQ,
  * and each effect a channel can carry.
  */
 function statesFor(route: Route): Record<string, Seed> {
@@ -98,6 +99,9 @@ function statesFor(route: Route): Record<string, Seed> {
       for (const path of store.paths()) if (/\.(eq|comp)\.oneKnob\.on$/.test(path)) await store.set(path, true);
     };
   if (id === "setup.rate") states["with Follow USB off"] = async (store) => void (await store.set("setup.followUsb", false));
+  const strip = route.strip === undefined ? undefined : findStrip(MODEL, route.strip);
+  if (["ch.setting", "ch.geq"].includes(id) && strip && carriesGeq(strip))
+    states["on Flex12GEQ"] = async (store) => void (await store.set(eqTypePath(`ch.${strip.id}`), "Flex12GEQ"));
   if ((id === "ch.insfx" || id === "ch.effect") && route.strip) Object.assign(states, effectStates(route.strip));
   return states;
 }
@@ -154,7 +158,8 @@ async function mount(route: Route, seed: Seed, shown: readonly Edit[]): Promise<
   const shell = new Shell(registry, store, MODEL, [route]);
   alive.push(shell);
   await flush();
-  // What a press writes, less what a control counts as it is drawn (`writesOf`), which writes nothing.
+  // What a press writes, less what a control counts as it is drawn (`writesOf`), which writes nothing, and
+  // less an edit of the value the store holds already, which writes nothing either and is not refused.
   const edits: Edit[] = [];
   let counting = 0;
   const set = store.set.bind(store);
@@ -168,7 +173,7 @@ async function mount(route: Route, seed: Seed, shown: readonly Edit[]): Promise<
     }
   };
   store.set = (path: ParamPath, value: ParamValue): Promise<void> => {
-    if (counting === 0) edits.push([path, value]);
+    if (counting === 0 && (!store.has(path) || store.get(path, value) !== value)) edits.push([path, value]);
     return set(path, value);
   };
   return { shell, edits };
@@ -262,11 +267,19 @@ function press(node: HTMLElement): void {
 const layered = (root: HTMLElement, before: ReadonlySet<HTMLElement>): HTMLElement[] =>
   controls(root).filter((n) => !before.has(n) && n.closest("[data-overlay]") !== null);
 
-/** The written values of `written` that `node` does not name, unless it hands the unit an operation. */
-function unnamedBy(node: HTMLElement, written: readonly ParamPath[]): string | null {
-  const names = lockNames(node, "path");
-  const missed = lockNames(node, "op").length ? [] : written.filter((p) => !screenOnly(p) && !names.includes(p));
-  return missed.length ? `${describeNode(node)} names [${names.join(", ")}] and writes ${missed.join(", ")}` : null;
+/** What `node` names as it stands, read before a press on it: a control whose writes turn on the values it finds names them afresh. */
+interface Named {
+  node: HTMLElement;
+  paths: string[];
+  ops: string[];
+}
+
+const namedBy = (node: HTMLElement): Named => ({ node, paths: lockNames(node, "path"), ops: lockNames(node, "op") });
+
+/** The written values of `written` that the control did not name as it was pressed, unless it hands the unit an operation. */
+function unnamedBy({ node, paths, ops }: Named, written: readonly ParamPath[]): string | null {
+  const missed = ops.length ? [] : written.filter((p) => !screenOnly(p) && !paths.includes(p));
+  return missed.length ? `${describeNode(node)} names [${paths.join(", ")}] and writes ${missed.join(", ")}` : null;
 }
 
 /** Queue the state of the screen `shown` puts it in, where the survey has not reached it and has room for it. */
@@ -297,16 +310,18 @@ async function take(survey: Survey, task: Task): Promise<string | null> {
     const before = new Set(controls(root));
     const node = [...before][task.i];
     if (!node) throw new Error(`no control ${task.i} on ${route.id}`);
+    const named = namedBy(node);
     press(node);
     await flush();
     if (task.kind === "pick") {
       const pick = layered(root, before)[task.j];
       if (!pick) throw new Error(`no control ${task.j} on what ${describeNode(node)} opens`);
       at.edits.length = 0;
+      const picked = namedBy(pick);
       press(pick);
       await flush();
       survey.picks++;
-      const missed = unnamedBy(pick, [...new Set(at.edits.map(([p]) => p))]);
+      const missed = unnamedBy(picked, [...new Set(at.edits.map(([p]) => p))]);
       return missed && `${missed}, on what ${describeNode(node)} opens`;
     }
     survey.presses++;
@@ -316,7 +331,7 @@ async function take(survey: Survey, task: Task): Promise<string | null> {
       reach(survey, [...task.shown.filter(([p]) => !written.includes(p)), ...at.edits.filter(([p]) => isShown(p))]);
     if (sameScreen && written.every(isShown))
       for (const j of sampled(layered(root, before))) survey.tasks.push({ kind: "pick", shown: task.shown, i: task.i, j });
-    return unnamedBy(node, written);
+    return unnamedBy(named, written);
   } finally {
     release();
   }

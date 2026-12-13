@@ -271,7 +271,9 @@ describe("switching the CUE Mode", () => {
     // Both groups in the cue at once, as values put back can leave them.
     for (const id of ["ch1", "bus.mix1"]) await shell.ctx.store.restore(`ch.${id}.cue`, true);
     const writes = shell.ctx.store.writesOf(() => setCueMode(shell.ctx, mode));
-    expect(writes.sort()).toEqual([CUE_MODE, "ch.bus.mix1.cue", "ch.ch1.cue", "ui.cueOutputMemory"].sort());
+    // The switch empties what the input cues took out; the switch to Last CUE ahead of Mix CUE emptied it already.
+    const memory = mode === "Last CUE" ? ["ui.cueOutputMemory"] : [];
+    expect(writes.sort()).toEqual([CUE_MODE, "ch.bus.mix1.cue", "ch.ch1.cue", ...memory].sort());
     setCueMode(shell.ctx, mode);
     await flush();
     expect(shell.ctx.store.str(CUE_MODE, "")).toBe(mode);

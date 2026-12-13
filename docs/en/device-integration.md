@@ -124,8 +124,11 @@ Each lock (`SimLock`) is a target and the reason the page gives for it. A target
   what the control carried before, so a control the screen itself holds out of reach stays out of reach.
 - It answers no touch, Enter or Space, and a value held shut turns by no drag, wheel or key.
 - Behind the drawing, the glass refuses what a held control would do however it is reached:
-  `DeviceStore.setLocked()` refuses an edit of a held path whole, and one that carries a write onto one
-  (a linked pair's other channel, say), reporting nothing to `onWriteFailure`; the navigator opens no held
+  `DeviceStore.setLocked()` refuses an edit that would write a held path whole, and one that carries a write onto one
+  (a linked pair's other channel, say), reporting nothing to `onWriteFailure`. An edit of the value a held
+  path holds already writes nothing and is not refused, unless a write to the path awaits the unit, which
+  the edit would send again; a write of that value an edit carries onto it is not refused either. A CH
+  Paste whose copy matches the target on every held value therefore goes through. The navigator opens no held
   screen (`Navigator.setRefusal()`, the back arrow and the home button aside); `perform()` hands the unit
   no held operation. A value the unit changes itself still reaches the glass.
 - A control names its targets where it is built (`lockable`, `writes`, `writing` and `aimed` in
@@ -134,15 +137,22 @@ Each lock (`SimLock`) is a target and the reason the page gives for it. A target
   press writes depends on what the store holds — [CUE], which takes the other group out (and under Last CUE
   the rest of its own), the CUE Mode, which takes every cue out, a 1-knob switch, a sampling frequency, a choice that rewrites a pair of channels — the control names what
   its edit would write as the glass is drawn (`DeviceStore.writesOf()`, which runs the edit against
-  the mirror and puts the mirror back, writing nothing), a value the store already holds included,
-  since a held path refuses that too. A choice on a list or a sheet names what picking it writes,
+  the mirror and puts the mirror back, writing nothing). A value the store already holds is not counted,
+  since it writes nothing and a held path takes it, unless a write to the path awaits the unit, which sends
+  it again. A choice on a list or a sheet names what picking it writes,
   and the box that opens it names the value it picks. A list or a sheet already up when the page
   holds a value one of its choices writes draws that choice shut and stays up, and the choice takes
   nothing until the page lets the value go. A dialog's [OK] (`dialog` and `pickDialog` in
   `src/ui/widgets.ts`) names what its `onOk` was named with, and the title entry's [OK] names the path it
   writes what is typed to, so a dialog or a sheet already open when the page holds that target has its [OK]
-  drawn shut. A control that names none is drawn as it is, while the refusals
-  above still hold for it.
+  drawn shut. The submenu's buttons name what their press writes at once — SEND FROM's All Pre, All
+  Post, All Nominal and Dup.Stereo, a Paste and a Compare, counted as the submenu is drawn — and the
+  question Gain Flat and Default put names on its [OK] what that writes, so a Paste whose copy would
+  change a held value is drawn shut, and one whose copy matches the target there pastes. That [OK], and a
+  list's choice that counts what it writes, counts it again each time the glass is drawn (`writing` and
+  `aimed` given a function), so one left up while the unit moves a held value is drawn shut where taking it
+  would now change that value, and open again where it would not. A control that names none is drawn as it
+  is, while the refusals above still hold for it.
 - The simulator's own page holds nothing, and a page that passes no locks sees the glass as before.
 
 ### An insert effect's values from the page

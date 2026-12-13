@@ -13,7 +13,7 @@ import { EQ_SHAPES, eqBandOn, eqBandShape, eqShapeReads, fourBandResponse } from
 import type { Strip, StripKind } from "../model/types";
 import { findStrip } from "../model/types";
 import { CH_COLOR_NONE, CH_COLOR_OFF, CH_COLOR_PALETTE } from "../model/units";
-import { aimOf, aimed, el, lockable, makeTappable, setPressed, writes, writing } from "../ui/dom";
+import { aimed, el, makeTappable, nameAims, setPressed, writes, writing } from "../ui/dom";
 import { inkOn } from "../ui/color";
 import type { LockTarget } from "../ui/locks";
 import { Icons } from "../ui/icons";
@@ -256,7 +256,7 @@ export function block(
     attrs: { "aria-label": knob ? `${title} ${formatValue(knob.spec, ctx.store.num(knob.spec.path, knob.spec.fallback))}` : title },
     children: [badge, body],
   });
-  for (const aim of aimOf(onTap)) lockable(node, aim);
+  nameAims(node, onTap);
   // A block with a value on the knobs takes two touches: the first brings the
   // focus to it and the second opens its screen. The first one does not sink the
   // panel, so it only gains its frame.

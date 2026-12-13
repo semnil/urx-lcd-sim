@@ -3,15 +3,16 @@
 // A page carrying the glass (src/embed.ts) can say that a control is out of use
 // for now, and why. A control names what it does when it is built — the values it
 // writes, the screen it opens or the operation it hands the unit (`lockable`,
-// `writes` and `aimed` in src/ui/dom.ts) — and each time the glass is drawn, a
-// control any of whose targets the page holds is drawn shut, with a padlock at its top
+// `writes` and `aimed` in src/ui/dom.ts), or, where that turns on values the unit
+// can move while the control is up, a function giving them as they stand — and
+// each time the glass is drawn, a control any of whose targets the page holds is drawn shut, with a padlock at its top
 // right corner and the page's reason as its tooltip and its description. It
 // answers no touch and no key, and the store, the navigator and `perform` refuse
 // what it would have done, however it is reached.
 
 import type { ParamPath } from "../device/path";
 import type { UnitOp } from "../device/unit";
-import { LOCKED_CLASS, LOCK_KEYS, lockNames } from "./dom";
+import { LIVE_LOCK_KEY, LOCKED_CLASS, LOCK_KEYS, lockTargets } from "./dom";
 import { Icons } from "./icons";
 import { setSpokenAttr } from "./spoken";
 
@@ -76,9 +77,10 @@ export class Locks {
 
   /** The reason the control `node` is held shut, from the first of its targets that is held. */
   of(node: HTMLElement | SVGElement): string | undefined {
+    const targets = lockTargets(node);
     for (const kind of ["path", "screen", "op"] as const) {
-      for (const name of lockNames(node, kind)) {
-        const reason = this.held.get(keyOf(kind, name));
+      for (const target of targets) {
+        const reason = target.kind === kind ? this.held.get(keyOf(kind, nameOf(target))) : undefined;
         if (reason !== undefined) return reason;
       }
     }
@@ -95,7 +97,7 @@ const WAS = {
   readOnly: "lockWasReadOnly",
 } as const;
 
-const SELECTOR = [...Object.values(LOCK_KEYS).map((k) => `[data-${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}]`), `.${LOCKED_CLASS}`].join(", ");
+const SELECTOR = [...[...Object.values(LOCK_KEYS), LIVE_LOCK_KEY].map((k) => `[data-${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}]`), `.${LOCKED_CLASS}`].join(", ");
 
 /** Draw every control under `root` the page holds shut as shut, and let go of one it no longer holds. */
 export function drawLocks(root: Element, locks: Locks): void {
