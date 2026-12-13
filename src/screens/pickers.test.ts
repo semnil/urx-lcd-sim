@@ -203,6 +203,47 @@ describe("the MONITOR Setting source button", () => {
   });
 });
 
+describe("a source sheet left up while the unit moves the source", () => {
+  /** The shells laid on the page, each let go when its test is over so no other answers the keys. */
+  const shown: Shell[] = [];
+  afterEach(() => {
+    for (const shell of shown.splice(0)) {
+      shell.destroy();
+      shell.root.remove();
+    }
+  });
+  it.each([
+    { sheet: "OUTPUT PATCH", stack: [{ id: "setup" }, { id: "setup.patch" }], opener: ".patch-btn", path: "setup.outputPatch.mainOut", to: "MIX 1" },
+    { sheet: "MONITOR", stack: [{ id: "monitor" }, { id: "monitor.level" }], tab: "Setting", opener: ".mon-source", path: "monitor.1.source", to: "MIX 1" },
+    { sheet: "RECORDER", stack: [{ id: "microsd.recorder" }], opener: ".rec-slot-src", path: "sd.track.0", to: "MIX 1" },
+    { sheet: "INPUT", stack: [{ id: "channel-view", strip: "ch1" }, { id: "ch.input", strip: "ch1" }], opener: ".input-source-btn", path: "ch.ch1.source", to: "AUX IN" },
+    { sheet: "STREAMING", stack: [{ id: "channel-view", strip: "bus.stream" }, { id: "ch.input", strip: "bus.stream" }], opener: ".input-source-btn", path: "ch.bus.stream.source", to: "MIX 2" },
+    { sheet: "Sweet Spot Data", ssmcs: true, stack: [{ id: "channel-view", strip: "ch1" }, { id: "ch.ssmcs", strip: "ch1" }], opener: ".ssmcs-data", path: "ch.ch1.ssmcs.data", to: "03 Tone" },
+  ] as { sheet: string; stack: Route[]; tab?: string; ssmcs?: boolean; opener: string; path: string; to: string }[])(
+    "lights on the $sheet sheet the source the unit moves to, the focus kept where it stood",
+    async ({ stack, tab, ssmcs, opener, path, to }) => {
+      const shell = await mount([]);
+      shown.push(shell);
+      document.body.appendChild(shell.root);
+      if (ssmcs) await shell.ctx.store.set("ch.ch1.compEqOrder", "SSMCS");
+      for (const route of stack) shell.ctx.nav.push(route);
+      if (tab) await shell.ctx.store.set("ui.monitorTab", tab);
+      await flush();
+      await tap(shell, opener);
+      const buttons = (): HTMLElement[] => [...shell.root.querySelectorAll<HTMLElement>(".source-sheet .source-btn")];
+      const nameOf = (b: Element | null | undefined): string => (b?.textContent ?? "").replaceAll("\n", " ");
+      const lit = (): string[] => buttons().filter((b) => b.getAttribute("aria-pressed") === "true").map(nameOf);
+      const before = lit();
+      expect([tiles(shell).includes(to), before.includes(to)], "the sheet is up, the source moved to not yet held").toEqual([true, false]);
+      const stood = buttons().find((b) => !before.includes(nameOf(b)) && nameOf(b) !== to);
+      stood?.focus();
+      await shell.ctx.store.set(path, to);
+      await flush();
+      expect([lit(), nameOf(document.activeElement)], "the source moved to lit, the focus where it stood").toEqual([[to], nameOf(stood)]);
+    },
+  );
+});
+
 describe("the INS FX effect button", () => {
   const open = (strip: string): Promise<Shell> =>
     mount([{ id: "channel-view", strip }, { id: "ch.insfx", strip }]);

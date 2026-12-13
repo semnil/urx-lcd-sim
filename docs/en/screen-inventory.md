@@ -1494,6 +1494,11 @@ A picker sheet's button sets a name on two lines 14px apart. In wide/p060-1, [MO
 y169..177 and `1` on y183..191. p106-2 draws its buttons' lines 16px apart, but every sheet sets them 14px apart
 (the operator's choice).
 
+A picker sheet left up while the unit moves the value it holds — the input, output, recording or MONITOR
+source, the streaming bus's source, SSMCS's Sweet Spot Data — is drawn again, lighting the value held then
+(`follows` on `pickerSheet`). The focus stays on the choice it stood on, and goes to the one held, or to the
+first, where that choice has gone. COLOR lights no colour as held, so nothing on it moves.
+
 The Sends destination sheet lies over HOME's main area and darkens what it does not cover (toolbar,
 side rail, meters, the USER DEFINED KNOBS bar) with `--scrim`. The [Sends] button that opened the sheet
 stays bright (measured on p052-1: the toolbar face (66,73,82) becomes (8,12,16), while [Sends] stays

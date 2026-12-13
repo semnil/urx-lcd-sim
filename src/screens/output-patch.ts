@@ -49,11 +49,13 @@ export function patchSourceRows(model: UnitModel, tab: string): (string | null)[
  * way the input-source sheet is titled with the channel pair.
  */
 export function patchSourceSheet(ctx: AppContext, caption: string, path: string, tab: string): HTMLElement {
-  const current = ctx.store.str(path, "STEREO");
+  const held = (): string => ctx.store.str(path, "STEREO");
   return pickerSheet(ctx, {
     title: caption,
     label: `${caption} output source`,
+    follows: held,
     build: (close) => {
+      const current = held();
       const pick = (label: string): void => {
         void ctx.store.set(path, label.replaceAll("\n", " "));
         close();

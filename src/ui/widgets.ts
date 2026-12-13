@@ -471,6 +471,12 @@ export interface PickerSheetSpec {
   onClose?: () => void;
   /** The well the bar runs in, for choices that do not all fit. */
   scroll?: { track: number; unit: number };
+  /**
+   * What the sheet shows that the unit can move while it is up — the value it holds, the choices it offers — read
+   * as the store moves. Where it reads otherwise, `build` draws the choices again in place: the focus stays on the
+   * choice it stood on, and goes to the one held, or to the first, where that choice has gone.
+   */
+  follows?: () => unknown;
 }
 
 /**
@@ -507,6 +513,22 @@ export function pickerSheet(ctx: AppContext, spec: PickerSheetSpec): HTMLElement
     attrs: { role: "dialog", "aria-modal": "true", "aria-label": spec.label ?? spec.title },
     children: [panel],
   });
+  let off = (): void => undefined;
+  if (spec.follows) {
+    const follows = spec.follows;
+    let drawn = JSON.stringify(follows());
+    off = ctx.store.onChange(() => {
+      const now = JSON.stringify(follows());
+      if (now === drawn) return;
+      drawn = now;
+      const focused = activeIn(content);
+      const stood = focused !== null && content.contains(focused) ? focused.textContent : null;
+      content.replaceChildren(...spec.build(() => close()).childNodes);
+      if (stood === null) return;
+      const choices = [...content.querySelectorAll<HTMLElement>("button")];
+      (choices.find((c) => c.textContent === stood) ?? choices.find((c) => c.getAttribute("aria-pressed") === "true") ?? choices[0])?.focus();
+    });
+  }
   let pressOnPanel = false;
   sheet.addEventListener("pointerdown", (ev) => {
     pressOnPanel = panel.contains(ev.target as Node);
@@ -517,7 +539,10 @@ export function pickerSheet(ctx: AppContext, spec: PickerSheetSpec): HTMLElement
     if (!onPanel) close();
   });
   MODALS.set(sheet, { cancel: () => close() });
-  close = ctx.overlay(sheet, spec.onClose);
+  close = ctx.overlay(sheet, () => {
+    off();
+    spec.onClose?.();
+  });
   queueMicrotask(() => back.focus());
   return sheet;
 }

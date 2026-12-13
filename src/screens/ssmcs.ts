@@ -468,30 +468,29 @@ function ssmcsTitle(ctx: AppContext, b: string): HTMLElement {
 /** The sheet the [Sweet Spot Data] button drops: the settings the Morphing knob moves between. */
 function sweetSpotSheet(ctx: AppContext, b: string): HTMLElement {
   const path = `${b}.ssmcs.data`;
-  const current = ctx.store.str(path, SSMCS_DEFAULTS.data);
-  const rows: (HTMLElement | null)[][] = [];
-  for (let i = 0; i < SWEET_SPOT_DATA.length; i += 2) {
-    const row = SWEET_SPOT_DATA.slice(i, i + 2).map((name) =>
-      toggle(name, name === current, writing(path, () => {
-        void ctx.store.set(path, name);
-        close();
-        ctx.repaint();
-      }), "source-btn ssmcs-data-option"),
-    );
-    rows.push([...row, ...Array<null>(2 - row.length).fill(null)]);
-  }
-  let close = (): void => undefined;
-  const sheet = pickerSheet(ctx, {
+  const held = (): string => ctx.store.str(path, SSMCS_DEFAULTS.data);
+  return pickerSheet(ctx, {
     title: "Sweet Spot Data",
     label: "Sweet Spot Data",
     sheetClass: "source-sheet ssmcs-data-sheet",
     scroll: { track: 150, unit: 44 },
-    build: (shut) => {
-      close = shut;
+    follows: held,
+    build: (close) => {
+      const current = held();
+      const rows: (HTMLElement | null)[][] = [];
+      for (let i = 0; i < SWEET_SPOT_DATA.length; i += 2) {
+        const row = SWEET_SPOT_DATA.slice(i, i + 2).map((name) =>
+          toggle(name, name === current, writing(path, () => {
+            void ctx.store.set(path, name);
+            close();
+            ctx.repaint();
+          }), "source-btn ssmcs-data-option"),
+        );
+        rows.push([...row, ...Array<null>(2 - row.length).fill(null)]);
+      }
       return pickerGrid(rows);
     },
   });
-  return sheet;
 }
 
 /**
