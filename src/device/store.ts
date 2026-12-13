@@ -467,6 +467,8 @@ export class DeviceStore {
   /** Put the mirror back to what it held before `edit`, last write first, and send none of it. */
   private undo(edit: Queued[]): void {
     for (const q of [...edit].reverse()) {
+      // A write that sent again the value the mirror held has nothing to put back.
+      if (this.mirror.get(q.path) === q.previous) continue;
       if (q.previous === undefined) this.mirror.delete(q.path);
       else this.mirror.set(q.path, q.previous);
       this.markChanged(q.path);
@@ -543,7 +545,8 @@ export class DeviceStore {
         if (putBack) {
           if (awaited.held === undefined) this.mirror.delete(path);
           else this.mirror.set(path, awaited.held);
-          this.markChanged(path);
+          // The device may hold the value the screen shows already, which is no change.
+          if (awaited.held !== value) this.markChanged(path);
           // A move of the device's own, held back while the write was to go out, reaches the screen now.
           if (awaited.heldOwn && awaited.held !== undefined) {
             awaited.heldOwn = false;
