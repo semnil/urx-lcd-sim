@@ -488,7 +488,10 @@ export class DeviceStore {
     const carriedHere = origin !== undefined && this.edit?.some((q) => q.path === path) === true;
     if (previous === value && !carriedHere && (carried || !this.awaiting.has(path))) return Promise.resolve();
     this.mirror.set(path, value);
-    this.markChanged(path);
+    // A value sent again changes nothing on screen, and its listeners hear of no change: a screen
+    // that writes what it shows as it draws would otherwise be drawn again on its own write, for as
+    // long as the write awaits the device.
+    if (previous !== value) this.markChanged(path);
     // Each write the rule adds takes the mirror now and goes with this edit. A
     // rule that points back at the path it was given stops on the guard above,
     // which has already taken the new value.

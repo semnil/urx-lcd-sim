@@ -4,6 +4,7 @@ import { Shell } from "../app/shell";
 import type { Route } from "../app/navigator";
 import { DeviceStore } from "../device/store";
 import { SimTransport } from "../device/sim-transport";
+import type { ParamPath, ParamValue } from "../device/path";
 import { factoryState } from "../model/defaults";
 import { unitById } from "../model/units";
 import { buildRegistry } from "./index";
@@ -16,10 +17,12 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-async function mount(start: Route[] = []): Promise<{ shell: Shell; transport: SimTransport }> {
+async function mount<T extends SimTransport = SimTransport>(
+  start: Route[] = [],
+  transport: T = new SimTransport(factoryState(unitById("URX44V"))) as T,
+): Promise<{ shell: Shell; transport: T }> {
   const model = unitById("URX44V");
   const store = new DeviceStore();
-  const transport = new SimTransport(factoryState(model));
   await store.attach(transport);
   const shell = new Shell(buildRegistry(), store, model, start);
   shells.push(shell);
@@ -93,5 +96,45 @@ describe("a selection the unit makes itself", () => {
     expect([shell.ctx.store.str("ui.bankSide", "input"), shell.ctx.store.num("ui.bank", 0)]).toEqual(["input", 0]);
     shell.ctx.nav.back();
     expect(shell.ctx.nav.current).toEqual({ id: "channel-view", strip: "ch1" });
+  });
+});
+
+/**
+ * A unit that answers each selection one step later than the simulated one, or refuses it, as a
+ * page relaying the glass to a unit of its own may. After `limit` selections it answers them as the
+ * simulated unit does, so a glass that goes on writing one still comes to rest.
+ */
+class SelectionRelay extends SimTransport {
+  readonly selections: ParamValue[] = [];
+
+  constructor(
+    private readonly answer: "late" | "refuse",
+    private readonly limit = 20,
+  ) {
+    super(factoryState(unitById("URX44V")));
+  }
+
+  override write(path: ParamPath, value: ParamValue, onSent?: () => void): Promise<ParamValue> {
+    if (path !== "ui.selectedStrip" || this.selections.push(value) > this.limit) return super.write(path, value, onSent);
+    if (this.answer === "late") return super.write(path, value, onSent).then((held) => held);
+    onSent?.();
+    return Promise.reject(new Error("refused"));
+  }
+}
+
+describe("a selection the glass makes that the unit answers late or refuses", () => {
+  const next = async (shell: Shell): Promise<void> => {
+    shell.root.querySelector<HTMLElement>('.ch-arrow[aria-label="Next channel"]')?.click();
+    await flush();
+  };
+
+  it("steps the channel view onto the next channel once, while the unit has yet to answer", async () => {
+    const { shell, transport } = await mount([{ id: "channel-view", strip: "ch1" }], new SelectionRelay("late"));
+
+    await next(shell);
+
+    expect(shell.ctx.nav.current).toEqual({ id: "channel-view", strip: "ch2" });
+    expect(shell.ctx.store.str("ui.selectedStrip", "")).toBe("ch2");
+    expect(transport.selections, "the step's selection, and the view's own while that one awaits the unit").toEqual(["ch2", "ch2"]);
   });
 });

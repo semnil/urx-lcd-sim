@@ -78,7 +78,9 @@ the unit is asynchronous, which is why the values are held twice.
   the value, that value stays. Either way `onWriteFailure` is notified, with `putBack` saying
   whether this refusal is what put the value back (for a path the transport cannot write, while
   nothing has changed it on screen since, on the same transport). The screen never keeps showing a
-  value the unit did not accept.
+  value the unit did not accept. A value the mirror holds already is sent again while an earlier write
+  to its path awaits the unit, and is no change to the mirror: its listeners hear of none, so a screen
+  that writes what it shows as it draws is not drawn again by its own write.
 - **The unit's own moves** — `onDeviceValue` tells a listener of each move the unit makes of its own
   once it is on screen: a value announced in a notify that is not an echo of a write and differs from
   what the unit was last heard to hold, when the mirror takes it, or when the unit moves onto the value

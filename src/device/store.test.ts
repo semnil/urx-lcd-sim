@@ -693,6 +693,23 @@ describe("DeviceStore", () => {
     expect(failures).toEqual([[7, 7]]);
   });
 
+  it("tells its listeners of no change when it sends again a value a write still awaits", async () => {
+    const device = heldDevice([["ch.ch1.level", 5]]);
+    const { store } = await storeOn(device);
+    void store.set("ch.ch1.level", 7);
+    await tick();
+    const heard: ParamPath[][] = [];
+    store.onChange((paths) => heard.push([...paths]));
+    const revision = store.revision;
+
+    void store.set("ch.ch1.level", 7);
+    await tick();
+
+    expect(device.writes.map((w) => w.value), "the value goes out again").toEqual([7, 7]);
+    expect(heard).toEqual([]);
+    expect(store.revision).toBe(revision);
+  });
+
   it("puts a scene's value back over a write of the same value that is refused", async () => {
     const device = heldDevice([
       ["ch.ch1.level", 5],
