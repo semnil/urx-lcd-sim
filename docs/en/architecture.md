@@ -350,7 +350,10 @@ be pressed again without Tab. A screen put in place of the current one, as the f
 the next, takes the focus onto its one control of the same kind and name, or else, for an arrow the screen at either
 end does not carry, onto its one arrow the other way. The SCENE LIST and the card's lists likewise stay where they
 were scrolled before the redraw, so a row touched stays in view; the other bank of SCENE LIST and another folder on
-the card start from the top (the shell's `scrollPlace`). A rotary drawn beside a value box stays out of the Tab order, the box
+the card start from the top (the shell's `scrollPlace`). A list or a picker sheet laid over the screen is not drawn with
+it, so it draws itself again as the value it holds or the choices it offers move (`openOptions`, and `follows` on
+`pickerSheet`): the focus stays on the choice it stood on, and goes to the one held, or to the first, where that choice
+has gone. A question keeps the words it opened with. A rotary drawn beside a value box stays out of the Tab order, the box
 carrying its keys. A list's scroll bar answers the pointer alone; the keys scroll a list by moving through
 its rows, and the LICENSE text, which holds no rows, is a Tab stop of its own that rims its bar when it
 takes the focus. The browser does not scroll a list (`.scroll-host`): the page's script moves it, by the wheel
