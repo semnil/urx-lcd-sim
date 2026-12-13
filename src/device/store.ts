@@ -545,8 +545,9 @@ export class DeviceStore {
         if (putBack) {
           if (awaited.held === undefined) this.mirror.delete(path);
           else this.mirror.set(path, awaited.held);
-          // The device may hold the value the screen shows already, which is no change.
-          if (awaited.held !== value) this.markChanged(path);
+          // The device may hold the value the screen shows already, which is no change, unless a move
+          // of its own reaches the screen with it: a redraw is asked for then, as for one a notify brings.
+          if (awaited.held !== value || awaited.heldOwn) this.markChanged(path);
           // A move of the device's own, held back while the write was to go out, reaches the screen now.
           if (awaited.heldOwn && awaited.held !== undefined) {
             awaited.heldOwn = false;

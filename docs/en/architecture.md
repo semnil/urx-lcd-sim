@@ -78,15 +78,16 @@ the unit is asynchronous, which is why the values are held twice.
   the value, that value stays. Either way `onWriteFailure` is notified, with `putBack` saying
   whether this refusal is what put the value back (for a path the transport cannot write, while
   nothing has changed it on screen since, on the same transport). The screen never keeps showing a
-  value the unit did not accept. The mirror's listeners hear of a path only where its value changes. A
-  value the mirror holds already is sent again while an earlier write to its path awaits the unit, and a
-  refusal can put back the value the mirror shows; neither is a change, so a screen that writes what it
-  shows as it draws is not drawn again by its own write.
+  value the unit did not accept. A value the mirror holds already is sent again while an earlier write
+  to its path awaits the unit, and a refusal can put back the value the mirror shows; neither is a
+  change, and the mirror's listeners hear of neither, so a screen that writes what it shows as it draws
+  is not drawn again by its own write.
 - **The unit's own moves** — `onDeviceValue` tells a listener of each move the unit makes of its own
   once it is on screen: a value announced in a notify that is not an echo of a write and differs from
   what the unit was last heard to hold, when the mirror takes it, or when the unit moves onto the value
   a write still awaiting it shows (a redraw is asked for then). A move announced while a write is yet
-  to go out is heard only once a refusal puts it on screen; a value announced again is no move, and a
+  to go out is heard only once a refusal puts it on screen, with a redraw asked for even where the
+  screen shows that value already; a value announced again is no move, and a
   move is heard once, however often a refusal puts the same value back. SCENE LIST follows its
   selection by it, and so does the selected strip (`src/screens/selection-follow.ts`): every channel
   screen on the stack comes onto the strip the unit selected, a screen with no strip staying where it

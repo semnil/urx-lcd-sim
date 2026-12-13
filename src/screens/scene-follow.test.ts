@@ -451,6 +451,41 @@ it.each([["30", 30], ["03", 3]] as const)("follows the unit's move to %s heard w
   expect([g.state().selected, g.state().inView], "put on screen by the refusals").toEqual([no, true]);
 });
 
+it.each([true, false])("brings the row in entire when the unit moves of its own onto a touch yet to go out and the touch is refused (the touch before it taken: %s)", async (taken) => {
+  const g = await mount([["scene.selected", 40]]);
+  // A write to the selection goes out once the one before it is answered.
+  const ordinaryWrite = g.transport.write.bind(g.transport);
+  const answers: ((taken: boolean) => void)[] = [];
+  let ahead: Promise<unknown> = Promise.resolve();
+  g.transport.write = (path, value, sent) => {
+    if (path !== "scene.selected") return ordinaryWrite(path, value, sent);
+    const after = ahead;
+    const answered = new Promise<ParamValue>((resolve, reject) => {
+      void after.then(() => {
+        sent?.();
+        answers.push((ok) => (ok ? resolve(value) : reject(new Error("refused"))));
+      });
+    });
+    ahead = answered.catch(() => undefined);
+    return answered;
+  };
+  await g.open();
+  // 04 stands cut by the list's lower edge.
+  g.list().scrollTop = pitch * g.rowIndex("04") - 100;
+  g.row("03").click();
+  await flush();
+  g.row("04").click();
+  await flush();
+  expect([answers.length, g.state().inView], "03 out, 04 waiting on it, cut by the edge").toEqual([1, false]);
+  g.transport.inject("scene.selected", 4);
+  await flush();
+  answers[0]!(taken);
+  await flush();
+  answers[1]!(false);
+  await flush();
+  expect([g.state().selected, g.state().inView]).toEqual(["04", true]);
+});
+
 it("leaves a hand scroll where it is when a touch the unit then moved onto of its own is refused", async () => {
   const g = await mount([["scene.selected", 40]]);
   const answer = holdSelection(g);
