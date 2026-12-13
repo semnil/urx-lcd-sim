@@ -137,4 +137,27 @@ describe("a selection the glass makes that the unit answers late or refuses", ()
     expect(shell.ctx.store.str("ui.selectedStrip", "")).toBe("ch2");
     expect(transport.selections, "the step's selection, and the view's own while that one awaits the unit").toEqual(["ch2", "ch2"]);
   });
+
+  it("keeps the channel view on the channel the unit holds when it refuses the next one", async () => {
+    const { shell, transport } = await mount([{ id: "channel-view", strip: "ch1" }], new SelectionRelay("refuse"));
+
+    await next(shell);
+
+    expect(shell.ctx.nav.current).toEqual({ id: "channel-view", strip: "ch1" });
+    expect(shell.ctx.store.str("ui.selectedStrip", "")).toBe("ch1");
+    expect(transport.selections).toEqual(["ch2"]);
+  });
+
+  it("leaves HOME on the bank it shows when the unit refuses a strip selected there", async () => {
+    const { shell, transport } = await mount([], new SelectionRelay("refuse"));
+    await shell.ctx.store.set("ui.bank", 2);
+    await flush();
+
+    void shell.ctx.store.set("ui.selectedStrip", "fx2");
+    await flush();
+
+    expect(transport.selections).toEqual(["fx2"]);
+    expect(home(shell)).toMatchObject({ side: "input", bank: 2 });
+    expect(shell.ctx.store.str("ui.selectedStrip", "")).toBe("ch1");
+  });
 });
