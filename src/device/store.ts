@@ -467,6 +467,8 @@ export class DeviceStore {
   /** Put the mirror back to what it held before `edit`, last write first, and send none of it. */
   private undo(edit: Queued[]): void {
     for (const q of [...edit].reverse()) {
+      // A write that sent again the value the mirror held has nothing to put back.
+      if (this.mirror.get(q.path) === q.previous) continue;
       if (q.previous === undefined) this.mirror.delete(q.path);
       else this.mirror.set(q.path, q.previous);
       this.markChanged(q.path);
@@ -488,7 +490,10 @@ export class DeviceStore {
     const carriedHere = origin !== undefined && this.edit?.some((q) => q.path === path) === true;
     if (previous === value && !carriedHere && (carried || !this.awaiting.has(path))) return Promise.resolve();
     this.mirror.set(path, value);
-    this.markChanged(path);
+    // A value sent again changes nothing on screen, and its listeners hear of no change: a screen
+    // that writes what it shows as it draws would otherwise be drawn again on its own write, for as
+    // long as the write awaits the device.
+    if (previous !== value) this.markChanged(path);
     // Each write the rule adds takes the mirror now and goes with this edit. A
     // rule that points back at the path it was given stops on the guard above,
     // which has already taken the new value.
@@ -540,7 +545,9 @@ export class DeviceStore {
         if (putBack) {
           if (awaited.held === undefined) this.mirror.delete(path);
           else this.mirror.set(path, awaited.held);
-          this.markChanged(path);
+          // The device may hold the value the screen shows already, which is no change, unless a move
+          // of its own reaches the screen with it: a redraw is asked for then, as for one a notify brings.
+          if (awaited.held !== value || awaited.heldOwn) this.markChanged(path);
           // A move of the device's own, held back while the write was to go out, reaches the screen now.
           if (awaited.heldOwn && awaited.held !== undefined) {
             awaited.heldOwn = false;

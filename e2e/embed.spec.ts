@@ -40,12 +40,18 @@ function hostPage(rules: boolean, still = false): string {
   import { SimTransport } from "/src/device/sim-transport.ts";
   import { factoryState } from "/src/model/defaults.ts";
   import { unitById } from "/src/model/units.ts";
-  window.mountGlass = async (locks) => {
+  window.mountGlass = async (locks, answerLater) => {
+    const params = new SimTransport(factoryState(unitById("URX44V")));
+    if (answerLater) {
+      // A unit on the far side of a link: each write is answered a moment after it goes out.
+      const write = params.write.bind(params);
+      params.write = (path, value, onSent) => write(path, value, onSent).then((held) => new Promise((resolve) => setTimeout(() => resolve(held), 0)));
+    }
     window.sim = await mountSim(document.getElementById("slot"), {
       model: "URX44V",
       ...(locks ? { locks } : {}),
       unit: {
-        params: new SimTransport(factoryState(unitById("URX44V"))),
+        params,
         levels: ${still ? `{ kind: "device", read: (_id, channels) => Array.from({ length: channels }, () => -18), clipSafe: () => false }` : `{ kind: "simulated" }`},
         clock: ${still ? `{ now: () => ${STILL_AT} }` : "computerClock"},
         actions: emulatedActions,
@@ -63,8 +69,11 @@ async function open(page: Page, rules: boolean, mount = true, still = false): Pr
   if (mount) await mountGlass(page);
 }
 
-async function mountGlass(page: Page, locks?: unknown[]): Promise<void> {
-  await page.evaluate((held) => (window as unknown as { mountGlass: (locks?: unknown[]) => Promise<void> }).mountGlass(held), locks);
+async function mountGlass(page: Page, locks?: unknown[], answerLater = false): Promise<void> {
+  await page.evaluate(
+    ([held, later]) => (window as unknown as { mountGlass: (locks?: unknown[], answerLater?: boolean) => Promise<void> }).mountGlass(held, later),
+    [locks, answerLater] as const,
+  );
   await page.locator(".urx-lcd-sim .lcd[data-screen]:not([inert])").waitFor();
 }
 
@@ -331,6 +340,16 @@ test("steps HOME's bank by a sideways swipe across the main area", async ({ page
   await page.mouse.move(at!.x - 50, at!.y, { steps: 5 });
   await page.mouse.up();
   await expect.poll(bank).toBe(1);
+});
+
+test("steps a channel view onto the next channel on a unit that answers each write a moment later", async ({ page }) => {
+  await open(page, false, false);
+  await mountGlass(page, undefined, true);
+  const glass = page.locator(".urx-lcd-sim .lcd[data-screen]:not([inert])");
+  await glass.getByRole("button", { name: spoken("CH 1 settings"), exact: true }).click();
+  await page.locator('.urx-lcd-sim .lcd[data-screen="channel-view"]:not([inert])').waitFor();
+  await glass.getByRole("button", { name: "Next channel", exact: true }).click();
+  await expect(glass.locator(".ch-chip-id")).toHaveText("CH 2");
 });
 
 test("keeps the focus on its control when the screen is drawn again", async ({ page }) => {

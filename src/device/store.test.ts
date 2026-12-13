@@ -693,6 +693,65 @@ describe("DeviceStore", () => {
     expect(failures).toEqual([[7, 7]]);
   });
 
+  it("tells its listeners of no change when it sends again a value a write still awaits", async () => {
+    const device = heldDevice([["ch.ch1.level", 5]]);
+    const { store } = await storeOn(device);
+    void store.set("ch.ch1.level", 7);
+    await tick();
+    const heard: ParamPath[][] = [];
+    store.onChange((paths) => heard.push([...paths]));
+    const revision = store.revision;
+
+    void store.set("ch.ch1.level", 7);
+    await tick();
+
+    expect(device.writes.map((w) => w.value), "the value goes out again").toEqual([7, 7]);
+    expect(heard).toEqual([]);
+    expect(store.revision).toBe(revision);
+  });
+
+  it("tells its listeners of no change for a value sent again in an operation a lock refuses", async () => {
+    const device = heldDevice([
+      ["ch.ch1.level", 5],
+      ["ch.ch1.on", true],
+    ]);
+    const { store } = await storeOn(device);
+    void store.set("ch.ch1.level", 7);
+    await tick();
+    store.setLocked((path) => path === "ch.ch1.on");
+    const heard: ParamPath[][] = [];
+    store.onChange((paths) => heard.push([...paths]));
+
+    store.operation(() => {
+      void store.set("ch.ch1.level", 7);
+      void store.set("ch.ch1.on", false);
+    });
+    await tick();
+
+    expect(device.writes.map((w) => [w.path, w.value]), "the operation sends nothing").toEqual([["ch.ch1.level", 7]]);
+    expect(heard).toEqual([]);
+    expect(store.num("ch.ch1.level")).toBe(7);
+  });
+
+  it("tells its listeners of no change where a refusal puts back the value the screen shows", async () => {
+    const device = heldDevice([["ch.ch1.level", 5]]);
+    const { store, failures } = await storeOn(device);
+    const first = store.set("ch.ch1.level", 7);
+    const again = store.set("ch.ch1.level", 7);
+    device.writes[0]!.take();
+    await first;
+    await tick();
+    const heard: ParamPath[][] = [];
+    store.onChange((paths) => heard.push([...paths]));
+
+    device.writes[1]!.refuse();
+    await again;
+    await tick();
+
+    expect(failures).toEqual([[7, 7]]);
+    expect(heard).toEqual([]);
+  });
+
   it("puts a scene's value back over a write of the same value that is refused", async () => {
     const device = heldDevice([
       ["ch.ch1.level", 5],
