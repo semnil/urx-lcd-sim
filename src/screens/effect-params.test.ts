@@ -148,6 +148,78 @@ describe("taking an effect", () => {
     expect(shell.ctx.store.str("ch.ch2.insFx.effect", "")).toBe("Compander-H");
   });
 
+  describe("a sheet left up while the unit moves what it can take", () => {
+    const MONO_ONLY = ["Clean", "Crunch", "Lead", "Drive", "Pitch Fix"];
+    const outOfReach = (shell: Shell): string[] =>
+      [...shell.root.querySelectorAll(".source-sheet .source-btn.is-disabled")].map((b) => b.textContent ?? "");
+    const linked = async (shell: Shell, type: string): Promise<void> => {
+      for (const id of ["ch1", "ch2"]) await shell.ctx.store.set(`ch.${id}.signalType`, type);
+      await flush();
+    };
+
+    it("puts the effects a stereo signal cannot run out of reach once the pair is linked under it, and takes nothing from them", async () => {
+      const shell = await openInsert("ch2");
+      await click(shell, ".insfx-effect");
+      expect(outOfReach(shell)).toEqual([]);
+      await linked(shell, "STEREO");
+      expect(outOfReach(shell)).toEqual(MONO_ONLY);
+      await pick(shell, "Clean");
+      expect(["ch1", "ch2"].map((id) => shell.ctx.store.str(`ch.${id}.insFx.effect`, ""))).toEqual(["No Effect", "No Effect"]);
+      expect(shell.root.querySelector(".source-sheet"), "the sheet stays up").not.toBeNull();
+      // The control: one a stereo signal runs goes onto the pair's insert, which is the lower channel's.
+      await pick(shell, "Compander-H");
+      expect(["ch1", "ch2"].map((id) => shell.ctx.store.str(`ch.${id}.insFx.effect`, ""))).toEqual(["Compander-H", "No Effect"]);
+    });
+
+    it("brings them back within reach once the pair is unlinked under it, and takes one onto the channel", async () => {
+      const shell = await openInsert("ch2");
+      await linked(shell, "STEREO");
+      await click(shell, ".insfx-effect");
+      expect(outOfReach(shell)).toEqual(MONO_ONLY);
+      await linked(shell, "MONO x 2");
+      expect(outOfReach(shell)).toEqual([]);
+      await pick(shell, "Clean");
+      expect(["ch1", "ch2"].map((id) => shell.ctx.store.str(`ch.${id}.insFx.effect`, ""))).toEqual(["No Effect", "Clean"]);
+    });
+
+    it("keeps the focus on the tile it stood on as the tiles are drawn again", async () => {
+      const shell = await openInsert("ch2");
+      // Only a glass in the document takes the focus.
+      document.body.append(shell.root);
+      await click(shell, ".insfx-effect");
+      const tile = (name: string): HTMLElement | undefined =>
+        [...shell.root.querySelectorAll<HTMLElement>(".source-sheet .source-btn")].find((b) => b.textContent === name);
+      const before = tile("Compander-H");
+      before?.focus();
+      await linked(shell, "STEREO");
+      expect(tile("Compander-H"), "the tile is drawn again").not.toBe(before);
+      expect(document.activeElement).toBe(tile("Compander-H"));
+      shell.root.remove();
+    });
+
+    it("lights the effect the unit takes on the channel under it", async () => {
+      const shell = await openInsert("ch1");
+      await click(shell, ".insfx-effect");
+      const lit = (): string[] =>
+        [...shell.root.querySelectorAll(".source-sheet .source-btn[aria-pressed='true']")].map((b) => b.textContent ?? "");
+      expect(lit()).toEqual(["No Effect"]);
+      await shell.ctx.store.set("ch.ch1.insFx.effect", "Crunch");
+      await flush();
+      expect(lit()).toEqual(["Crunch"]);
+    });
+
+    it("puts FX 2's effects out of reach once the sampling frequency rises past them under it", async () => {
+      const shell = await mount([{ id: "channel-view", strip: "fx2" }, { id: "ch.effect", strip: "fx2" }]);
+      await click(shell, ".insfx-effect");
+      expect(outOfReach(shell)).toEqual([]);
+      await shell.ctx.store.set("setup.samplingFrequency", 192000);
+      await flush();
+      expect(outOfReach(shell)).toEqual(["Rev.R3 Hall", "Rev.R3 Room", "Rev.R3 Plate", "Mono Delay", "Ping Pong"]);
+      await pick(shell, "Ping Pong");
+      expect(shell.ctx.store.str("ch.fx2.effect.type", "")).toBe("Mono Delay");
+    });
+  });
+
   it("gives the output buses one holder between them", async () => {
     const shell = await mount([{ id: "channel-view", strip: "bus.stereo" }, { id: "ch.insfx", strip: "bus.stereo" }]);
     await click(shell, ".insfx-effect");

@@ -1078,6 +1078,10 @@ drawn on a face that does nothing when touched. Three things put an effect out o
 | The channel is carrying one stereo signal | The four guitar amps and Pitch Fix |
 | Another channel is holding the same one | One holder for the four guitar amps, one for Pitch Fix, one for the two companders, and one shared by M.B.Comp and the two companders across the outputs |
 
+A sheet left up while the unit moves one of these — a pair linked or unlinked, the sampling frequency changed, an
+effect taken on another channel — is drawn again with what the channel can take then, and lights the effect the
+channel runs then.
+
 On URX22 at 48kHz, the CH 1 and CH 2 lists keep Clean, Crunch, Lead, Drive and Pitch Fix visible but
 dimmed while Signal Type is STEREO, in PAN and BAL alike; Compander-H and Compander-S keep their normal
 appearance. In MONO x 2, those effect entries have their normal appearance.
@@ -1974,7 +1978,8 @@ recording: the meter of the slot set to STEREO is lit, and the slots set to CH p
 [Track Count] stands at x7..130 / y2..38, its name near the left and its ▼ against the right (p084-2).
 Its list prints all eight in two columns of four (p084-3). How many tracks the recorder carries is set
 by the sampling frequency — 16 at 44.1 / 48 kHz, 8 at 88.2 / 96 kHz and 2 at 176.4 / 192 kHz. The
-counts it cannot carry stay in the list, drawn on a face that takes nothing. **Raising the frequency
+counts it cannot carry stay in the list, drawn on a face that takes nothing, and a list left up while the frequency
+or the count moves is drawn again under the ceiling and lighting the count of that moment. **Raising the frequency
 lowers the count to that ceiling, and lowering the frequency again does not raise it back.** The drop
 happens when the frequency moves, and three paths move it — the SAMPLING FREQUENCY screen, a settings
 file being loaded, and a unit coming back from storage. This [Track Count] is the only way back up. The copy mark on a slot's Source button is drawn the softened way the unit
