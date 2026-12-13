@@ -145,8 +145,11 @@ Each lock (`SimLock`) is a target and the reason the page gives for it. A target
   nothing until the page lets the value go. A dialog's [OK] (`dialog` and `pickDialog` in
   `src/ui/widgets.ts`) names what its `onOk` was named with, and the title entry's [OK] names the path it
   writes what is typed to, so a dialog or a sheet already open when the page holds that target has its [OK]
-  drawn shut. A control that names none is drawn as it is, while the refusals
-  above still hold for it.
+  drawn shut. The submenu's buttons name what their press writes at once — SEND FROM's All Pre, All
+  Post, All Nominal and Dup.Stereo, a Paste and a Compare, counted as the submenu is drawn — and the
+  question Gain Flat and Default put names on its [OK] what that writes, so a Paste whose copy would
+  change a held value is drawn shut, and one whose copy matches the target there pastes. A control that
+  names none is drawn as it is, while the refusals above still hold for it.
 - The simulator's own page holds nothing, and a page that passes no locks sees the glass as before.
 
 ### An insert effect's values from the page

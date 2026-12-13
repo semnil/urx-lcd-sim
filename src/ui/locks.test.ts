@@ -307,6 +307,90 @@ describe("a choice on the short list Signal Type opens", () => {
   });
 });
 
+describe("a submenu button whose press writes a value the page holds", () => {
+  /** Bring the submenu out as the keys do. */
+  async function openSubmenu(shell: Shell): Promise<void> {
+    const tab = shell.root.querySelector<HTMLElement>(".submenu-tab");
+    key(tab, "Enter");
+    await flush();
+  }
+
+  const submenuButton = (shell: Shell, label: string): HTMLElement | undefined =>
+    [...shell.root.querySelectorAll<HTMLElement>(".submenu-btn")].find((n) => n.querySelector(".submenu-label")?.textContent === label);
+
+  const dialogButton = (shell: Shell, label: string): HTMLElement | undefined => byText(shell, ".dialog button", label);
+
+  const message = (shell: Shell): string | null | undefined => shell.root.querySelector(".lcd-message")?.textContent;
+
+  it("draws CH Paste shut where the copy would change a held value, and pastes where the target holds that value already", async () => {
+    const PRE = "ch.ch2.send.fx1.pre";
+    const shell = await shellOn([{ id: "channel-view", strip: "ch1" }]);
+    const { store } = shell.ctx;
+    await store.set("ch.ch1.level", -12);
+    await store.set("ch.ch1.send.fx1.pre", true);
+    await openSubmenu(shell);
+    submenuButton(shell, "CH Copy")?.click();
+    await flush();
+    shell.ctx.nav.push({ id: "channel-view", strip: "ch2" });
+    shell.setLocks([{ target: { kind: "path", path: PRE }, reason: REASON }]);
+    await flush();
+    const level = store.num("ch.ch2.level", Number.NaN);
+
+    await openSubmenu(shell);
+    drawnShut(submenuButton(shell, "CH Paste"));
+    submenuButton(shell, "CH Paste")?.click();
+    key(submenuButton(shell, "CH Paste"), "Enter");
+    await flush();
+    expect([store.num("ch.ch2.level", Number.NaN), store.bool(PRE)], "nothing pasted").toEqual([level, false]);
+    expect(message(shell) ?? "", "and nothing said it was").not.toContain("Pasted");
+
+    // A value put back, as a scene does, is not refused: CH 2's send now stands where the copy's does.
+    await store.restore(PRE, true);
+    await flush();
+    drawnOpen(submenuButton(shell, "CH Paste"));
+    submenuButton(shell, "CH Paste")?.click();
+    await flush();
+    expect([store.num("ch.ch2.level", Number.NaN), store.bool(PRE)]).toEqual([-12, true]);
+    expect(message(shell)).toBe("CH 2 Parameter Pasted.");
+  });
+
+  it("draws SEND FROM's All Pre shut where it would turn a held send to PRE, and leaves All Post usable where every send stands at POST", async () => {
+    const PRE = "ch.ch1.send.bus.mix1.pre";
+    const shell = await shellOn([], [{ target: { kind: "path", path: PRE }, reason: REASON }]);
+    shell.ctx.nav.push({ id: "ch.sendfrom", strip: "bus.mix1" });
+    await flush();
+    await openSubmenu(shell);
+    drawnShut(submenuButton(shell, "All Pre"));
+    drawnOpen(submenuButton(shell, "All Post"));
+    submenuButton(shell, "All Pre")?.click();
+    await flush();
+    expect([shell.ctx.store.bool(PRE), shell.ctx.store.bool("ch.ch2.send.bus.mix1.pre")], "no send turned").toEqual([false, false]);
+    expect(message(shell) ?? "").not.toContain("Completed");
+  });
+
+  it("draws the [OK] of Gain Flat and of Default shut where it would write a held value", async () => {
+    const shell = await shellOn([]);
+    const { store } = shell.ctx;
+    const gain = store.pathsUnder("ch.ch1.eq").find((p) => /^ch\.ch1\.eq\.[^.]+\.gain$/.test(p))!;
+    await store.set(gain, 6);
+    shell.ctx.nav.push({ id: "ch.eq", strip: "ch1" });
+    shell.setLocks([{ target: { kind: "path", path: gain }, reason: REASON }]);
+    await flush();
+    for (const label of ["Gain Flat", "Default"]) {
+      await openSubmenu(shell);
+      drawnOpen(submenuButton(shell, label));
+      submenuButton(shell, label)?.click();
+      await flush();
+      drawnShut(dialogButton(shell, "OK"));
+      dialogButton(shell, "OK")?.click();
+      await flush();
+      expect(store.num(gain), `${label} wrote nothing`).toBe(6);
+      dialogButton(shell, "Cancel")?.click();
+      await flush();
+    }
+  });
+});
+
 describe("an effect setting the page holds shut", () => {
   const INS = "ch.ch1.insFx";
 
