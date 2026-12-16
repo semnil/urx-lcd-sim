@@ -157,7 +157,7 @@ PY
 | `--ssmcs-data-mark` | `#8c9694` | SSMCS の Sweet Spot Data のボタンの複製の印 (p115-1 の x387..396 / y172..181) |
 | `--knob-card-mark` | `#adaead` | USER DEFINED KNOBS のカードの複製の印 (p058-1 の x80..89 / y104..113) |
 | `--rec-copy-mark` | `#eff3ef` | RECORDER のスロットの Source ボタンの複製の印。印は画素ごとにこの色を面に混ぜて描き、この値はいちばん明るい画素 (p084-2 の x378..387 / y185..194、最も明るいのは x80 / y96) |
-| `--strip-id-other` | `#000000` | HOME のステレオの入力の名前の 1 行目で、チャンネルの画面が開かないほうの番号 |
+| `--strip-id-other` | `#000000` | HOME のステレオの入力の名前の 1 行目で、チャンネルの画面が開かないほうの番号。図から採取せず、シミュレーターで独自に定めた色 |
 | `--ink-on-lit` | `#3a3d3a` | 点灯した [USB Storage Mode] の名前 (p083-1)。選んだ選択肢の名前 — 言語 (p056-1)、SAMPLING FREQUENCY の周波数 (p059-1)、Peripheral (p062-1 / p063-1)、入力ソース・出力ソースのシート (p106-2 / p061-2)、割り当てのダイアログ (wide/p041-1)、OSCILLATOR のモード (p073-1)、PAN / BALANCE (p098-1)、USER DEFINED KNOBS のバンク。点灯した [ON] や HDCP の [Enable] などの入切のスイッチは黒 (`--text-inverse`。HDCP の [Enable] は点灯した図が無く、実機で確認) |
 | `--test-pass` | `#01ff00` | カードのテストの評価と録音の行 (p093-2) |
 | `--text-disabled` | `#848284` | 使えないボタンとサイドレールのタブの名前 (D0 p073-1 の Store、x5..94 / y230..268 と Edit タブ、x422..479 / y115..163) |
