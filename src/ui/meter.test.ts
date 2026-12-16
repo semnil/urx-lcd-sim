@@ -19,7 +19,7 @@ describe("a meter", () => {
   });
 
   it("lights it over the top of the scale, and not at the top", () => {
-    // URX44V, 2026-10-12: STEREO's sum at 0 dB left the clip mark dark; a channel's input over full scale lit it.
+    // URX44V: STEREO's sum at 0 dB left the clip mark dark; a channel's input over full scale lit it.
     expect(lit(meter({ levels: [0] }))).toEqual([false]);
     expect(lit(meter({ levels: [6] }))).toEqual([true]);
   });

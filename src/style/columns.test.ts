@@ -546,7 +546,7 @@ describe("the dialog box", () => {
   it("frames a warning in a colour of its own, and marks it in the same colour", () => {
     expect(declarations(CSS, ".dialog.is-caution")["border-color"]).toBe("var(--dialog-caution)");
     expect(declarations(CSS, ".dialog.is-caution .dialog-mark")["color"]).toBe("var(--dialog-caution)");
-    // The operator chose the yellow the lit bank cell carries.
+    // Use the yellow of the lit bank cell.
     expect(declarations(TOKENS, ":root")["--dialog-caution"]).toBe(declarations(TOKENS, ":root")["--accent-bank-active"]);
   });
 
@@ -1664,7 +1664,7 @@ describe("an effect's grid of controls", () => {
   });
 
   it("stands the multi-band compressor's bands, meters and rows where the unit stands them", () => {
-    // URX44V, 2026-09-23, read off the unit's own screens: the plot starts at the
+    // URX44V: the plot starts at the
     // left of the glass, the bands' page runs wider than a curve's, and the three
     // reduction bars sit in the gap between the plot and what stands to its right,
     // their feet level with the plot's.
@@ -1676,7 +1676,7 @@ describe("an effect's grid of controls", () => {
     expect(px(declarations(CSS, ".mbc-gr-bars")["gap"]), "a bar's width between bars").toBe(6);
     expect(px(declarations(CSS, ".dyn-gr")["width"])).toBe(6);
     // `GR` is set in the white the screen's own names take; the band letters under
-    // it stay in the secondary ink (the operator, 2026-09-23).
+    // it stay in the secondary ink.
     expect(declarations(CSS, ".mbc-gr-caption")["color"]).toBe("var(--text)");
     expect(declarations(CSS, ".mbc-gr-letters")["color"]).toBe("var(--text-secondary)");
     // The band whose page is open is framed rather than filled differently.
@@ -1688,14 +1688,14 @@ describe("an effect's grid of controls", () => {
 
   it("draws Pitch Fix's notes in faces the screen already carries", () => {
     // The lit note takes [1 1-knob]'s own lit face; the rest take the face the
-    // lists beside the keyboard stand on (the operator's instruction, 2026-09-23).
+    // lists beside the keyboard stand on.
     const note = declarations(CSS, ".pitch-note");
     const lit = declarations(CSS, '[aria-pressed="true"] > .pitch-note');
     expect(note["background"]).toBe(declarations(CSS, ".pulldown")["background"]);
     expect(lit["background"]).toBe("var(--oneknob-lit)");
     expect(px(note["width"]), "and both are the same circle").toBe(px(note["height"]));
     // The circle is a face, not a button: the key under it takes the touch and
-    // greys over while it is held (the operator, 2026-09-23).
+    // greys over while it is held.
     expect(note["box-shadow"], "no band under the circle").toBeUndefined();
     expect(declarations(CSS, ".pitch-key-black:active::after")["background"]).toBe("var(--key-held)");
   });
@@ -1727,13 +1727,13 @@ describe("an effect's grid of controls", () => {
     expect(
       [".efx-button", ".efx-button:first-child", ".efx-button:last-child"].map((s) => declarations(CSS, s)["mask"]),
     ).toEqual(["none", "var(--px-mask-left), linear-gradient(#000, #000)", "var(--px-mask-right), linear-gradient(#000, #000)"]);
-    // Cho / Off / Vib stand on whole pixels, 59 / 60 / 59, and fill the row between the panel's padding (2026-09-24).
+    // Cho / Off / Vib stand on whole pixels, 59 / 60 / 59, and fill the row between the panel's padding.
     const ends = px(declarations(CSS, ".efx-buttons .btn.efx-button:not(:only-child)")["flex"]?.split(" ")[2]);
     const middle = px(declarations(CSS, ".efx-buttons .btn.efx-button:not(:first-child, :last-child)")["flex-basis"]);
     const inset = px((declarations(CSS, ".efx-cell")["padding"] ?? "").split(/\s+/)[1]);
     expect([ends, middle]).toEqual([59, 60]);
     expect(ends * 2 + middle + 2 * px(declarations(CSS, ".efx-buttons")["gap"])).toBe(px(declarations(CSS, ".efx-cell.has-buttons")["width"]) - 2 * inset);
-    // Gate stands alone, not one of a row: round on the left as on the right (URX44V, 2026-09-22).
+    // Gate stands alone, not one of a row: round on the left as on the right (URX44V).
     expect(declarations(CSS, ".efx-button:only-child")["mask"]).toBe("var(--px-mask-left), var(--px-mask-right), linear-gradient(#000, #000)");
     expect(declarations(CSS, ".efx-button:only-child::after")["background"]).toBe("var(--px-left), var(--px-right)");
     expect(CSS.indexOf(".efx-button:only-child {"), "after the row's end rules, so it wins").toBeGreaterThan(CSS.lastIndexOf(".efx-button:last-child"));
@@ -1752,7 +1752,7 @@ describe("an effect's grid of controls", () => {
     }
     expect(declarations(CSS, ".efx-cell.is-bare .efx-cell-caption")["color"]).toBe("var(--text-muted)");
     // A foot list on the glass is as wide as the readout bar's division under it: the
-    // last division runs x317..419 (URX44V, 2026-09-22).
+    // last division runs x317..419 (URX44V).
     const footList = declarations(CSS, ".efx-cell.is-bare.is-division .pulldown");
     expect(px(footList["width"])).toBe(419 - 317 + 1);
     // The last column's panel starts at x326 (12 + 104 + 106 + 104).
@@ -2899,7 +2899,7 @@ describe("corners the unit draws a pixel at a time", () => {
     expect([lit["background"], lit["box-shadow"]]).toEqual(["var(--accent-bank-out)", "inset 0 -3px 0 var(--accent-bank-out-bevel)"]);
     const root = declarations(TOKENS, ":root");
     expect([root["--accent-bank-out"], root["--accent-bank-out-bevel"]]).toEqual(["#de5152", "#9c393a"]);
-    // MIX and FX light in the colours HOME's [Sends] tab takes for them (URX44V, 2026-09-22).
+    // MIX and FX light in the colours HOME's [Sends] tab takes for them (URX44V).
     expect(declarations(CSS, ".lcd .osc-target.osc-mix.is-on")["background"]).toBe("var(--accent-sends-mix)");
     expect(declarations(CSS, ".lcd .osc-target.osc-fx.is-on")["background"]).toBe("var(--accent-sends-fx)");
     for (const bus of ["mix", "fx"]) {
@@ -2934,8 +2934,8 @@ describe("corners the unit draws a pixel at a time", () => {
     for (const sel of [".ch-chip", ".pick-dialog-row", ".mon-source", ".dropdown-list", ".btn.rec-slot-src"]) {
       expect(listed(cut, sel), sel).toBe(true);
     }
-    // Pitch Fix's keyboard panel has no figure and takes the same cut, on a whole pixel
-    // (2026-09-24): its foot ends on y226, the Scale list's last row beside it, 177 rows
+    // Pitch Fix's keyboard panel has no figure and takes the same cut, on a whole pixel.
+    // Its foot ends on y226, the Scale list's last row beside it, 177 rows
     // down the screen's body from y50.
     expect([listed(cut, ".pitch-keys"), listed(cast, ".pitch-keys")]).toEqual([true, false]);
     expect(declarationsOn(CSS, ".pitch-keys")["border-radius"]).toBeUndefined();
@@ -3547,7 +3547,7 @@ describe("the marks on the control holding the focus", () => {
     expect(declarations(CSS, ".lcd .is-pressed.is-carried")["transition"], "no sliding again for one drawn again while held").toBe("none");
   });
 
-  it("sets the type and places chosen against the guide's figures, 2026-09-18 round", () => {
+  it("sets the type and places chosen against the guide's figures", () => {
     const pick = (sel: string, keys: string[]): string[] => keys.map((k) => declarations(CSS, sel)[k] ?? "");
     const cases: [string, string[], string[]][] = [
       [".license-text", ["left", "width", "font-size", "line-height"], ["29px", "342px", "12px", "17px"]],

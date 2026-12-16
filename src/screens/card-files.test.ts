@@ -1153,7 +1153,7 @@ describe("what the card's own actions do to it", () => {
   }
 
   it("brings back the bank USER DEFINED KNOBS stood on when the file was saved", async () => {
-    // As on the unit: saved on bank 2, switched to bank 1, loaded, back on bank 2 (URX44V, 2026-10-03).
+    // As on the unit: saved on bank 2, switched to bank 1, loaded, back on bank 2 (URX44V).
     const shell = await mount({ id: "microsd.saveload" }, card);
     const store = shell.ctx.store;
     await store.set("setup.udk.bank", 2);
@@ -1208,7 +1208,7 @@ describe("what the card's own actions do to it", () => {
     [{ rate: 192_000, target: "ST" }, { rate: 48_000, target: "FX2" }, "saved on ST at 192 kHz and loaded over FX 2 at 48 kHz"],
   ] as const) {
     it(`brings back the destination HOME's [Sends] showed when the file was saved: ${why}`, async () => {
-      // As on the unit (URX44V, 2026-10-04).
+      // As on the unit (URX44V).
       const shell = await mount({ id: "microsd.saveload" }, card);
       const store = shell.ctx.store;
       await store.set("setup.samplingFrequency", saved.rate);
@@ -1409,7 +1409,7 @@ describe("what the card's own actions do to it", () => {
   });
 
   it("costs a settings file by the scenes stored when it is written", async () => {
-    // URX44V, 2026-10-12: files the unit wrote measured 28,696 bytes with no stored scene, 50,668 with one and 72,640 with two.
+    // URX44V: files the unit wrote measured 28,696 bytes with no stored scene, 50,668 with one and 72,640 with two.
     const shell = await mount({ id: "microsd.saveload" }, []);
     const store = shell.ctx.store;
     const saveAs = async (name: string): Promise<number> => {

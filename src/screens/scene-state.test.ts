@@ -579,7 +579,7 @@ describe("storing and recalling a scene", () => {
   });
 
   it("leaves HOME's [Sends] where it stands on a recall", async () => {
-    // As on the unit: a scene stored on MIX 1 and recalled over FX 1 leaves FX 1 (URX44V, 2026-10-04).
+    // As on the unit: a scene stored on MIX 1 and recalled over FX 1 leaves FX 1 (URX44V).
     const shell = await mount();
     const s = shell.ctx.store;
     await s.set("ui.sendsTarget", "MIX1");

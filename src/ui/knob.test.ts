@@ -254,7 +254,7 @@ describe("the stops of a time", () => {
 
   /**
    * GATE's, COMP's and DUCKER's times as the unit turns them one detent at a time from one end to the other
-   * (URX44V, the operator, 2026-10-03): how many stops each has, its two ends and the sum of its stops, counted
+   * (URX44V): how many stops each has, its two ends and the sum of its stops, counted
    * in the unit its table is whole in (microseconds for Attack, hundredths of a millisecond for Hold, tenths for
    * the rest), so that a stop read otherwise changes the sum. `reads` is what the bottom and the top read. The
    * value each ships at is one of its stops.

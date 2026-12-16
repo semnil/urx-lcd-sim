@@ -202,7 +202,7 @@ describe("the sends", () => {
   });
 
   it("place a stereo channel's and an FX channel's send into a FIXED bus by their own BAL, after their fader, whatever the send's", async () => {
-    // URX44V, 2026-09-29: CH 7/8 and FX1 into a FIXED MIX 1 and MIX 2 alike.
+    // URX44V: CH 7/8 and FX1 into a FIXED MIX 1 and MIX 2 alike.
     const closeTo = (lanes: number[], by = 0): unknown[] => lanes.map((v) => (v === SILENT ? SILENT : expect.closeTo(v + by, 6)));
     const stereo = await unit();
     await only(stereo, "ch_7_8");
@@ -242,7 +242,7 @@ describe("the sends", () => {
   });
 
   it("take a stereo channel's send into a FIXED bus after its DUCKER, whatever the send's tap", async () => {
-    // URX44V, 2026-09-29: CH 5/6, 7/8, 9/10 and 11/12 into a FIXED MIX fell by the DUCKER's range with the
+    // URX44V: CH 5/6, 7/8, 9/10 and 11/12 into a FIXED MIX fell by the DUCKER's range with the
     // tap at PRE or at POST, as a POST send into a VARI MIX did.
     const store = await unit();
     await only(store, "ch3", "ch_7_8");
@@ -538,7 +538,7 @@ describe("a DUCKER keyed by a bus", () => {
     await store.set("ch.ch_7_8.ducker.source", "MIX 1");
     const [into = 0] = read(store, tapId("ch_7_8", "preDucker"));
     // -30 on each side sums to 6 dB more, heard 3 dB under that. A tone key takes the whole range from a dB
-    // over the threshold and none from a dB under it (URX44V, 2026-10-12: MIX 2 keyed by a centred -39 dB tone
+    // over the threshold and none from a dB under it (URX44V: MIX 2 keyed by a centred -39 dB tone
     // held the range to a threshold of -36 and let go at -35).
     const heard = -30 + 20 * Math.log10(2) - 3;
     await store.set("ch.ch_7_8.ducker.threshold", heard - 2);

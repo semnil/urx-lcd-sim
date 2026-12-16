@@ -159,7 +159,7 @@ describe("the OUTPUT PATCH source buttons", () => {
     expect(patch(), "the Analog tab's outputs alone go back").toEqual(["STEREO", "CH 1/2"]);
     expect(shell.ctx.store.str("setup.outputPatch.lineOut", "")).toBe("MIX 1");
 
-    // And the USB tab's [Default] puts back its own four, leaving the analog ones (URX44V, 2026-09-22).
+    // And the USB tab's [Default] puts back its own four, leaving the analog ones (URX44V).
     await shell.ctx.store.set("setup.outputPatch.mainOut", "MIX 2");
     await shell.ctx.store.set("setup.outputPatch.usbSub", "None");
     await shell.ctx.store.set("setup.outputPatch.tab", "USB");

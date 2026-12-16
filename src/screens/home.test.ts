@@ -1512,7 +1512,7 @@ describe("what a channel view's blocks draw", () => {
     expect(lamps(), "well over the threshold, held right down to the range").toEqual(["shut", "", ""]);
 
     // A steady tone keyed from MIX 1, heard as its two sides summed 3 dB down: -30 dB on each side is heard at
-    // -26.98 dB. On the threshold the ducker takes off part of its range, URX44V, 2026-10-12.
+    // -26.98 dB. On the threshold the ducker takes off part of its range, URX44V.
     await shell.ctx.store.set("osc.on", true);
     await shell.ctx.store.set("osc.level", -30);
     await shell.ctx.store.set("osc.assign.stereoL", false);
@@ -2321,7 +2321,7 @@ describe("the microSD menu", () => {
 
   it("leaves HOME and the other screens in reach while USB Storage Mode is on, as the unit does", async () => {
     // The user guide's NOTE under "USB Storage Mode button" says no other menu can be
-    // reached; the unit goes HOME and opens the other screens (URX44V, 2026-09-22).
+    // reached; the unit goes HOME and opens the other screens (URX44V).
     const shell = await mount();
     shell.ctx.nav.openTop({ id: "microsd" });
     await flush();
@@ -3768,7 +3768,7 @@ describe("the sampling frequency row", () => {
 describe("the oscillator's Assign tab", () => {
   it("takes FX 2 up to 96kHz, and above it leaves its place empty and keeps what it holds, on every model", async () => {
     // User guide, "Oscillator menu", Assign: FX 2 cannot be assigned at 176.4 kHz or 192 kHz.
-    // The unit takes the button off the screen and brings it back with its assignment (URX44V, 2026-09-22).
+    // The unit takes the button off the screen and brings it back with its assignment (URX44V).
     for (const id of ["URX22", "URX44", "URX44V"] as const) {
       const shell = await mount(id);
       shell.ctx.nav.openTop({ id: "monitor" });
@@ -3795,7 +3795,7 @@ describe("the oscillator's Assign tab", () => {
       await shell.ctx.store.set("setup.samplingFrequency", 96000);
       await flush();
       expect(fx2()?.classList.contains("is-on"), `${id}: back lit at 96 kHz`).toBe(true);
-      // Each box is lit in the colour of its kind of bus (URX44V, 2026-09-22).
+      // Each box is lit in the colour of its kind of bus (URX44V).
       expect(
         [...shell.root.querySelectorAll(".osc-target")].map((b) => [...b.classList].find((c) => /^osc-(mix|fx|stereo)$/.test(c))),
       ).toEqual(["osc-mix", "osc-mix", "osc-mix", "osc-mix", "osc-fx", "osc-fx", "osc-stereo", "osc-stereo"]);
@@ -4995,7 +4995,7 @@ describe("what the dedicated channel screens draw", () => {
   });
 
   it("steps COMP's ratio to INF, writing a place where the SSMCS strip writes three figures", async () => {
-    // The stops the unit's COMP knob takes and how it writes them (URX44V, 2026-09-23):
+    // The stops the unit's COMP knob takes and how it writes them (URX44V):
     // the SSMCS strip's ratios, each with a decimal place from 100:1 up too.
     const shell = await open("ch.comp");
     const cell = (): HTMLElement | undefined =>
@@ -5051,7 +5051,7 @@ describe("what the dedicated channel screens draw", () => {
   });
 
   it.each([
-    // URX44V, 2026-10-04: the time each block's screen was read at, and what it printed.
+    // URX44V: the time each block's screen was read at, and what it printed.
     ["ch.comp", "comp.attack", "Attack", [[0.097, "0.097m"], [9.826, "9.826m"], [10.12, "10.12m"], [80, "80.00m"]]],
     ["ch.comp", "comp.release", "Release", [[9.7, "9.7m"], [98.4, "98.4m"], [100.1, "100.1m"], [999, "999.0m"]]],
     ["ch.gate", "gate.attack", "Attack", [[0.097, "0.097m"], [9.826, "9.826m"]]],
@@ -5072,7 +5072,7 @@ describe("what the dedicated channel screens draw", () => {
       [...shell.root.querySelectorAll<HTMLElement>(".knob-cell")]
         .find((c) => c.querySelector(".knob-cell-label")?.textContent === label)
         ?.querySelector(".knob-cell-value")?.textContent ?? undefined;
-    // URX44V, 2026-10-04: DUCKER's Attack and Decay, read beside the graph's A and D.
+    // URX44V: DUCKER's Attack and Decay, read beside the graph's A and D.
     for (const [time, label, ms, shown] of [
       ["ducker.attack", "Attack", 0.097, "0.097ms"],
       ["ducker.decay", "Decay", 1.3, "1.3ms"],
@@ -5620,7 +5620,7 @@ describe("what the dedicated channel screens draw", () => {
   });
 
   it("moves HOME's [Sends] off FX 2 on each model as the rate puts FX 2 out of reach, its knob with it, and leaves it on FX 1 back at 48 kHz", async () => {
-    // As on the unit: FX 2 picked, 192 kHz, [Sends] on FX 1 and still on FX 1 back at 48 kHz (URX44V, 2026-10-04).
+    // As on the unit: FX 2 picked, 192 kHz, [Sends] on FX 1 and still on FX 1 back at 48 kHz (URX44V).
     const seen: Record<string, unknown> = {};
     const want: Record<string, unknown> = {};
     const controls: (string | null)[][] = [];
@@ -5691,7 +5691,7 @@ describe("what the dedicated channel screens draw", () => {
   });
 
   it("puts a stereo channel's EQ out of use above 96 kHz on its channel view, on HOME and on the EQ screen", async () => {
-    // As on the unit: in use at 96 kHz, out of use at 176.4 and 192 kHz (URX44V, 2026-10-04).
+    // As on the unit: in use at 96 kHz, out of use at 176.4 and 192 kHz (URX44V).
     const seen: Record<string, unknown> = {};
     for (const rate of [96000, 176400, 192000]) {
       const shell = await mount();
@@ -5731,7 +5731,7 @@ describe("what the dedicated channel screens draw", () => {
   });
 
   it("keeps the EQ of the other kinds of strip at 176.4 / 192 kHz: their blocks, their EQ mark on HOME and their EQ screen", async () => {
-    // As on the unit (URX44V, 2026-10-04): at 192 kHz CH 1 on COMP->EQ, CH 2 on SSMCS, FX 1, MIX 1, STEREO and
+    // As on the unit (URX44V): at 192 kHz CH 1 on COMP->EQ, CH 2 on SSMCS, FX 1, MIX 1, STEREO and
     // STREAMING keep every block, CH 1, CH 3 and CH 4 at 176.4 and 192 kHz and MIX 1 and STEREO at 192 kHz keep the
     // EQ mark, and the EQ screens of CH 1, MIX 1 and STEREO at 192 kHz draw their graph and knobs.
     const read = async (rate: number) => {
@@ -5788,7 +5788,7 @@ describe("what the dedicated channel screens draw", () => {
 
   it("shows SSMCS in COMP's place under HPF, and no EQ, on HOME's strip of a channel on SSMCS, cyan while it is on", async () => {
     // As on the unit: CH 1 on COMP->EQ reads HPF, GATE, COMP, EQ, INS FX and CH 2 on SSMCS HPF, GATE, SSMCS, INS FX,
-    // SSMCS under HPF, cyan while on and grey while off (URX44V, 2026-10-04).
+    // SSMCS under HPF, cyan while on and grey while off (URX44V).
     const shell = await mount();
     await shell.ctx.store.set("ch.ch2.compEqOrder", "SSMCS");
     await flush();

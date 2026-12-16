@@ -152,9 +152,9 @@ describe("the effect catalogue", () => {
   });
 
   it("reads a value either side of zero with a minus below it and no plus above it", () => {
-    // Ping Pong's FB.Gain and Pitch Fix's Coarse, Fine and Formant (URX44V, 2026-09-22).
+    // Ping Pong's FB.Gain and Pitch Fix's Coarse, Fine and Formant (URX44V).
     expect([14, 0, -14].map((v) => reads("Ping Pong", "feedback", v))).toEqual(["14%", "0%", "-14%"]);
-    // The unit prints no unit beside either of the two (URX44V, 2026-09-23).
+    // The unit prints no unit beside either of the two (URX44V).
     expect([3, -3].map((v) => reads("Pitch Fix", "coarse", v))).toEqual(["3", "-3"]);
     expect([10, -10].map((v) => reads("Pitch Fix", "fine", v))).toEqual(["10", "-10"]);
     expect([5, -5].map((v) => reads("Pitch Fix", "formant", v))).toEqual(["5", "-5"]);
