@@ -89,7 +89,7 @@ describe("the meter ticker", () => {
 
 describe("a strip's lamps", () => {
   it("light the clip lamp from 3 dB under a clip, on the louder lane", () => {
-    // URX44V, 2026-10-12: an input channel, FX 1, STEREO and MIX 2 lit the red dot at -3 dB and not at -4 dB.
+    // URX44V: an input channel, FX 1, STEREO and MIX 2 lit the red dot at -3 dB and not at -4 dB.
     expect(lampState([-4]).clip, "-4 dB").toBe(false);
     expect(lampState([-3.01]).clip, "just under -3 dB").toBe(false);
     expect(lampState([-3]).clip, "-3 dB").toBe(true);

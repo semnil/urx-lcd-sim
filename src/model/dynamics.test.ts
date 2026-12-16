@@ -84,7 +84,7 @@ describe("the level meters' scale", () => {
 });
 
 describe("what a ducker takes off", () => {
-  // URX44V, 2026-10-12: CH 7/8's DUCKER keyed by CH3 at about -20 dB, its threshold stepped 2 dB at a time at
+  // URX44V: CH 7/8's DUCKER keyed by CH3 at about -20 dB, its threshold stepped 2 dB at a time at
   // ranges of -6, -12, -24, -48 and -70. The detector hears a tone 1 dB over the meter and pink noise around
   // 1 kHz 2 dB under it, so each threshold is a distance of the key over it.
   it("takes the whole range for a tone a dB over the threshold and none a dB under it, at every range", () => {

@@ -86,7 +86,7 @@ describe("a MIX bus's BUS Type and Pan Link", () => {
     await store.set("ch.ch1.send.bus.mix1.level", -4);
     await pickBusType(shell, "VARI");
     expect(store.num("ch.ch1.send.bus.mix1.level", 0), "taking the type back empties it again").toBe(LEVEL_MIN_DB);
-    // URX44V, 2026-09-29: [PRE] comes back lit, as it was before FIXED.
+    // URX44V: [PRE] comes back lit, as it was before FIXED.
     expect(store.bool("ch.ch1.send.bus.mix1.pre", false), "and the tap is back as it was").toBe(true);
     // The switches go to what the type takes them to, not to what they held:
     // a send that was off before the round trip comes back on.
@@ -119,7 +119,7 @@ describe("a MIX bus's BUS Type and Pan Link", () => {
     expect(cell(1)?.querySelector(".sendto-bal")).not.toBeNull();
 
     // The division over a fixed destination reads `Fixed` under the level, as bright
-    // as the one beside it, and its knob turns nothing (URX44V, 2026-09-29).
+    // as the one beside it, and its knob turns nothing (URX44V).
     const knobCells = [...shell.root.querySelectorAll<HTMLElement>(".knob-cell")];
     const mix1 = knobCells[0];
     expect([mix1?.querySelector(".knob-cell-label")?.textContent, mix1?.querySelector(".knob-cell-value")?.textContent]).toEqual([
@@ -146,7 +146,7 @@ describe("a MIX bus's BUS Type and Pan Link", () => {
     expect(level()?.classList.contains("is-locked")).toBe(false);
     expect(level()?.tabIndex).toBe(0);
 
-    // URX44V, 2026-09-29: the value reads `Fixed`, and the knob stays as bright
+    // URX44V: the value reads `Fixed`, and the knob stays as bright
     // as the send's switch has it.
     await store.set("ch.bus.mix1.busType", "FIXED");
     await flush();
@@ -204,7 +204,7 @@ describe("a MIX bus's BUS Type and Pan Link", () => {
   });
 
   it("places a linked pair's sends by the pair's balance on BAL and by each channel's PAN on PAN, and leaves them there", async () => {
-    // URX44V, 2026-09-29, CH 3/4 linked: the pair comes up on BAL, where its two sends hold one
+    // URX44V, CH 3/4 linked: the pair comes up on BAL, where its two sends hold one
     // placing; Pan Link puts both at the pair's balance, and on PAN each at its channel's PAN.
     const { shell, store } = await mount();
     const ch3 = shell.ctx.model.inputs.find((s) => s.id === "ch3");
