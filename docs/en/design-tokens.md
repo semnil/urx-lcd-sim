@@ -162,7 +162,7 @@ PY
 | `--ssmcs-data-mark` | `#8c9694` | The copy mark on SSMCS's Sweet Spot Data button (x387..396 / y172..181 in p115-1) |
 | `--knob-card-mark` | `#adaead` | The copy mark on a USER DEFINED KNOBS card (x80..89 / y104..113 in p058-1) |
 | `--rec-copy-mark` | `#eff3ef` | The copy mark on a RECORDER slot's Source button, drawn by mixing this colour into the face pixel by pixel; the value is the brightest pixel (x378..387 / y185..194 in p084-2, brightest at x80 / y96) |
-| `--strip-id-other` | `#000000` | On a HOME stereo input's first name line, the number of the channel its screens do not open on (as the operator specified) |
+| `--strip-id-other` | `#000000` | On a HOME stereo input's first name line, the number of the channel its screens do not open on |
 | `--ink-on-lit` | `#3a3d3a` | The name on [USB Storage Mode] while it is lit (p083-1). The name on a chosen option — a language (p056-1), SAMPLING FREQUENCY's rate (p059-1), Peripheral (p062-1 / p063-1), the input and output source sheets (p106-2 / p061-2), the assignment dialog (wide/p041-1), OSCILLATOR's mode (p073-1), PAN / BALANCE (p098-1) and USER DEFINED KNOBS' bank. A lit on/off switch such as [ON] or HDCP's [Enable] keeps black (`--text-inverse`; no figure shows HDCP's [Enable] lit, and the unit was checked) |
 | `--test-pass` | `#01ff00` | The grade and the recording lines of a card test (p093-2) |
 | `--text-disabled` | `#848284` | The name on a button or side-rail tab that cannot be used (Store at x5..94 / y230..268 and the Edit tab at x422..479 / y115..163 in D0 p073-1) |
@@ -174,7 +174,7 @@ PY
 
 | Token | Value | Sampled from |
 | --- | --- | --- |
-| `--accent-on` | `#84e3ff` | [ON] / [CUE] / [PRE] switches lit (the same value on the three screens p046-1 / p095-1 / p125-1), [HPF] and [HI-Z] lit, and the HPF and HI-Z marks on HOME's strip and in the channel view (the marks are the operator's own) |
+| `--accent-on` | `#84e3ff` | [ON] / [CUE] / [PRE] switches lit (the same value on the three screens p046-1 / p095-1 / p125-1), [HPF] and [HI-Z] lit, and the HPF and HI-Z marks on HOME's strip and in the channel view |
 | `--accent-selected` | `#84dfff` | The selected list row (p076-1), the selected language button (p056-1), USB Storage Mode (p083-1), MONITOR's [Clear CUE] and the chosen CUE Mode (x90 / y138..174 and x190 / y114..150 in p071-1) |
 | `--list-selected-mark` | `#3a3d3a` | A mark in a selected row: the ▶ (x12..19 / y124..131) and the factory preset's mark (x344..363 / y118..137) in D0 p073-1, the speaker in p086-1, the file mark in p089-1, the protection padlock in p077-1 |
 | `--scene-preset` | `#4adb5a` | The number of Simple Mode's presets P01 to P03; 00 and P04 to P07 are drawn as a user scene is (P01 in the scene name box at x19..34 / y18..26, P02 / P03 in the list at x24..41 / y162..170 and y200..208 in D0 p073-1) |
@@ -212,8 +212,8 @@ PY
 | `--accent-bank-cell` | `#318221` | The mark of a bank not on display on the INPUT bank button (x181..194 / y21 in p048-1) |
 | `--accent-bank-in-bevel` | `#296921` | The 3px band along the bottom of the INPUT channel bank button (x146..218 / y39..41 in p048-1) |
 | `--accent-bank-out-bevel` | `#9c393a` | The same band on the OUTPUT channel bank button. No figure the guide's pages show has this button; the value is the band of the lit destination button in p074-1, whose face is the same color (x214..299 / y192..194) |
-| `--accent-phantom` | Same as `--accent-sends` | [+48V] lit, and the +48V mark on HOME's strip and in the channel view (the marks are the operator's own). The lit mark on CH4's strip in p048-1 (x368..394 / y100..108); [+48V] lit takes its mark's color |
-| `--accent-phase` | Same as `--block-gate` | [Φ] lit, and the Φ mark on HOME's strip and in the channel view (the marks are the operator's own). Likewise the palette's orange |
+| `--accent-phantom` | Same as `--accent-sends` | [+48V] lit, and the +48V mark on HOME's strip and in the channel view. The lit mark on CH4's strip in p048-1 (x368..394 / y100..108); [+48V] lit takes its mark's color |
+| `--accent-phase` | Same as `--block-gate` | [Φ] lit, and the Φ mark on HOME's strip and in the channel view. Likewise the palette's orange |
 
 ## Dialogs and button edges
 
@@ -222,7 +222,7 @@ PY
 | `--dialog-sheet` | `#bdbebd` | The dialog's face (wide/p041-2), and the section bands (x18..401 / y56..79 in p062-1); the submenu's ground (x246..479 / y5..266 in wide/p039-1) and its two tabs, and the message from the foot of the glass (no figure) |
 | `--peripheral-text` | `#bdbebd` | Peripheral's captions and note (x63..309 / y94..106 and x66..351 / y165..177 in p062-1) |
 | `--dialog-edge` | `#5a9aff` | The same, its 4px outer frame and the ring of the info mark |
-| `--dialog-caution` | `#f7f73a` | The frame and the triangle mark of a dialog that warns (TOOLS' Format). No figure has it; the operator chose the value of `--accent-bank-active` |
+| `--dialog-caution` | `#f7f73a` | The frame and the triangle mark of a dialog that warns (TOOLS' Format). No figure shows it. It uses the value of `--accent-bank-active` |
 | `--dialog-ink` | `#31393a` | The same, the question text on the face |
 | `--dialog-mark-face` | `#101010` | The circle of the info mark |
 | `--btn-bevel` | `#31393a` | A button's bottom 3px by default: menu items, dialog buttons and the scene name box (y118..120 in p068-1), and the buttons with a (74,81,90) face (Stop in p086-1, [Save] in p089-1, [Recall] in p076-1 and more) |
@@ -553,12 +553,12 @@ PY
 | `--sheet-shadow-near` | `#000000b8` | The first pixel outside the shadow a sheet drops to its right and below, which the 2px offset darkens further, to 0.82 in all (p106-2, p061-2) |
 | `--sheet-shadow-far` | `#00000059` | The second pixel out, darkened by 0.35. Nothing is darkened to the sheet's left or above it |
 | `--page-arrow` | `#ffffff7a` | The face of the discs that step between the SSMCS screens, which the screen below shows through (x386..421 / y117..152 in p115-1: white at an opacity of 0.48, reading 123 over black, 140 over `--graph-bg` and 165 over `--surface`) |
-| `--block-gate` | `#ff8629` | GATE badge (p095-1). [Clip Safe] and [SAFE] while Clip Safe is engaged take a lit GATE switch's face, corners and band as well (the operator's own) |
+| `--block-gate` | `#ff8629` | GATE badge (p095-1). [Clip Safe] and [SAFE] while Clip Safe is engaged take a lit GATE switch's face, corners and band as well |
 | `--block-comp` | `#ce4931` | COMP badge (p095-1) |
 | `--block-eq` | `#29c26b` | EQ badge (p095-1) |
 | `--block-ducker` | `#ff8629` | DUCKER badge (x405..464 / y57..73 in p103-1), the [DUCKER] button on the DUCKER screen (x254..379 / y2..38 in D0 p114-1) |
 | `--block-delay` | `#84dfff` | The lit DELAY name in HOME's indicator row. No figure shows it lit |
-| `--block-fx` | `#84d7ff` | Lit INS FX / DELAY buttons (DELAY at x406..465 / y57..73 in D0 p098-2), the SSMCS title badge (p115-1) and SSMCS's [Side Chain] (x251..417 / y50..89 in p118-1) and EQ band button (x107..199 / y49..86 in p119-1), and the INS FX mark on HOME's strip (the operator's own; p095-1 draws that mark pale grey, and the unit gives it the button's colour). No figure shows a lit INS FX button in the channel view |
+| `--block-fx` | `#84d7ff` | Lit INS FX / DELAY buttons (DELAY at x406..465 / y57..73 in D0 p098-2), the SSMCS title badge (p115-1) and SSMCS's [Side Chain] (x251..417 / y50..89 in p118-1) and EQ band button (x107..199 / y49..86 in p119-1), and the INS FX mark on HOME's strip (p095-1 draws that mark pale grey, and the unit gives it the button's colour). No figure shows a lit INS FX button in the channel view |
 | `--badge-off` | `#d6ced6` | Unlit block buttons (INS FX at x406..465 / y57..73 in p095-1 and p099-1) |
 | `--badge-title-off` | `#cecace` | The name box in the toolbar while its block is off (INS FX in D0 p113-1, x255..378 / y3..38) |
 | `--lamp-on` | `#42d763` | The GATE / DUCKER lamp while the block leaves the signal alone (GATE in p099-1) |
@@ -658,7 +658,7 @@ How a value maps to the direction:
 | --- | --- |
 | Fader (channel, MONITOR and Sends levels) | -40 dB at 9 o'clock, 0.00 dB at 3 o'clock. The scale runs 40 steps, coarse at the bottom and fine around 0 dB, plus one step of OFF (-∞), so turning it fully down lands exactly on -∞ |
 | A.Gain | A straight line through +8 dB at 9 o'clock and +55 dB at 3 o'clock |
-| A.Gain (HI-Z on) | A straight line joining -8 dB at the start and +40 dB at the end (the end is the operator's own) |
+| A.Gain (HI-Z on) | A straight line joining -8 dB at the start and +40 dB at the end |
 | D.Gain | A straight line through -14 dB at 9 o'clock and +15 dB at 3 o'clock |
 | PHONES | A straight line through 2.0 at 9 o'clock and 8.0 at 3 o'clock |
 | OSCILLATOR Level | Straight runs joining -96 dB at the start, -50 dB at 9 o'clock, -8 dB at 3 o'clock and 0 dB at the end |

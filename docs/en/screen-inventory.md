@@ -251,8 +251,7 @@ URX44V). In the simulator, a reading that finds the input over 0 dB, where the m
 lights, still shows the clip; after it the input is held 23 dB down, and let back up 5 seconds after the
 last clip. A clip read while it is held down counts again, and one read as soon as it is let back up
 holds it down again at once. While it is engaged, INPUT's [Clip Safe] and the channel view's [SAFE] turn
-from the lit cyan to the orange of a lit GATE switch. The orange, its showing while Clip Safe is engaged,
-and Clip Safe staying engaged while the clipping goes on are the operator's own. It is `clipSafe()` in
+from the lit cyan to the orange of a lit GATE switch. Clip Safe stays engaged while clipping continues. It is `clipSafe()` in
 `src/screens/signal-flow.ts`.
 
 In the synthetic signal, a MIC/LINE connector's input rises by as much as its A.Gain does, and its peaks
@@ -642,8 +641,8 @@ box the name overlaps it.
 
 The copy mark (10x10, `--chip-mark`) stands at the top right of the name, 5px in from the box's
 corner. It appears on channel and bus detail screens but not on the screens further below them (COMP,
-EQ and so on) nor on CH SETTING (D0 p092-1, p098-2). STREAMING's detail screen carries the copy mark too; the
-pencil in a square that D0 p098-2 draws in its place is not what the unit shows (confirmed by the operator).
+EQ and so on) nor on CH SETTING (D0 p092-1, p098-2). The simulator also shows the copy mark on STREAMING's detail screen,
+where D0 p098-2 shows a pencil in a square.
 CH SETTING's Icon box carries the chip's single-colour square in place of the icon (x221..234 / y69..82).
 
 The channel color sits behind the name. In the narrow box the name overlaps it. The wide box draws a long name
@@ -858,7 +857,7 @@ does fix is that the controls stand in the middle of the screen (the middle of D
 [No Effect] leaves empty) and that the input/output meters stand at the right.
 
 The parameter settings screen holds eight controls to a page, four across and two down. The cells are
-as wide as the DELAY screen's, 86, and 82 high, 2px lower than DELAY's 84 (the operator's instruction), at
+as wide as the DELAY screen's, 86, and 82 high, 2px lower than DELAY's 84, at
 x12..411 / y53..224 on an 8px row gutter, the second row starting at y143. The columns follow the rule the oscillator's boxes follow: each one stands over the division
 of the knob readout bar that reads it (x12, 116, 222 and 326, each within 0.5px of its division's
 middle). A cell carries a 15px caption over its control, and a value that moves continuously
@@ -870,7 +869,7 @@ page of Rev-X Hall, HPF and LPF), and a page of five to eight puts its first fou
 and the rest in the lower one. The knob readout bar reads a row at a time, the lower row first, then the
 upper one, each value in the division under its own panel: a division under a panel with nothing to turn
 stays empty, and a row with nothing to turn takes no page of the knobs. The divisions follow the panels
-as they do on every other screen (the operator's instruction). A page frames the first value
+as they do on every other screen. A page frames the first value
 the bar reads as it opens or is stepped to. On Rev-X Hall this matches the unit (confirmed on a
 URX44V). M.B.Comp does not use these panels at all: it is drawn in the frame the channel's own COMP
 takes (see "M.B.Comp's four pages"). Clean is laid out as the unit lays it out (confirmed on the
@@ -878,15 +877,13 @@ unit): the first page's upper row is Volume / Distortion / Blend / Output and it
 Middle / Bass / Presence, the second page's upper row Cho, Off and Vib / Gate / SP Type and its lower row Speed /
 Depth / Gate Level / Mic Position. Cho, Off and Vib take the upper row's first two places (the two tracks and the
 gap between them, 190px), three buttons side by side with no caption, the one taken lit in the cyan
-`--accent-selected` (the third reads `Vib`; confirmed on the unit). They are 59, 60 and 59 wide (the operator's
-instruction). Gate has no caption and carries `Gate` on its
-own button, the dark button Cho, Off and Vib use, rounded on its left end as on its right since it is not one of a row, and as wide as a panel, 86px (the operator's instruction). Cho, Off and Vib, Gate, SP Type and Mic Position stand on the glass with no panel under them, their buttons and
+`--accent-selected` (the third reads `Vib`; confirmed on the unit). They are 59, 60 and 59 wide. Gate has no caption and carries `Gate` on its
+own button, the dark button Cho, Off and Vib use, rounded on its left end as on its right since it is not one of a row, and as wide as a panel, 86px. Cho, Off and Vib, Gate, SP Type and Mic Position stand on the glass with no panel under them, their buttons and
 lists 36px high, nine tenths of the toolbar's 40px effect name. SP Type and Mic Position set their caption in the
 dark grey `--text-muted` 4px apart over the list, stand caption and list at the foot of their place, and run their
 list the width of the readout bar's division under it (x317..419 under the last column). The upper row's SP Type comes
 down until its list ends 8px over the lower row's
-Mic Position caption, and the upper row's Cho, Off and Vib and Gate end where that list begins (the operator's own
-instruction). Gate lights cyan when on, as Cho, Off and Vib do (confirmed on the unit). The 4px
+Mic Position caption, and the upper row's Cho, Off and Vib and Gate end where that list begins. Gate lights cyan when on, as Cho, Off and Vib do (confirmed on the unit). The 4px
 between a foot list and its caption and the 4px under a foot list are the simulator's own, there being no figure.
 Crunch, Lead and Drive are laid out as the unit lays them out too (confirmed on the unit): the first page's
 upper row is Type (Amp Type on Drive) / Gain / Master (empty on Crunch) / Output and its lower row Clean's Treble /
@@ -899,13 +896,13 @@ and three empty places and Note in the lower. The readout bar reads Delay / FB.G
 and HPF / LPF / empty / empty on the page stepped to from there, and three empty divisions and BPM on page two. Sync,
 as Gate does, has no caption and carries `Sync` on its own button. Note is a list with no panel under it, as wide as
 a panel, 86px, its caption and list standing at the foot of its place with the 4px between them and the 4px under
-the list SP Type and Mic Position take (all the operator's own instruction). Sync stands at the height
+the list SP Type and Mic Position take. Sync stands at the height
 Gate does, and Note's caption is the dark grey SP Type's is (confirmed on the unit). Ping Pong takes Mono
 Delay's layout too (confirmed on the unit). Rev.R3 stands as the unit stands it as well (confirmed on a
 URX44V, read on Hall; the three faces are built the same): page one Density / FB.Gain / E/R Delay / E/R Bal. in the
 upper row and Rev.Time / Ini.Delay / Hi.Ratio / Diffusion in the lower, page two HPF / LPF in the lower row.
 A pulldown with six options or more opens on a sheet rather than under its box. Note opens no sheet: its list opens
-to the left of its box, three rows of five (the operator's instruction; its place confirmed on the
+to the left of its box, three rows of five (its place confirmed on the
 unit), over as little as it can:
 2px clear of the Note box (x326..411) and of the readout bar (y233), at x60..323 / y107..230. The list is 264px wide,
 wider than the room left of the box (x98..325, right of Sync), so its left end lies over the foot of
@@ -1491,8 +1488,7 @@ OUTPUT PATCH's MAIN OUT, COLOR, EFFECT TYPE, RECORDER's REC Track 1/2 source, th
 SSMCS's Sweet Spot Data on a touch left of theirs (confirmed on a URX44V).
 
 A picker sheet's button sets a name on two lines 14px apart. In wide/p060-1, [MONITOR 1] has `MONITOR` on
-y169..177 and `1` on y183..191. p106-2 draws its buttons' lines 16px apart, but every sheet sets them 14px apart
-(the operator's choice).
+y169..177 and `1` on y183..191. p106-2 draws its buttons' lines 16px apart, but every sheet sets them 14px apart.
 
 A picker sheet left up while the unit moves the value it holds — the input, output, recording or MONITOR
 source, the streaming bus's source, SSMCS's Sweet Spot Data — is drawn again, lighting the value held then
@@ -1522,7 +1518,7 @@ that went down on [Date/Time]'s sheet and was let go over the bar left the sheet
 on the bar and was let go over the sheet closed it (confirmed on a URX44V).
 
 A dialog's question stands with the middle of its lines on the middle of the mark beside it (the information
-mark, the warning mark or the loading ring; the operator's choice). The mark stands in one place
+mark, the warning mark or the loading ring). The mark stands in one place
 however many lines the question has, and a question of three lines, taller than the mark, runs past it as far
 above as below. The one-line question in wide/p041-2 stands higher than this: the middle of its ink (y103 on the screen) is
 13px above the middle of the mark's ring (y116).
@@ -1836,7 +1832,7 @@ simulator's own terms.
 
 Auto Power Off ships on on the URX44V and off on the URX44 and URX22 (the URX44V from the NOTE under the user
 guide's "Turning the power on/off", the URX22 checked on the unit as it left the factory, and the URX44
-as the operator specified). SAMPLING FREQUENCY's [Follow USB] ships on on every model (checked on the URX44V and
+as a simulator default). SAMPLING FREQUENCY's [Follow USB] ships on on every model (checked on the URX44V and
 URX22 as they left the factory). While it is on, the row of frequencies cannot be taken.
 
 POWER MANAGEMENT turns Time with the fourth knob (p064-1). [Enable] sets its name at 13.5px and, unlit, takes the face
@@ -2206,7 +2202,7 @@ one alike. The sheet's [OK] goes back to the list and asks `Store to "Scene Memo
 scene's) with [Cancel] / [OK]; [OK] stores the typed title and the mixer under the number, makes it the recalled scene, and
 holds a `Scene store is in progress...` modal up for 2 seconds, as long as a RECORDER tab's `Loading...`. On the unit
 the modal stood for about 1 to 3 seconds, a little longer or shorter each time (confirmed on a URX44V), and
-the simulator holds it the same 2 seconds each time (the operator's choice). [Cancel] on the sheet and on the question
+the simulator holds it the same 2 seconds each time. [Cancel] on the sheet and on the question
 stores nothing.
 
 [Recall] cannot be used on a number with nothing stored, and a press asks nothing. On a stored number and on a factory scene
@@ -2421,8 +2417,7 @@ progress bars, and of their played part, are 12-row half-rounds drawn a pixel at
 The rows of USER DEFINED KNOBS' assignment sheet (wide/p041-1), MONITOR's [Source] (p070-1), a RECORDER slot's Source
 button (p084-2) and the panel a dropdown's list stands on (p084-3) round with the same radius-4 cut. The rows and the panel
 carry no band, so no step onto one either. Both Source buttons step onto their band over three rows, the outer two pixels
-in the band's colour and those inside them in `--corner-source-step-*` (p070-1, p084-2). Pitch Fix's keyboard panel has no figure and takes the same cut (the operator's
-instruction). The toolbar's channel box turns its top corners and its band's foot with the same cut, and
+in the band's colour and those inside them in `--corner-source-step-*` (p070-1, p084-2). Pitch Fix's keyboard panel has no figure and takes the same cut. The toolbar's channel box turns its top corners and its band's foot with the same cut, and
 the channel's colour band climbs both sides of the box over three rows. The row just above the band carries the band's
 colour on its outer two pixels and lays a mix of 87% band and 13% black at 45% on the third; the next carries the band's
 colour on its outer pixel and lays 67% band and 33% black at 9% on the second; the one above lays 57% band and 43% black
