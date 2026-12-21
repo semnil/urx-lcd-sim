@@ -22,7 +22,7 @@
     "extract-screens": "node scripts/extract-ug-screens.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.3.0",
