@@ -43,10 +43,10 @@ is built is in [screen-inventory.md](screen-inventory.md).
   unit. What it does not do is recompute any of them from the 1-knob Level.
 - **SSMCS's Morphing and Sweet Spot Data move their own value alone.** On the unit either of them
   recomputes the strip's continuous values (the compressor's Attack, Release, Ratio and Knee, the side
-  chain's Q, Freq. and Gain, the three EQ bands' Freq. and Gain with MID's Q, and Out Gain). What that
-  computation is is not known, so this simulator leaves those values where they are. It does not draw
-  them unusable either — the unit lets the operator turn them after it has computed them. The values
-  under `01 Basic` are the ones it knows, and those are what it ships with.
+  chain's Q, Freq. and Gain, the three EQ bands' Freq. and Gain with MID's Q, and Out Gain). The formula
+  is unknown, so the simulator leaves these values unchanged. They remain editable, just as they
+  do on the unit after recalculation. The simulator starts with the only known values, those
+  of `01 Basic`.
 - **The microSD card going in and out, how long a name on it runs, and recording and saving onto it when it is full.**
   The card goes in and out on the screen. The eject button asks the unit's question, and its [OK] brings up the
   unit's `Now you may safely remove the microSD card.`. On
@@ -69,8 +69,8 @@ is built is in [screen-inventory.md](screen-inventory.md).
 - **COMP's 1-knob only takes the rows too.** Switching it on, the unit sets Threshold to 0 dB, Ratio to
   1.00:1, Gain to 0 dB, Attack to 24.87 ms, Release to 295.5 ms, Knee to Medium, Auto Makeup off and Level to
   0, and while it is on it recomputes Threshold, Ratio and Gain from the Level; Knee, Attack and Release do
-  not follow the Level (confirmed on a URX44V). What that computation is is not known, so this
-  simulator leaves the other rows out of reach, as the unit does. Switched on from off, it sets Attack,
+  not follow the Level (confirmed on a URX44V). The formula is unknown. Like the unit, the
+  simulator disables the other rows. Switched on from off, it sets Attack,
   Release, Auto Makeup and the Level as the unit does, and leaves Threshold, Ratio, Gain and Knee where they
   stand.
 - **A tenth of a dB on 1-knob EQ's Intensity.** The unit multiplies the gains it took when 1-knob went on by Level / 50

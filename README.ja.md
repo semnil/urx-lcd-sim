@@ -4,7 +4,7 @@
 [![テストカバレッジ](https://codecov.io/gh/semnil/urx-lcd-sim/branch/main/graph/badge.svg)](https://codecov.io/gh/semnil/urx-lcd-sim)
 
 YAMAHA URX シリーズ (URX22 / URX44 / URX44V) の 4.3 インチ LCD タッチスクリーンを、
-ブラウザ上で操作できる形にした**非公式**のシミュレーター。
+ブラウザー上で操作できる形にした**非公式**のシミュレーター。
 
 実機を触らずに画面遷移と操作手順を確認するためのもの。単独で完結したプロジェクトで、
 これ自体は実機と通信しない。
@@ -77,7 +77,7 @@ pnpm dev
 
 | 文書 | 内容 |
 | --- | --- |
-| [architecture.md](docs/ja/architecture.md) | レイヤ構成、値の流れ、画面の登録方法 |
+| [architecture.md](docs/ja/architecture.md) | レイヤー構成、値の流れ、画面の登録方法 |
 | [device-integration.md](docs/ja/device-integration.md) | 画面の後ろに実機を置くための設計と手順 |
 | [screen-inventory.md](docs/ja/screen-inventory.md) | 実機の全画面と実装状況の対応表 |
 | [screen-map.md](docs/ja/screen-map.md) | どの画面からどの画面へ行けるかの地図 |
