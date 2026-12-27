@@ -17,7 +17,7 @@
 
 `BridgeTransport` は自前のプロトコルを持たない。`DeviceLink` (読み 2 種・書き 2 種・購読 1 種) を
 注入して使う。実機と通信する部分はすべてこのインターフェースの向こう側にあり、シミュレーター側は
-アドレス文字列と、整数か文字列の値しか扱わない。名前・題などの文字列のパラメータは `getStr` / `setStr` で
+アドレス文字列と、整数か文字列の値しか扱わない。名前・題などの文字列のパラメーターは `getStr` / `setStr` で
 読み書きする。
 
 ```ts
@@ -76,8 +76,8 @@ export interface DeviceLink {
 ## 別のページへの埋め込み
 
 `mountSim()` (`src/embed.ts`。`urx-lcd-sim/embed` として公開) は、ある機種の画面を別のページの要素の中に置き、
-渡された `Unit` を通して値を読み書きする。置くのは 480x272 の画面だけで、機種と表示倍率のセレクタ・Device メニュー・
-接続表示は置かず、ブラウザに何も保存しない。戻り値で表示倍率を変え、画面を外す (本体の transport も閉じる)。
+渡された `Unit` を通して値を読み書きする。置くのは 480x272 の画面だけで、機種と表示倍率のセレクター・Device メニュー・
+接続表示は置かず、ブラウザーに何も保存しない。戻り値で表示倍率を変え、画面を外す (本体の transport も閉じる)。
 
 - 画面はページの 1 つの要素 (`.urx-lcd-sim`) の shadow tree の中に描くので、ページの規則は中の要素に届かず、
   画面の規則もページの要素に届かない (`src/embed-css.ts`)。tree の中では `:root` は画面自身の起点
@@ -172,7 +172,7 @@ Paste と Compare ([CH Paste] と、処理の画面の [Paste]・[Compare]) は�
 符号化した結果が有限の数にならない値 (列挙のタグを `identityCodec` に渡した場合など) も、実機へ
 送らずに書き込みを拒否する。
 
-カタログに載せてよいのは、実機に対して 1 パラメータずつ確認したアドレスと符号化だけ。
+カタログに載せてよいのは、実機に対して 1 パラメーターずつ確認したアドレスと符号化だけ。
 このリポジトリはカタログを同梱しない。
 
 ## 双方向であること
@@ -235,7 +235,7 @@ sequenceDiagram
 画面上部の `chrome-link` 表示 (`src/ui/link-indicator.ts`) は store が変わるたびに `store.kind` を読み直すので、
 起動した後で `BridgeTransport` を `store.attach()` に渡しても、接続状態がそのまま出る。
 
-実機につないでいる間 (`store.kind` が `bridge`) は、ブラウザに残した値 ([architecture.md](architecture.md)「残る値」) を
+実機につないでいる間 (`store.kind` が `bridge`) は、ブラウザーに残した値 ([architecture.md](architecture.md)「残る値」) を
 実機へ書かない。`restore()` は何もせず、`startSaving()` はミラーを、シミュレーターを持つ IndexedDB の記録ではなく
 `localStorage` の `urx-lcd-sim.bridge.state` に書く。シミュレーターの本体 (シーン・カード・設定ファイルを含む) は保存したまま残る。
 

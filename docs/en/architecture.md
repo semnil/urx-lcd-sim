@@ -2,10 +2,10 @@
 
 > 日本語版は [../ja/architecture.md](../ja/architecture.md) を参照してください.
 
-Reproduces the 4.3-inch LCD touch screen of the YAMAHA URX series (URX22 / URX44 / URX44V) as
-something you operate in a browser. It is for checking, learning and working out the unit's screens
-and operating procedures without touching the unit. The unit's physical controls are not reproduced,
-so a value the unit changes with a knob is changed with an on-screen control as well.
+The simulator recreates the 4.3-inch touch screen of the YAMAHA URX22, URX44 and URX44V in a browser.
+You can explore the screens and practise operating the mixer without a physical unit.
+The simulator omits the hardware controls. Use the on-screen controls to adjust values
+that you would change with a knob on the unit.
 
 ## Layers
 
