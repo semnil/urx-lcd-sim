@@ -52,8 +52,8 @@ describe("channel banks", () => {
   it("derives the smaller models' banks from their own strip counts", () => {
     // The URX44 carries the same eleven-minus-PAD inputs as the URX44V, so it
     // pages the same three banks. The URX22 has two fewer mono channels, which
-    // is eight strips and therefore two banks — a consequence of the confirmed
-    // four-per-bank rule, not a second reading off hardware.
+    // is eight strips and therefore two banks — a consequence of the
+    // four-per-bank rule.
     expect(bankCount(URX44.inputs)).toBe(3);
     expect(bankCount(URX22.inputs)).toBe(2);
     expect(bankStrips(URX22.inputs, 0).map((s) => s.label)).toEqual(["CH 1", "CH 2", "CH 3/4", "CH 5/6"]);
@@ -79,14 +79,14 @@ describe("channel banks", () => {
 });
 
 describe("factory state", () => {
-  it("seeds the device-captured head-amp gain on the mono channels", () => {
+  it("seeds the unit's own head-amp gain on the mono channels", () => {
     const state = factoryState(URX44V);
     expect(state.get("ch.ch1.gain")).toBe(-8);
     expect(state.get("ch.ch1.level")).toBe(0);
     expect(state.get("ch.ch1.on")).toBe(true);
   });
 
-  it("seeds the device-captured gate and comp values", () => {
+  it("seeds the unit's own gate and comp values", () => {
     const state = factoryState(URX44V);
     expect(state.get("ch.ch1.gate.threshold")).toBe(-50);
     expect(state.get("ch.ch1.gate.range")).toBe(-56);
@@ -94,7 +94,7 @@ describe("factory state", () => {
     expect(state.get("ch.ch1.comp.ratio")).toBe(3);
   });
 
-  it("leaves gate and comp off but EQ on, as the capture has them", () => {
+  it("leaves gate and comp off but EQ on, as the unit does", () => {
     const state = factoryState(URX44V);
     expect(state.get("ch.ch1.gate.on")).toBe(false);
     expect(state.get("ch.ch1.comp.on")).toBe(false);

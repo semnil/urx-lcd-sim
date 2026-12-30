@@ -1244,7 +1244,7 @@ function openOptions(ctx: AppContext, spec: OptionListSpec): void {
   // A list with no place of its own opens under the box it belongs to, pulled
   // back onto the screen when it would run off an edge. Pulled up from the foot,
   // it stands on the foot of the glass: COMP's Knee hangs from its box down to
-  // the foot (confirmed on a URX44V).
+  // the foot.
   const root = sheet.parentElement;
   if (!spec.listClass && spec.anchor && root) {
     const at = offsetWithin(spec.anchor, root);

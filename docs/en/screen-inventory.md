@@ -300,7 +300,7 @@ write are in one place, `src/screens/stereo-link.ts`.
   and HOME's slider points at the same value. This choice is also written to both of the pair. The
   pair has one BALANCE, held by the lower-numbered channel (`ch.ch1.balance` for CH 1 and CH 2), and
   the two screens show the same value. With `PAN`, each channel holds its own `pan`.
-- A pair set to `STEREO` comes up on `BAL` (p098-1). Each of the three transitions — into `STEREO`,
+- A pair set to `STEREO` comes up on `BAL` (p098-1; confirmed on a URX44V, on CH 3/4). Each of the three transitions — into `STEREO`,
   between `PAN` and `BAL`, and out of `STEREO` — places both channels again. `PAN` puts the
   lower-numbered channel hard left (L63) and the other hard right (R63); `BAL` and unlinking put both
   in the centre (C). What is placed is the channel's own position and the position of each of its
@@ -342,7 +342,8 @@ carries either.
   to L21; CH 5/6 at L20 read `Bal` L20, and one step took CH 5/6's BAL to L19). Switching it on moves each send's own placing to its source's position, and while it is on
   a move of the source's position moves the send's with it; switching it off leaves each send where its
   source was and does not bring back the placing it had before (confirmed on a URX44V and a
-  URX22).
+  URX22). On a linked pair set to `BAL` the two sends hold one placing, and Pan Link puts both at the pair's
+  balance; set to `PAN`, it puts each at its own channel's PAN (confirmed on a URX44V, on CH 3/4).
 - `Pan Link` can be switched on only while the bus is `VARI`. Taking `FIXED` switches it off; while the
   bus is `FIXED` the button keeps its place and cannot be taken, and it stays off when the bus goes back
   to `VARI` (confirmed on a URX44V and a
@@ -674,7 +675,8 @@ the signal passes it untouched until the rate comes back down. At 96 kHz a stere
 mark (confirmed on a URX44V, on CH 5/6). The other strips keep their EQ at 176.4 and 192 kHz: CH 1, CH 3 and
 CH 4 keep their `EQ` mark at both rates, and at 192 kHz CH 1, MIX 1 and STEREO keep their EQ block, MIX 1 and STEREO
 their `EQ` mark, and the EQ screens of CH 1, MIX 1 and STEREO draw the graph and the knobs (confirmed on a
-URX44V).
+URX44V). At 192 kHz the channel views of CH 1 on COMP->EQ, CH 2 on SSMCS, FX 1, MIX 1, STEREO and STREAMING keep
+every block (confirmed on a URX44V).
 
 The screen name does not wrap.
 
@@ -847,7 +849,7 @@ channel's name in the toolbar, draws no title, and shows `This channel is not av
 the middle, with the knob readout bar at the foot, its cells empty, and nothing to operate: the name opens nothing, and
 nothing is written. The name box there carries no colour, its icon square and rail the box's own face, and names the
 channel on its first line alone. The Sends destination sheet leaves FX 2 out, and HOME's [Sends] on FX 2 moves to FX 1
-when the rate goes up and stays on FX 1 when it comes back down. On SEND TO's page of FX buses the FX 2 card keeps its
+when the rate goes up and stays on FX 1 when it comes back down (confirmed on a URX44V, at 192 kHz and back at 48 kHz). On SEND TO's page of FX buses the FX 2 card keeps its
 `FX2` and nothing under it: no second line, no [ON], no [PRE], and no Level on the knob (confirmed on a
 URX44V). A settings file loaded, or a unit coming back from storage, at 176.4 or 192 kHz with [Sends] on FX 2 puts
 [Sends] on FX 1 the same way.
@@ -872,25 +874,25 @@ stays empty, and a row with nothing to turn takes no page of the knobs. The divi
 as they do on every other screen. A page frames the first value
 the bar reads as it opens or is stepped to. On Rev-X Hall this matches the unit (confirmed on a
 URX44V). M.B.Comp does not use these panels at all: it is drawn in the frame the channel's own COMP
-takes (see "M.B.Comp's four pages"). Clean is laid out as the unit lays it out (confirmed on the
-unit): the first page's upper row is Volume / Distortion / Blend / Output and its lower row Treble /
+takes (see "M.B.Comp's four pages"). Clean is laid out as the unit lays it out (confirmed on a
+URX44V): the first page's upper row is Volume / Distortion / Blend / Output and its lower row Treble /
 Middle / Bass / Presence, the second page's upper row Cho, Off and Vib / Gate / SP Type and its lower row Speed /
 Depth / Gate Level / Mic Position. Cho, Off and Vib take the upper row's first two places (the two tracks and the
 gap between them, 190px), three buttons side by side with no caption, the one taken lit in the cyan
 `--accent-selected` (the third reads `Vib`; confirmed on the unit). They are 59, 60 and 59 wide. Gate has no caption and carries `Gate` on its
-own button, the dark button Cho, Off and Vib use, rounded on its left end as on its right since it is not one of a row, and as wide as a panel, 86px. Cho, Off and Vib, Gate, SP Type and Mic Position stand on the glass with no panel under them, their buttons and
+own button, the dark button Cho, Off and Vib use, rounded on its left end as on its right since it is not one of a row (confirmed on a URX44V), and as wide as a panel, 86px. Cho, Off and Vib, Gate, SP Type and Mic Position stand on the glass with no panel under them, their buttons and
 lists 36px high, nine tenths of the toolbar's 40px effect name. SP Type and Mic Position set their caption in the
 dark grey `--text-muted` 4px apart over the list, stand caption and list at the foot of their place, and run their
-list the width of the readout bar's division under it (x317..419 under the last column). The upper row's SP Type comes
+list the width of the readout bar's division under it (x317..419 under the last column; confirmed on a URX44V). The upper row's SP Type comes
 down until its list ends 8px over the lower row's
 Mic Position caption, and the upper row's Cho, Off and Vib and Gate end where that list begins. Gate lights cyan when on, as Cho, Off and Vib do (confirmed on the unit). The 4px
 between a foot list and its caption and the 4px under a foot list are the simulator's own, there being no figure.
-Crunch, Lead and Drive are laid out as the unit lays them out too (confirmed on the unit): the first page's
+Crunch, Lead and Drive are laid out as the unit lays them out too (confirmed on a URX44V): the first page's
 upper row is Type (Amp Type on Drive) / Gain / Master (empty on Crunch) / Output and its lower row Clean's Treble /
 Middle / Bass / Presence. The second page leaves Clean's Cho, Off and Vib, Speed and Depth empty and stands Gate,
 Gate Level, SP Type and Mic Position where Clean does, drawn as Clean draws them. Type and Amp Type are not lists but
 a value box over a knob, and turning the knob steps from one name to the next (confirmed on the unit).
-Mono Delay's layout is the unit's too (confirmed on the unit): page one carries HPF / LPF / empty / empty in the
+Mono Delay's layout is the unit's too (confirmed on a URX44V): page one carries HPF / LPF / empty / empty in the
 upper row and Delay / FB.Gain / Hi.Ratio / empty in the lower, page two Sync / empty / empty / BPM in the upper row
 and three empty places and Note in the lower. The readout bar reads Delay / FB.Gain / Hi.Ratio / empty on page one
 and HPF / LPF / empty / empty on the page stepped to from there, and three empty divisions and BPM on page two. Sync,
@@ -902,8 +904,8 @@ Delay's layout too (confirmed on the unit). Rev.R3 stands as the unit stands it 
 URX44V, read on Hall; the three faces are built the same): page one Density / FB.Gain / E/R Delay / E/R Bal. in the
 upper row and Rev.Time / Ini.Delay / Hi.Ratio / Diffusion in the lower, page two HPF / LPF in the lower row.
 A pulldown with six options or more opens on a sheet rather than under its box. Note opens no sheet: its list opens
-to the left of its box, three rows of five (its place confirmed on the
-unit), over as little as it can:
+to the left of its box, three rows of five (its place confirmed on a
+URX44V), over as little as it can:
 2px clear of the Note box (x326..411) and of the readout bar (y233), at x60..323 / y107..230. The list is 264px wide,
 wider than the room left of the box (x98..325, right of Sync), so its left end lies over the foot of
 Sync (x60..97 / y107..121).
@@ -915,7 +917,7 @@ dynamics screens give them.
 A value box and a reading print the number alone, with no unit (Hz, kHz, s, ms, dB, %), and the knob
 readout bar under the screen keeps the unit, both as the unit does (confirmed on a URX44V). FB.Gain
 and Pitch Fix's Coarse, Fine and Formant carry no `+` over zero and a `-` below it, in the box and on the bar
-alike (confirmed on the unit; the same on a URX22).
+alike (confirmed on a URX44V and a URX22).
 
 Each effect has its own form of reading (each printed alike on a URX22 and a
 URX44V). Rev.R3's Rev.Time reads one decimal (`0.3`, `5.0`, `30.0`), and REV-X's Rev.Time
@@ -938,7 +940,7 @@ writes it on a strip two panels wide (x12..202 / y106..130, the readout bar's ow
 panels the name covers.
 
 Page one carries Coarse / Fine / Formant in the lower row's first three places, under the `Pitch` strip.
-Coarse is in semitones and Fine in cents, and the unit prints neither unit, in the box or on the bar; the
+Coarse is in semitones and Fine in cents, and the unit prints neither unit, in the box or on the bar (confirmed on a URX44V); the
 bar alone spells the first row `Coarce`.
 
 Page two stands none of its controls in the 86x82 panels page one uses: MIDI Control / Key / Scale stand down the left as a caption over a pulldown
@@ -997,7 +999,7 @@ Release, with that band's own Gain at the left of its second row. Every page fra
 a box: Out Gain on the first, Attack on a band's.
 
 Switching 1-knob on from off puts each band's Attack and [Bypass], the Release, the two Xovers and Out Gain
-back to the effect's own values and the Level at 0 (confirmed on a URX44V). Switching 1-knob on hands the
+back to the effect's own values and the Level at 0, and switching it off moves none of them (confirmed on a URX44V). Switching 1-knob on hands the
 bands, Release, L-M Xover and M-H Xover to the unit: the boxes keep showing their readings and take no touch, [Bypass] leaves the page, and the knob strip carries its Level alone. The grips
 on the plot go to half-size rings without letters, drawn in a thin pale line, their face and the curve's fill
 a faint magenta and the curve's line magenta, as the EQ's do under its own knob. The channel's own COMP
@@ -1010,7 +1012,7 @@ URX44V). While Sync is on, Mono Delay and
 Ping Pong set Delay (Delay Time on Ping Pong) to the Note's value counted at the BPM (a quarter note is 60000 / BPM ms),
 worked out again when Sync goes on and whenever Note or BPM moves, and stopping at the ends of the delay's range
 (0.1..2700.0 ms on Mono Delay, 1.0..1350.0 ms on Ping Pong) ("Delay Section" in the Effect Reference Guide). The Delay
-row keeps its usual face and still turns under Sync; turning it leaves Sync on, and the next move of Note or BPM takes
+row keeps its usual face and still turns under Sync; turning it leaves Sync on (confirmed on a URX44V), and the next move of Note or BPM takes
 it back to the note's length. Switching Sync off leaves the time where it is. Sync changes nothing about what the
 Note box shows or what its list offers, and at 60 BPM no note value in the Note list is out of reach (confirmed on a
 URX44V). With Sync off a move of the Note leaves the time alone (the Note is the
@@ -1054,7 +1056,7 @@ crossing down to (T), Ratio lays the slope down; between (T) and (W) — the ban
 is 1.0:1; and below (W) it falls harder still, at a slope that belongs to the effect: **5:1 for
 Compander-H and 1.5:1 for Compander-S** (measured; neither Width nor Ratio moves it). Where the lift between (T) and
 (W), -Threshold x (1 - 1/Ratio), would pass 18 dB, it stops at 18 dB and the whole curve stands lower by the
-difference, the line right of the crossing under the crossing too (confirmed on a URX44V). The
+difference, the line right of the crossing under the crossing too (confirmed on a URX44V, at Threshold -54 dB and Ratio 20:1). The
 expansion hears nothing under -62 dB in what the effect puts out ("Blocks"), but the curve below (W) runs on at the same
 slope under -62 dB (Compander-H at Threshold -36 dB, Ratio 2.0:1 and Width 24 dB, and Compander-S at Threshold -36 dB, Ratio
 2.0:1 and Width 6 dB, confirmed on a URX44V).
@@ -1128,7 +1130,7 @@ reading stops at the smallest and the largest one on two places whose time lies 
 (1.20 ms) and 25.00 at 25 frames a second (confirmed on a URX44V). A detent with Shift held turns a
 finer step the same way, as the unit's knob turns finer while it is pushed in as it turns: 0.02 ms on ms, and the
 reading's last place on frame, meter and feet, 0.01 frame, 0.1 m or 0.1 ft. From 24.00 ms it goes to 24.02 ms on
-ms, 24.34 ms on frame (0.73 frame) and 24.16 ms on meter (8.3 m) (confirmed on a URX44V; at 30 frames a
+ms, 24.34 ms on frame (0.73 frame) and 24.16 ms on meter (8.3 m), and on feet from 23.86 ms to 23.96 ms (27.0 ft) (confirmed on a URX44V; at 30 frames a
 second). The ms cell keeps the hundredths here too, 3.41 ms going to 3.43 ms (confirmed on a URX44V). At 24 frames a second frame goes from 8.20 ms (0.20 frame) to 0.21 frame, 8.75 ms, which lands on 8.76 ms
 (confirmed on a URX44V). It stops at the same ends as a detent does: at 25 frames a second frame goes down from 1.40 ms to 1.20 ms
 and no further (confirmed on a URX44V). A time that a browser save or a settings file holds off the hundredths
@@ -1157,7 +1159,7 @@ puts that band on the knobs. Dragging one moves its frequency across the graph a
 band on the knobs too (e under "EQ screen" in the user guide). A handle's name is 13.5px in the regular weight in the middle of its ring (p113-1). The handle of the band on
 the knobs carries a 6x8 triangle on either side, 3px outside its ring and level with its middle (y130..137 in D0 p106-1).
 The triangles fade out and back in over two seconds.
-The knob readout names a band as the band box does (`L-MID Q`, `H-MID Gain` and so on), and carries only what the band's shape reads, each in its own division with the others empty: Q in the second on a Bell alone, Freq. in the third, and Gain in the fourth on every shape but HPF and LPF (confirmed on a URX44V with System 1.3.1.0, on CH 1's EQ screen). A detent takes a band's Q one stop along a table of twelve stops an octave, 0.50 to 16.00 read to two places (0.56, 0.59, 0.63, 0.67, 0.71, 0.75 and on), and a detent to the right takes it down, to a wider bell. Here every band and every bus's EQ turn so. On a URX44V this was confirmed, turning without pushing the knob in, on CH 1's LOW and HIGH on a Bell and the L-MID of CH 1, MIX 1 and STEREO from 0.71, and on CH 1's H-MID from 16.00 to 15.10; the H-MID stopped at 0.50 and at 16.00. Here the up and right keys, the wheel turned up and a drag up take the Q down as well, Home takes it to 16.00 and End to 0.50. A Q held off the stops, as a scene the unit saved can hold one (0.70), stays as it is until it is turned, and a detent then takes it a stop on from the stop nearest it. The rules are 1px on whole rows, and the curve's line is `--eq-line`.
+The knob readout names a band as the band box does (`L-MID Q`, `H-MID Gain` and so on), and carries only what the band's shape reads, each in its own division with the others empty: Q in the second on a Bell alone, Freq. in the third, and Gain in the fourth on every shape but HPF and LPF (confirmed on a URX44V with System 1.3.1.0, on CH 1's EQ screen). A detent takes a band's Q one stop along a table of twelve stops an octave, 0.50 to 16.00 read to two places (0.56, 0.59, 0.63, 0.67, 0.71, 0.75 and on), and a detent to the right takes it down, to a wider bell. Here every band and every bus's EQ turn so. On a URX44V this was confirmed, turning without pushing the knob in, on CH 1's LOW and HIGH on a Bell and the L-MID of CH 1, MIX 1 and STEREO from 0.71 to 0.67 and back, on CH 1's L-MID a stop at a time from 0.56 to 1.06, and on CH 1's H-MID from 16.00 to 13.45 and from 0.50 to 0.56 a stop at a time; the H-MID stopped at 0.50 and at 16.00. Here the up and right keys, the wheel turned up and a drag up take the Q down as well, Home takes it to 16.00 and End to 0.50. A Q held off the stops, as a scene the unit saved can hold one (0.70), stays as it is until it is turned, and a detent then takes it a stop on from the stop nearest it. The rules are 1px on whole rows, and the curve's line is `--eq-line`.
 
 A press on the band box at the top left switches the band on the knobs on and off (b under "EQ screen" in the user
 guide). The box of a band that is on has the `--accent-band` face; the box of a band that is off has the pale face of a
@@ -1341,7 +1343,7 @@ FROM page too, confirmed on a URX44V); an end with no page beyond it carries no 
 back to the view and the page last shown, and starts on SEND TO's first page when it is switched on
 (confirmed on a URX44V); the simulator keeps them until the page is reloaded. The view is one for every
 strip: SEND TO chosen on MIX 1 opens FX 1 on SEND TO, and SEND FROM chosen on FX 1 opens MIX 1 on SEND
-FROM. SEND FROM's page is each strip's own: MIX 1 left on its first page and FX 1 on its second each came
+FROM (confirmed on a URX44V). SEND FROM's page is each strip's own: MIX 1 left on its first page and FX 1 on its second each came
 back on its own, across stepping between them and switching the view (confirmed on a URX44V). The
 simulator keeps SEND FROM's page for each strip; whether the other strips keep theirs apart in the same
 way has not been compared with the unit. SEND TO's page is one for every strip, which has not been
@@ -1437,6 +1439,9 @@ that carry it; a swipe left from it opens the submenu and a tap does not. A tap 
 the way a sheet darkens the screen under it. Its place, size, colours, marks and type are p039-1's (wide), and the
 closed [<] is p125-1's: the submenu stands at x246..479 / y5..266 on `--dialog-sheet`, its buttons are 102 by 52 in
 two columns 14 px apart, the rows 8 px apart, and [<] and [>] stand at y145..224.
+Compare's, Default's, CH Default's and Gain Flat's marks are in no figure: Compare's is a see-saw with a ring on one end of its bar
+and a disc on the other, Default's and CH Default's a blank page with its corner folded down, and Gain Flat's is All Nominal's ring with
+two of its faders, the caps level (confirmed on a URX44V).
 
 Which screens carry it, and what it holds (confirmed on a URX44V):
 
@@ -1454,22 +1459,22 @@ What each does (confirmed on a URX44V):
 
 | Button | What it does | Message |
 | --- | --- | --- |
-| Copy | Takes the screen's settings. [Paste] and [Compare] stay dark until there is a copy of the same kind of screen, on any channel; SSMCS's pages share one, and an effect's copy goes only to the same effect | `GATE Parameters Copied.` (EQ, COMP, GEQ, DUCKER, DELAY, SSMCS; INS FX and an FX channel's effect say EFFECT) |
-| Paste | Gives the screen every setting of the copy; the copy stays | `GATE Parameters Pasted.` |
+| Copy | Takes the screen's settings. [Paste] and [Compare] stay dark until there is a copy of the same kind of screen, on any channel; SSMCS's pages share one, and an effect's copy goes only to the same effect | `GATE Parameters Copied.` (EQ, COMP, GEQ, DUCKER, DELAY, SSMCS; INS FX and an FX channel's effect say EFFECT; SSMCS's COMP and Side Chain pages are taken to say SSMCS as its first and EQ pages do) |
+| Paste | Gives the screen every setting of the copy (confirmed on GATE with its ON and five values, and on COMP, EQ, GEQ, SSMCS, DUCKER and DELAY with every value that differed); the copy stays | `GATE Parameters Pasted.` |
 | Compare | Swaps the screen's settings with the copy; a second press puts both back | `GATE Parameters Swapped with Copy Buffer.` |
-| Default | Closes the submenu and asks `Return to default GATE Setting?` on a warning dialog; [OK] puts the screen's settings back to the factory's; on an effect, the effect's own values, keeping the effect | `GATE Parameters Initialized.` |
-| Gain Flat | Closes the submenu and asks `Reset EQ Gains?` (`Reset GEQ Gains?` on GEQ); [OK] sets the gains to 0 dB, GEQ's on the side up only | none |
-| CH Copy | Takes the channel's settings | `CH 1 Parameters Copied.` |
+| Default | Closes the submenu and asks `Return to default GATE Setting?` on a warning dialog (`EFFECT` on an effect, `GEQ` on GEQ); [OK] puts the screen's settings back to the factory's; on GEQ, its bands; on an effect, the effect's own values, keeping the effect; [Cancel] leaves all as it was | `GATE Parameters Initialized.` (`EFFECT` on an effect, `GEQ` on GEQ) |
+| Gain Flat | Closes the submenu and asks `Reset EQ Gains?` (`Reset GEQ Gains?` on GEQ) on a warning dialog; [OK] sets the gains to 0 dB: EQ's four bands', leaving their frequencies, Q and the HPF as they were, and GEQ's on the side up only, an unlinked other side keeping its own. SSMCS's EQ page is taken to do the same to its bands as EQ | none |
+| CH Copy | Takes the channel's settings. [CH Paste] stays dark until there is a copy, and then lights on every channel (confirmed from CH 1 to CH 2 and from MIX 1 to MIX 2) | `CH 1 Parameters Copied.` |
 | CH Paste | Gives the channel the copy: COMP / EQ, GATE, COMP, EQ, SSMCS, phase, HPF, fader, ON, PAN, the sends, Rec Point and the input stage of the jack it reads (A.Gain, Clip Safe, +48V, HI-Z). The name, colour, input source, Insert FX and CUE stay | `CH 2 Parameter Pasted.` (a MIX bus's: `MIX 2 Parameters Pasted.`) |
 | CH Default | Asks `Return to default CH 2 Setting?`; [OK] puts the channel back to the factory's | `CH 2 Parameters Initialized.` |
-| CH Copy Incoming Sends | Takes a MIX bus's settings and every send into it. A MIX bus's [CH Paste] then reads CH Paste over Incoming Sends and gives both | `MIX 1 Parameters Copied.` |
-| SEND FROM's Copy / Paste | Takes every send into the bus, and gives them to the bus up | `MIX 1 Parameters Copied.` / `MIX 2 Parameters Pasted.` |
+| CH Copy Incoming Sends | Takes a MIX bus's settings and every send into it. A MIX bus's [CH Paste] then reads CH Paste over Incoming Sends and gives both (confirmed from MIX 1 to MIX 2 for the EQ, the GEQ Link, the send to STEREO, and the level, ON and tap of every send into the bus). The name, colour, Insert FX, CUE, BUS Type and Pan Link are taken to stay | `MIX 1 Parameters Copied.` |
+| SEND FROM's Copy / Paste | Takes every send into the bus, and gives their level, ON and tap to the bus up (confirmed from MIX 1 to MIX 2) | `MIX 1 Parameters Copied.` / `MIX 2 Parameters Pasted.` |
 | All Pre / All Post | Sets every send into the bus to PRE / POST | `"All Pre" Completed.` |
 | All Nominal | Sets every send level into the bus to 0 dB | `"All Nominal" Completed.` |
 | Dup.Stereo | Sets every send level into the bus to the channel's own fader; ON and pan stay | `"Dup.Stereo" Completed.` |
 
 None asks first but Default, CH Default and Gain Flat. The message rises from the foot of the glass over
-everything on it, stands about 1.8 s and drops away; it is a pale sheet in the dialog's blue frame with the dialog's
+everything on it in about 0.2 s, stands about 1.8 s and drops away (its place, size and times confirmed on a URX44V); it is a pale sheet in the dialog's blue frame with the dialog's
 mark (no figure shows it). CH Paste leaves the Signal Type as it was, and pasted onto one channel of a stereo pair it gives the copy
 to both. Not confirmed: the URX22 and the URX44.
 
@@ -1602,7 +1607,7 @@ send's [PRE] nor its placing was checked on a URX22 too.
   other send. The level into the stereo bus is the channel's fader, and its placing the channel's PAN
   (BAL).
 - A send into a MIX bus on FIXED takes the signal after the fader at 0 dB, whatever the send's level and
-  [PRE], placed by the channel's PAN (BAL). A send into a MIX bus on Pan Link is placed by the channel's PAN as well.
+  [PRE], placed by the channel's PAN (BAL). On a stereo channel it is taken after DUCKER (confirmed on a URX44V). A send into a MIX bus on Pan Link is placed by the channel's PAN as well.
 - A stereo channel goes into an FX bus as one signal, its two sides each 3 dB down and summed, and its
   BAL has no say.
 - A MIX bus's TO ST puts the signal after the MIX fader, BAL, [ON] and INS FX into the stereo bus at 0 dB.
@@ -1656,7 +1661,7 @@ send's [PRE] nor its placing was checked on a URX22 too.
 - The detectors of GATE, COMP, DUCKER, the SSMCS compressor and M.B.Comp hear
   a set distance off the meter's reading, set by the block and by whether the signal is a tone or a noise
   (`DETECTOR_OFFSET`). A DUCKER keyed by a stereo source (a stereo channel or a bus) hears from the two
-  sides summed. A channel key is taken at that channel's Rec Point. The SSMCS compressor hears the SSMCS input taken through
+  sides summed (confirmed on a URX44V, keyed by MIX 2). A channel key is taken at that channel's Rec Point. The SSMCS compressor hears the SSMCS input taken through
   the side chain's bell (SC-Q, SC-Freq., SC-Gain) as the EQ takes a signal while the side chain is on, and the input
   itself while it is off.
 
@@ -1879,7 +1884,8 @@ timings were read off a URX44V. On black it sets `CONSOLE LOCK` at 22px and weig
 y35), `Touch and Hold the Screen to Unlock the Console.` at 15.5px (y80) and `A password is required if one is
 set.` at 12.5px (y116), with CONSOLE LOCK's own padlock at x218..261 / y144..201. A touch on it puts a faint
 circle round the padlock; held for 1.2 s, the circle grows out of the padlock over the screen, the padlock opens
-(its shackle swung to the right), and HOME comes back 0.9 s later. A shorter touch leaves the unit locked, and so
+(its shackle swung to the right), and HOME comes back 0.9 s later. A shorter touch leaves the unit locked (confirmed on a
+URX44V), and so
 does Escape. Enter or Space held stands for a held touch. The colour of the circle is not measured. Nothing keeps
 the lock, so a reload starts the simulator unlocked, as the unit starts unlocked after it is switched off and on.
 
@@ -1889,7 +1895,8 @@ left, `New Password:` and `Confirm Password:` beside a field each (137x36, the r
 eight (user guide, "Console Lock menu"). [OK] with the two the same sets the password, and both left empty take it
 away; either way `Password Changed.` stands for 2 s and CONSOLE LOCK comes back. With the two different, `Entered
 Password do not match, please re-enter.` stands for 2 s and the sheet comes back as it was. The messages carry the
-information mark and no button.
+information mark and no button. The sheet's words, its layout and the 2 s the message about two different passwords
+stands follow the unit (confirmed on a URX44V).
 
 With a password set, the unlock asks for it once the padlock has opened: `Type the password` on the same sheet,
 with a `Password:` field. The wrong password brings `Incorrect password entered.` for 2 s and the sheet back with
@@ -1929,7 +1936,7 @@ and SOFTWARE INTEGRATION set it at x18..401 / y56..79 (p060-1, p062-1, p064-1, p
 On OUTPUT PATCH the output captions are 13px in `--text` over their buttons, and [Default] is an
 86x40 button at x314..399 / y225..264 with its name 13px at weight 600 (p060-1). [Default] asks first ([Cancel] /
 [OK]), and [OK] takes the outputs on its own tab alone back to the sources they ship on (b under "Output Patch menu"
-in the user guide); [Cancel] changes nothing. The dialog carries the i mark and `Reset to Default?`, the same on
+in the user guide; confirmed on a URX44V, on the USB tab); [Cancel] changes nothing. The dialog carries the i mark and `Reset to Default?`, the same on
 either tab (confirmed on a URX44V). On Peripheral's USB Main
 the caption stands at x63 / y94..106 and the note at x66 / y165..177, both in `--peripheral-text`, the
 caption 13px at weight 600 (p062-1). On HDMI the HDCP caption stands at x45 / y87..95 over an 86x40
@@ -2214,9 +2221,11 @@ recalled: the mixer and the recalled scene stay as they are. A recall leaves the
 holds the output patch and the streaming bus as well, but for the streaming bus's DELAY frame rate (confirmed on
 a URX22 and a URX44V), and it holds no [CUE], so a recall leaves the cues where they stand (the guide's list of what
 a scene does not save). 00 Initial Data puts the factory
-mixer back, and the factory output patch with it (confirmed on a URX44V, for USB SUB). Each MIX's GEQ Link is off in it, as on
+mixer back, and the factory output patch with it (confirmed on a URX44V, for USB SUB set to MIX 1, which came back on
+STEREO). Each MIX's GEQ Link is off in it, as on
 a unit reset to the factory under System firmware V1.5 (both confirmed on a URX22 and a URX44V; P01 to P07 hold it off too). P01 puts the factory output
-patch and streaming bus back as well (confirmed on a URX44V, for USB SUB and the streaming bus's source). Each preset lays settings
+patch and streaming bus back as well (confirmed on a URX44V, for USB SUB and the streaming bus's source, both set to MIX 1,
+which came back on STEREO). Each preset lays settings
 of its own over 00 Initial Data (P01 to P03 confirmed on a URX22, P04 to P07 on a URX22 and a URX44V, on every value of the scene
 but the SSMCS values of a channel whose COMP/EQ Type is not SSMCS and the BALANCE of an unlinked mono channel). The main ones are below; the whole of what a preset
 changes is in `src/model/scene-presets.ts`. The table's channels go onto the mono and the stereo channels from the lowest
@@ -2274,8 +2283,9 @@ names in the middle. The guide says Recall Safe works in Standard Mode alone: in
 Mode the menu's [Recall Safe] is out of reach, and a recall keeps nothing.
 
 - Input lists CH 1 to CH 4 a row each, a stereo input one row for its pair, and FX 1 and FX 2 a row each. Output
-  lists MIX 1, MIX 2, ST and STR. A URX22 lists its own channels the same way (CH 1, CH 2, CH 3/4 to CH 9/10),
-  unconfirmed on a URX22 and on a URX44. A row's name box (x11..68, 36 high) puts the channel's fixed name over the name
+  lists MIX 1, MIX 2, ST and STR. `ST` and `STR` are written so, and `FX 1` and `FX 2` with a space (confirmed on a
+  URX44V). A URX22 lists its own channels the same way (CH 1, CH 2, CH 3/4 to CH 9/10; its rows
+  confirmed on a URX22, its columns not). The list on a URX44 is unconfirmed. A row's name box (x11..68, 36 high) puts the channel's fixed name over the name
   the user gave it, on a square of the channel's colour that stands for its icon (confirmed on a URX44V). A name
   longer than the box ends in `…`. On the Input tab, CH 1 named `WWWWWWWW` showed as `WWWW…` (confirmed on a URX44V). Its left
   corners are round and its right corners square (p079-1). A tap on it selects the row, and the selected row's box
@@ -2288,7 +2298,8 @@ Mode the menu's [Recall Safe] is out of reach, and a recall keeps nothing.
 - A settings file carries what RECALL SAFE is set to, and a load puts it back (confirmed on a URX44V). A scene
   memory does not carry it, so a recall leaves it as it stands.
 - Input's columns are Safe, All, Name, Source, HA, Processing, Rec Point, To MIX, To FX, CH ON, CH Level and To
-  ST/Pan; Output's are Safe, Incoming Sends, All, Name, Source, Processing, CH ON, CH Level and To ST/Bal. Safe,
+  ST/Pan; Output's are Safe, Incoming Sends, All, Name, Source, Processing, CH ON, CH Level and To ST/Bal
+  (confirmed on a URX44V). Safe,
   Incoming Sends and All stay, and the columns from Name onward scroll sideways under a bar at the foot, four in
   view on Output (p079-1) and five on Input. Seven headings break as the unit breaks them (`Process-` / `ing`,
   `Rec` / `Point`, `CH` / `Level`, `To` / `ST/Pan`) (confirmed on a URX44V). Every column's cells stand under its
@@ -2305,8 +2316,9 @@ Mode the menu's [Recall Safe] is out of reach, and a recall keeps nothing.
 - Source goes by the input source's pair: CH 1 with CH 2 and CH 3 with CH 4. Selecting it opens the pair's HA, which
   goes by channel, and clearing it clears HA. A stereo input's Source goes by its own row and opens its own HA the
   same way. The two rows of a stereo-linked mono pair select as one: [Safe], CH ON and CH Level pressed on CH 1's row
-  turn on with CH 2's, and a recall keeps the pair whole. Linking a pair gives CH 2's row CH 1's [Safe] and
-  selections, made before the link (confirmed on a URX44V); the other columns are taken to go together the same way. A
+  turn on with CH 2's, and a recall keeps the pair whole (confirmed on a URX44V). Linking a pair gives CH 2's row CH 1's [Safe] and
+  selections, made before the link, and a selection CH 2's row held alone goes (confirmed on a URX44V). The other columns
+  select together the same way (confirmed on a URX44V), and are taken to carry over at a link the same way. A
   recall that links a pair carries neither row onto the other, so a linked pair's rows can differ, and a parameter
   pressed on either row then gives the other row the pressed row's whole selection, [Safe] apart: with CH 3's row on
   Name and CH 4's on [Safe] alone, CH Level pressed on CH 4's row left CH 3's on CH Level alone (confirmed on a
@@ -2316,16 +2328,17 @@ Mode the menu's [Recall Safe] is out of reach, and a recall keeps nothing.
 - A recall keeps a channel's parameter only where the row's [Safe] is on and the parameter is selected, and keeps the
   sends into a MIX bus where its [Safe] and [Incoming Sends] are both on; [Safe] alone keeps nothing (confirmed on a
   URX44V). A kept HA keeps the channel's polarity, a stereo input's L and R alike, and the D.Gain of the channel's own
-  input source, and no other source's: with USB MAIN A's kept, USB MAIN B's and USB SUB's went back. A mono pair's
+  input source, and no other source's: with USB MAIN A's kept, USB MAIN B's and USB SUB's went back (confirmed on a
+  URX44V). A mono pair's
   Signal Type and a MIX bus's Pan Link are kept by any parameter the row keeps, whichever it is: [Safe] with no
-  parameter selected keeps neither. A pair's link is decided channel by channel: each row keeps its own channel's
+  parameter selected keeps neither (confirmed on a URX44V). A pair's link is decided channel by channel: each row keeps its own channel's
   Signal Type, and the pair comes out of a recall linked only where both channels would come out STEREO, and with both
   MONO x 2 otherwise (both read MONO after a linked pair came apart with one row kept, confirmed on a URX44V).
   Recalling a scene with the pair linked onto the pair unlinked, one row alone with [Safe] and a parameter kept it
   unlinked (confirmed on a URX22 and a URX44V, with each row alone), and recalling a scene with the pair unlinked onto
   the pair linked kept it linked only with both rows (confirmed on a URX22 with both rows, and on a URX44V, where the
   first row alone and the second alone each let it unlink). A kept HA also keeps +48V, A.Gain and Clip Safe, which the
-  guide's table puts under HA, and Hi-Z, which the table does not name; a recall of these four is unconfirmed.
+  guide's table puts under HA, and Hi-Z, which the table does not name (confirmed on a URX44V).
 - Others lays out three bands, EFFECT, BUS TYPE and OTHERS (x10..389, 20 high), with the buttons four to a row
   under each (86 by 40, 12 apart): FX 1, FX 2, INS FX (Input), INS FX (Output); MIX1, MIX2; Output Patch (p080-1).
   A button is in a row name box's colour under white words while off and green while on (confirmed on a URX44V),

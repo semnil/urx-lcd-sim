@@ -11,9 +11,8 @@
 // That is the unit's Mix CUE. Under its other CUE Mode, Last CUE, cueing a
 // strip also takes the other cues of its own group out, so a group holds one
 // cue at a time; the two groups still take each other out, and the output an
-// input cue took out still comes back with the last input cue taken out
-// (confirmed on a URX22 and a URX44V). Switching the CUE Mode takes every cue
-// out (the guide's note, and confirmed on a URX44V).
+// input cue took out still comes back with the last input cue taken out.
+// Switching the CUE Mode takes every cue out (the guide's note).
 
 import type { AppContext } from "../app/context";
 import type { Strip, StripKind, StripSide } from "../model/types";

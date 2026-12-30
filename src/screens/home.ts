@@ -100,7 +100,7 @@ function indicatorRows(ctx: AppContext, strip: Strip): HTMLElement {
   const phantom = connector
     ? [el("span", { class: `sym${ctx.store.bool(headAmpSwitch(connector, "phantom"), false) ? " is-hot" : ""}`, text: "+48V" })]
     : [];
-  // A bus on Flex12GEQ names it in EQ's place, lit by the side's own [GEQ] (confirmed on a URX44V).
+  // A bus on Flex12GEQ names it in EQ's place, lit by the side's own [GEQ].
   const eq = runsGeq(ctx, strip)
     ? badge("GEQ", ctx.store.bool(geqOnPath(`ch.${strip.id}`, geqSide(ctx, strip)), true), "geq")
     : badge("EQ", on("eq.on"), "eq");

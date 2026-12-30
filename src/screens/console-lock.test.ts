@@ -8,8 +8,7 @@ import { buildRegistry } from ".";
 import { CONSOLE_PASSWORD, MISMATCH_MS, UNLOCKED_MS, UNLOCK_HOLD_MS } from "./setup";
 
 // SETUP > Console Lock (System firmware V1.5). The lock screen takes nothing but a touch held on
-// it, read off a URX44V: a short touch leaves the unit locked, a hold opens the padlock and HOME
-// comes back.
+// it: a short touch leaves the unit locked, a hold opens the padlock and HOME comes back.
 
 const flush = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
 

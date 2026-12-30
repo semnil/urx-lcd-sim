@@ -1,8 +1,8 @@
 // How the card's file list ends a name too long for its column: in `…`, the
-// extension cut off with the rest, the name still centred down its row
-// (SAVE/LOAD, confirmed on a URX44V). Whether `text-overflow` reaches the text
-// and how the row centres it are the browser's to decide, so this runs in
-// Chromium and in WebKit; the `webkit` project in playwright.config.ts names it.
+// extension cut off with the rest, the name still centred down its row. Whether
+// `text-overflow` reaches the text and how the row centres it are the browser's
+// to decide, so this runs in Chromium and in WebKit; the `webkit` project in
+// playwright.config.ts names it.
 
 import { expect, test } from "@playwright/test";
 import { TOUR, button, lcd, reach } from "./tour";

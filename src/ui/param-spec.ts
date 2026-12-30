@@ -108,8 +108,7 @@ export const round = (v: number, digits: number): number => Number(v.toFixed(dig
 
 /**
  * A bell's width, from wide open to its narrowest: twelve stops an octave of Q, 0.50 to 16.00, each to two
- * places (0.71 is the sixth stop below 1). The unit's knob steps an EQ band's Q through these (confirmed on a
- * URX44V: CH 1's L-MID Q read 0.56, 0.59, 0.63, 0.67, 0.71, 0.75, 0.79, 0.84, 0.89, 0.94, 1.00 and 1.06 a detent apart).
+ * places (0.71 is the sixth stop below 1). The unit's knob steps an EQ band's Q through these.
  */
 export const Q_STOPS = steps(61, (i) => round(0.5 * 2 ** (i / 12), 2));
 

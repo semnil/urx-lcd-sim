@@ -184,7 +184,7 @@ const SL_SPAN = 90;
 const slX = (slot: number): number => SL_X0 + SL_DX * slot;
 const slY = (db: number, [lo, hi]: readonly [number, number]): number => SL_TOP + ((hi - db) / (hi - lo)) * SL_SPAN;
 
-/** The gains ruled across the area and named beside it, top to bottom, at each GEQ Limit (confirmed on a URX44V). */
+/** The gains ruled across the area and named beside it, top to bottom, at each GEQ Limit. */
 const GEQ_TICKS: Record<GeqLimit, readonly number[]> = {
   "±15dB": [15, 12, 6, 0, -6, -12, -15],
   "±12dB": [12, 6, 0, -6, -12],

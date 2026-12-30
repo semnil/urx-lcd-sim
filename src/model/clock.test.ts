@@ -58,7 +58,7 @@ describe("the unit's clock", () => {
 
   it("keeps one time for a city in every year, as the unit does", async () => {
     const store = await unit();
-    // Each is a time set in the DATE/TIME dialog, and the moment the unit took it for (URX44V).
+    // Each is a time set in the DATE/TIME dialog, and the moment the unit takes it for.
     const seen = [
       ["Samoa", { year: 2011, month: 7, day: 1, hour: 12, minute: 0 }, Date.UTC(2011, 5, 30, 23, 0)],
       ["Samoa", { year: 2012, month: 7, day: 1, hour: 12, minute: 0 }, Date.UTC(2012, 5, 30, 23, 0)],

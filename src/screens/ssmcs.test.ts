@@ -269,7 +269,7 @@ describe("the compressor the strip runs", () => {
   });
 
   it("steps the ratio through the unit's stops from 38:1 to INF and back, a key press at a time", async () => {
-    // The stops the unit's knob takes above 38:1 (URX44V).
+    // The stops the unit's knob takes above 38:1.
     const shell = await strip("ch.ssmcs.comp");
     const cell = (): HTMLElement | undefined =>
       [...shell.root.querySelectorAll<HTMLElement>(".knob-cell")].find((c) => c.querySelector(".knob-cell-label")?.textContent === "Ratio");
@@ -295,7 +295,7 @@ describe("the compressor the strip runs", () => {
   });
 
   it("steps the ratio through the unit's stops from 4.00:1 up to 38.0:1", async () => {
-    // The stops the unit's knob takes from 4.00:1 (URX44V), read to three figures.
+    // The stops the unit's knob takes from 4.00:1, read to three figures.
     const shell = await strip("ch.ssmcs.comp");
     const cell = (): HTMLElement | undefined =>
       [...shell.root.querySelectorAll<HTMLElement>(".knob-cell")].find((c) => c.querySelector(".knob-cell-label")?.textContent === "Ratio");
@@ -313,7 +313,7 @@ describe("the compressor the strip runs", () => {
         "7.00 7.50 8.00 8.50 9.00 9.50 10.0 11.0 12.0 13.0 14.0 15.0 16.0 17.0 18.0 19.0 20.0 " +
         "22.0 24.0 26.0 28.0 30.0 32.0 34.0 36.0 38.0",
     );
-    // Below 4.00:1 the knob takes sixty stops of 0.05 from 1.00:1 (URX44V).
+    // Below 4.00:1 the knob takes sixty stops of 0.05 from 1.00:1.
     await shell.ctx.store.set("ch.ch1.ssmcs.comp.ratio", 1);
     await flush();
     const low = [reading()];
@@ -391,9 +391,7 @@ describe("the compressor the strip runs", () => {
     expect(await ends("Mid Q")).toEqual(["0.5", "0.5", "16", "16"]);
   });
 
-  // The strip's two Qs go up to the right, the other way from a four-band EQ's, a twelfth of an octave a detent
-  // (confirmed on a URX44V: CH 2's Mid Q from 1.59 to 1.68 and SC-Q from 0.75 to 0.79 a detent to the right, and
-  // back a detent to the left).
+  // The strip's two Qs go up to the right, the other way from a four-band EQ's, a twelfth of an octave a detent.
   it.each([
     ["ch.ssmcs.eq", "Mid Q", "ch.ch1.ssmcs.eq.mid.q", 1.59, ["1.68", "1.59"]],
     ["ch.ssmcs.sc", "SC-Q", "ch.ch1.ssmcs.sc.q", 0.75, ["0.79", "0.75"]],
@@ -498,7 +496,7 @@ describe("the compressor the strip runs", () => {
     const { press, walk } = await timeCells();
     const attack = await walk("Attack", 227);
     expect(await press("Attack", "ArrowUp"), "Attack's top").toBe("80.00ms");
-    // What the unit's LCD read at these stops.
+    // What the unit reads at these stops.
     const attackAt: Record<number, string> = {
       0: "0.092", 6: "0.110", 12: "0.131", 24: "0.188", 36: "0.270", 48: "0.387", 60: "0.554", 66: "0.663", 72: "0.793",
       84: "1.137", 96: "1.628", 108: "2.333", 113: "2.710", 117: "3.055", 120: "3.342", 126: "4.000", 127: "4.122",

@@ -8,17 +8,14 @@
 // SEND FROM alone (in the second place, the first left empty), and a MIX bus and
 // an FX channel both. Each view lays its cards out four to a page:
 //
-//   SEND TO    the MIX buses; then the FX buses and the stereo bus (confirmed on
-//              a URX44V);
+//   SEND TO    the MIX buses; then the FX buses and the stereo bus;
 //   SEND FROM  the input channels, mono and stereo together on the same pages;
-//              then the FX channels and the MIX buses, on a page of their own
-//              (confirmed on a URX44V, and on a URX22's MIX 1: CH 1, CH 2, CH 3/4
-//              and CH 5/6, then CH 7/8 and CH 9/10, then FX1 and FX2).
+//              then the FX channels and the MIX buses, on a page of their own.
 //
 // The round arrows at the ends of a page step to the page beside it. The unit
 // comes back to the view and the page last shown, and starts on SEND TO's first
 // page when it is switched on. The view is one for every strip; SEND FROM's page
-// is each strip's own (MIX 1 and FX 1 kept theirs apart, confirmed on a URX44V).
+// is each strip's own.
 
 import type { AppContext } from "../app/context";
 import type { Route } from "../app/navigator";

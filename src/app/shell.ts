@@ -825,8 +825,8 @@ export class Shell {
   /**
    * The message the unit raises from the foot of the glass after an operation, as
    * after a submenu [Copy] ("GATE Parameters Copied."): it rises, stands about 1.8 s
-   * and drops away, over everything on the glass (confirmed on a URX44V). No figure
-   * shows it; it takes the dialog's sheet, frame and mark.
+   * and drops away, over everything on the glass. No figure shows it; it takes the
+   * dialog's sheet, frame and mark.
    */
   private showMessage(text: string): void {
     this.message?.remove();

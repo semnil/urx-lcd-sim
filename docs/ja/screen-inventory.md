@@ -273,7 +273,7 @@ CH SETTING の `Signal Type` は 1 チャンネルではなく隣り合うモノ
   HOME のスライダーも同じ値を指す。この選択もペアの両方に書く。ペアの BALANCE は 1 つで、
   若い方のチャンネル (CH 1 と CH 2 なら `ch.ch1.balance`) が持ち、両方の画面が同じ値を出す。
   `PAN` のときは各チャンネルが自分の `pan` を持つ。
-- `STEREO` にするとペアは `BAL` で入る (p098-1)。3 つの遷移 — `STEREO` 化・`PAN`/`BAL` の
+- `STEREO` にするとペアは `BAL` で入る (p098-1。URX44V の CH 3/4 で実機確認)。3 つの遷移 — `STEREO` 化・`PAN`/`BAL` の
   切替・`STEREO` 解除 — はそのたびに両チャンネルの位置を置き直す。`PAN` は若い番号の
   チャンネルを左端 (L63)、もう一方を右端 (R63) へ、`BAL` と解除は両方を中央 (C) へ置く。
   置き直す先はチャンネル自身の位置と、そのチャンネルの各 Send の位置の両方。URX22 の CH 1 と CH 2 でも同じ
@@ -311,7 +311,9 @@ Signal Type と同じ 3 行目に 136px のプルダウン (箱は D0 p093-2 の
   読み、1 段回すと CH 3 の PAN が L21 になった。CH 5/6 を L20 にして `Bal` L20 を読み、1 段回すと CH 5/6 の BAL が
   L19 になった)。入れると各送り自身の定位が送り元の位置に書き換わり、
   入のあいだは送り元の位置を動かすと送りの定位も一緒に動く。切っても各送りは送り元がいた位置に残り、
-  入れる前の定位には戻らない (URX44V と URX22 で実機確認)。
+  入れる前の定位には戻らない (URX44V と URX22 で実機確認)。リンクしたペアでは、`BAL` のとき 2 つの送りが 1 つの定位を持ち、
+  Pan Link は両方をペアの BALANCE の位置に置く。`PAN` のときは、それぞれを自分のチャンネルの PAN の位置に置く
+  (URX44V の CH 3/4 で実機確認)。
 - `Pan Link` を入れられるのは `VARI` のときだけ。`FIXED` にすると切れ、`FIXED` のあいだボタンは同じ場所に
   残って押せず、`VARI` に戻しても切のまま (URX44V と URX22
   で実機確認)。
@@ -592,7 +594,8 @@ frequency` と出す (URX44V で実機確認)。EQ の設定は残り、周波�
 96 kHz ではステレオの入力も EQ のブロックと `EQ` の印を残す (URX44V で実機確認、CH 5/6 で)。他のストリップは
 176.4 kHz と 192 kHz でも EQ を残す。CH 1・CH 3・CH 4 はどちらの周波数でも `EQ` の印を残し、192 kHz では CH 1・MIX 1・STEREO
 が EQ のブロックを、MIX 1 と STEREO が `EQ` の印を残し、CH 1・MIX 1・STEREO の EQ の画面はグラフとつまみを描く
-(URX44V で実機確認)。
+(URX44V で実機確認)。192 kHz では、COMP->EQ の CH 1・SSMCS の CH 2・FX 1・MIX 1・STEREO・STREAMING のチャンネルビューが
+どのブロックも残す (URX44V で実機確認)。
 
 画面名は折り返さない。
 
@@ -748,7 +751,7 @@ FX チャンネルは INS FX 画面を挟まない。チャンネルビューの
 と出し、下端にはノブ読み出しバーを欄を空にして出す。操作できるものは無く、名前の箱も何も開かず、値も書かない。
 そこでの名前の箱は色を持たず (アイコンの四角とレールは箱の面と同じ色)、1 行目にチャンネルの名前だけを出す。
 Sends の送り先のシートは FX 2 を外し、HOME の [Sends] が FX 2 のときは周波数を上げると FX 1 へ移り、周波数を
-下げても FX 1 のまま。SEND TO の FX バスのページでは、FX 2 のカードは `FX2` だけを残し、その下の 2 行目・[ON]・
+下げても FX 1 のまま (192 kHz に上げ、48 kHz に戻して、URX44V で実機確認)。SEND TO の FX バスのページでは、FX 2 のカードは `FX2` だけを残し、その下の 2 行目・[ON]・
 [PRE] もノブの Level も出さない (URX44V で実機確認)。176.4 kHz か 192 kHz で [Sends] が FX 2 の設定ファイルを
 読み込んだときと、そういう状態をブラウザーの保存から戻したときも、同じく [Sends] は FX 1 へ移る。
 
@@ -767,22 +770,22 @@ Sends の送り先のシートは FX 2 を外し、HOME の [Sends] が FX 2 の
 回せる値の無い区画は空け、回せる値の無い段はつまみのページを持たない。区画の並びをパネルの位置と一致させるのは
 ほかの画面と同じ決まり。ページを開いたときと送ったときに、読み出し帯が最初に読む値に
 フォーカスの枠を付ける。Rev-X Hall で実機と一致した (URX44V で実機確認)。M.B.Comp はこのパネルの
-並びを使わず、チャンネルの COMP と同じ枠で描く (下の「M.B.Comp の 4 ページ」)。Clean の並びは実機と同じで (実機確認)、1 ページ目の上段が
+並びを使わず、チャンネルの COMP と同じ枠で描く (下の「M.B.Comp の 4 ページ」)。Clean の並びは実機と同じで (URX44V で実機確認)、1 ページ目の上段が
 Volume / Distortion / Blend / Output、下段が Treble / Middle / Bass / Presence、2 ページ目の上段が Cho・Off・Vib / Gate /
 SP Type、下段が Speed / Depth / Gate Level / Mic Position。Cho・Off・Vib は上段の左 2 欄 (2 本の列とそのあいだ、190px) に、
 キャプション無しで 3 つのボタンを横に並べる (3 つめは `Vib`、実機確認)。幅は 59・60・59。選んだボタンは `--accent-selected` のシアン。
-Gate はキャプションを持たず、Cho・Off・Vib と同じ暗い面のボタン自体に `Gate` と書き、並びのボタンではないので 4 隅とも丸め、幅はパネルと同じ 86px にする。Cho・Off・Vib・Gate・SP Type・Mic Position の 4 つはパネルの面を
+Gate はキャプションを持たず、Cho・Off・Vib と同じ暗い面のボタン自体に `Gate` と書き、並びのボタンではないので 4 隅とも丸め (URX44V で実機確認)、幅はパネルと同じ 86px にする。Cho・Off・Vib・Gate・SP Type・Mic Position の 4 つはパネルの面を
 持たずにガラスに立ち、ボタンとプルダウンの高さはツールバーのエフェクト名 (40px) の 9 割の 36px。SP Type と Mic Position は
 キャプションを `--text-muted` の濃い灰色にしてプルダウンから 4px 離し、キャプションとプルダウンを欄の下端に寄せ、プルダウンを
-その下の読み出しバーの区画の幅にする (4 列目は x317..419)。上段の SP Type はプルダウンの下端が下段の Mic Position のキャプションの
+その下の読み出しバーの区画の幅にする (4 列目は x317..419。URX44V で実機確認)。上段の SP Type はプルダウンの下端が下段の Mic Position のキャプションの
 8px 上に来るまで下げ、上段の Cho・Off・Vib と
 Gate は下端を SP Type のプルダウンの上端にそろえる。Gate も Cho・Off・Vib と同じく、入のときシアン (実機確認)。キャプションとプルダウンの 4px と
 下端の余白 (4px) は、図が無いのでこのシミュレーターが決めたもの。
-Crunch・Lead・Drive の並びも実機と同じで (実機確認)、1 ページ目の上段が Type (Drive は Amp Type) / Gain / Master
+Crunch・Lead・Drive の並びも実機と同じで (URX44V で実機確認)、1 ページ目の上段が Type (Drive は Amp Type) / Gain / Master
 (Crunch は空き) / Output、下段が Clean と同じ Treble / Middle / Bass / Presence。2 ページ目は Clean の Cho・Off・Vib・Speed・Depth の
 場所を空け、Gate・Gate Level・SP Type・Mic Position を Clean と同じ場所に同じ描き方で置く。Type と Amp Type はプルダウンではなく
 値の箱とつまみで、つまみを回すと名前を 1 つずつ切り替える (実機確認)。
-Mono Delay の並びも実機と同じで (実機確認)、1 ページ目の上段が HPF / LPF / 空き / 空き、下段が Delay / FB.Gain /
+Mono Delay の並びも実機と同じで (URX44V で実機確認)、1 ページ目の上段が HPF / LPF / 空き / 空き、下段が Delay / FB.Gain /
 Hi.Ratio / 空き、2 ページ目の上段が Sync / 空き / 空き / BPM、下段が空き 3 つと Note。読み出し帯は 1 ページ目が
 Delay / FB.Gain / Hi.Ratio / 空き、送った先が HPF / LPF / 空き / 空き、2 ページ目が空き 3 つと BPM。Sync は Gate と同じく
 キャプションを持たず、ボタン自体に `Sync` と書く。Note はパネルの面を持たないプルダウンで、幅はパネルと同じ 86px、
@@ -791,7 +794,7 @@ Sync の上下の位置は Gate と同じで、Note のキャプションは SP 
 Mono Delay と同じ並び (実機確認)。Rev.R3 の並びも実機と同じで (URX44V で実機確認。Hall で読んだもので、3 面は同じ組み立て)、
 1 ページ目の上段が Density / FB.Gain / E/R Delay / E/R Bal.、下段が Rev.Time / Ini.Delay / Hi.Ratio / Diffusion、2 ページ目の下段が HPF / LPF。
 選択肢が 6 つ以上のプルダウンは箱の下に垂らさずシートで開く。ただし Note はシートを開かず、欄の左に 3 行 5 列の一覧を
-開く (位置は実機確認)。一覧は背景に何も無い場所になるべく重ね、Note の欄 (x326..411) と読み出し帯 (y233) から 2px 離して
+開く (位置は URX44V で実機確認)。一覧は背景に何も無い場所になるべく重ね、Note の欄 (x326..411) と読み出し帯 (y233) から 2px 離して
 x60..323 / y107..230 に置く。一覧の幅 264px は、欄の左の空き (Sync の右の x98..325) より広いので、左端が Sync の下端
 (x60..97 / y107..121) に重なる。Cho・Off・Vib のほかは、どのコントロールも 1 つぶんの場所に
 収め、名前がセルに収まらない選択肢 (Pitch Fix の `Harmonic Minor` 等) は
@@ -800,8 +803,8 @@ x60..323 / y107..230 に置く。一覧の幅 264px は、欄の左の空き (Sy
 
 値ボックスと読み取りの表示は、実機と同じく単位 (Hz・kHz・s・ms・dB・%) を付けず数字だけを書き、画面の下の
 つまみの読み出し帯は単位を付ける (どちらも URX44V で実機確認)。FB.Gain と Pitch Fix の
-Coarse・Fine・Formant は、値の箱でも読み出し帯でも 0 より大きい値に `+` を付けず、負の値にだけ `-` を付ける (実機確認。
-URX22 でも同じ、実機確認)。
+Coarse・Fine・Formant は、値の箱でも読み出し帯でも 0 より大きい値に `+` を付けず、負の値にだけ `-` を付ける (URX44V と
+URX22 で実機確認)。
 
 読みの形はエフェクトごとに決まっている (どれも URX22 と URX44V で同じ表示)。
 Rev.R3 の Rev.Time は小数第 1 位 (`0.3`・`5.0`・`30.0`)、REV-X の Rev.Time は有効数字 3 桁へ四捨五入する (`0.172`・`10.3`)。
@@ -822,7 +825,7 @@ Pitch Fix も 3 ページに分かれる (URX44V で実機確認)。[Correction]
 パネル 2 つ分の幅の帯 (x12..202 / y106..130、読み出し帯と同じ面と字の色) に書いて、名前が指すパネルの上に置く。
 
 1 ページ目は `Pitch` の帯の下に Coarse / Fine / Formant を下段の左 3 つ。Coarse と Fine は半音と
-セントだが、実機は箱にも読み出し帯にも単位を書かない。読み出し帯だけ Coarse を `Coarce` と綴る。
+セントだが、実機は箱にも読み出し帯にも単位を書かない (URX44V で実機確認)。読み出し帯だけ Coarse を `Coarce` と綴る。
 
 2 ページ目は 1 ページ目の 86x82 のパネルにコントロールを置かず、左に MIDI Control / Key / Scale のキャプションとプルダウン (幅 100・高さ 36) を
 縦に 3 つ並べ (プルダウンは x21 / y71・y131・y191)、その右に 1 オクターブの鍵盤 (x143..421 / y96..222、白鍵 7 つと黒鍵 5 つ)。
@@ -869,7 +872,7 @@ x4 から始まり、幅は同じ 200px。1 ページ目のグラフだけ 265px
 どのページも、値の箱で出している値 (1 ページ目は Out Gain、帯域のページは Attack) にフォーカスの枠が付く。
 
 切から 1-knob を入れると、帯域ごとの Attack と [Bypass]、Release、2 つの Xover、Out Gain はエフェクトの
-初めの値に戻り、Level は 0 になる (URX44V で実機確認)。1-knob を入れると、帯域の値と Release・L-M Xover・
+初めの値に戻り、Level は 0 になり、1-knob を切にしてもこれらの値は動かない (URX44V で実機確認)。1-knob を入れると、帯域の値と Release・L-M Xover・
 M-H Xover は実機が自分で持つので、箱は読みだけを残して
 操作を受けず、[Bypass] はページから消え、つまみの読み出し帯は 1-knob Level だけになる。グラフのつまみは
 EQ の 1-knob と同じく文字の無い半分の大きさの輪 (細い灰色の線) になり、中と曲線の塗りは淡いマゼンタ、
@@ -881,7 +884,7 @@ Clean の Speed と Depth は、Cho / Off / Vib のどれを選んでも見た�
 Sync が入っているあいだ、Delay (Ping Pong は Delay Time) を Note の音価を BPM で数えた長さ (4 分音符は 60000 / BPM ms) にする。
 決め直すのは Sync を入れたときと Note・BPM を動かしたときで、そのディレイの届く範囲 (Mono Delay 0.1..2700.0 ms、Ping Pong
 1.0..1350.0 ms) で止まる (Effect Reference Guide「Delay Section」)。Delay の欄は Sync のあいだも普段の面で回せ、回しても
-Sync は入のままで、次に Note か BPM を動かすと音価の長さに戻る。Sync を切っても Delay の値はそのまま。Sync の入切は Note の
+Sync は入のままで (URX44V で実機確認)、次に Note か BPM を動かすと音価の長さに戻る。Sync を切っても Delay の値はそのまま。Sync の入切は Note の
 表示にも選べる項目にも影響せず、BPM 60 の Note の一覧に選べない音価は無い (URX44V で実機確認)。Sync が切のあいだ
 Note を動かしても Delay は決め直さない (Note は「when tempo sync is enabled」の音価)。
 Note の欄と一覧は音価を音符の絵で描く。一覧は 15 項目を左上から行ごとに 3 行 5 列に並べ、左上の `---` だけが文字、残る 14 は
@@ -915,7 +918,7 @@ Compander-H / Compander-S だけはパネルで並べず、チャンネルの CO
 交点から (T) までは Ratio が傾きを寝かせ、(T) と (W) のあいだ (帯の幅 = Width) は 1.0:1。(W) より下は
 さらに急に落ち、その傾きはエフェクトごとに決まっている: **Compander-H が 5:1、Compander-S が 1.5:1**
 (実測値。Width や Ratio では変わらない)。(T) と (W) のあいだの持ち上げ (−Threshold × (1 − 1/Ratio)) が 18 dB を超える設定では、
-持ち上げは 18 dB で止まり、カーブ全体がその差だけ下がって、交点より右の水平線も交点より下に引く (URX44V で実機確認)。
+持ち上げは 18 dB で止まり、カーブ全体がその差だけ下がって、交点より右の水平線も交点より下に引く (Threshold -54 dB・Ratio 20:1 にして、URX44V で実機確認)。
 伸張は出力では -62 dB より下を聞かないが (「ブロック」)、カーブは (W) より下を -62 dB の下でも同じ傾きのまま引く (Compander-H を
 Threshold -36 dB・Ratio 2.0:1・Width 24 dB、Compander-S を Threshold -36 dB・Ratio 2.0:1・Width 6 dB にして、URX44V で実機確認)。
 
@@ -981,7 +984,7 @@ ms / 1000 × 343.59 (meter)、ms / 1000 × 1127.26 (feet) に換算し、ms と 
 (1.20 ms) と 25.00 になる (URX44V で実機確認)。Shift を押したままの 1 段は、実機のつまみを押し込みながら
 回すと刻みが細かくなるのと同じく、細かい刻みを同じ規則で回す。刻みは ms が 0.02 ms、frame・meter・feet が読みの最後の桁
 (0.01 フレーム・0.1 m・0.1 ft) で、24.00 ms から ms で 24.02 ms、frame で 24.34 ms (0.73 フレーム)、meter で 24.16 ms
-(8.3 m) になる (URX44V で実機確認。フレームレート 30)。ms の欄はここでも端数を保ち、3.41 ms から 3.43 ms になる
+(8.3 m) に、feet では 23.86 ms から 23.96 ms (27.0 ft) になる (URX44V で実機確認。フレームレート 30)。ms の欄はここでも端数を保ち、3.41 ms から 3.43 ms になる
 (URX44V で実機確認)。フレームレート 24 の 8.20 ms (0.20 フレーム) から frame で
 0.21 フレーム = 8.75 ms になり、8.76 ms へ寄る (URX44V で実機確認)。止まる端は 1 目盛りと同じで、フレームレート 25 の
 1.40 ms から frame を下げると 1.20 ms で止まり、それより下がらない (URX44V で実機確認)。ブラウザーへの保存・
@@ -1007,7 +1010,7 @@ HPF / LPF は周波数で −3 dB になる 2 次のフィルターで Q とゲ�
 (ユーザーガイド「EQ screen」の e)。つまみの名前は 13.5px の通常の太さで輪の中央に置く (p113-1)。ノブに載っている
 バンドのつまみには、輪の 3px 外に 6x8 の三角を輪の中心と同じ高さで左右に付ける (D0 p106-1 の y130..137)。三角は 2 秒周期で
 徐々に消えて戻る。ノブ読み出しバーの
-名前はバンドの箱と同じ短い名前を使う (`L-MID Q`・`H-MID Gain` など)。出すのはバンドの形が読む値だけで、それぞれ自分の欄に置き、ほかの欄は空ける: Q は Bell のときだけ 2 つ目、Freq. は 3 つ目、Gain は HPF と LPF 以外で 4 つ目 (URX44V / System 1.3.1.0 の CH 1 の EQ 画面で実機確認)。バンドの Q は、1 オクターブを 12 段に分けた表 (0.50〜16.00、小数 2 桁で読む。0.56・0.59・0.63・0.67・0.71・0.75 と続く) の上を、つまみの 1 目盛りで 1 段動き、右へ回すと下がって、ベルの幅が広くなる。ここでは、どのバンドも、どのバスの EQ も、こう動く。URX44V で実機確認したのは、つまみを押し込まずに回した次の箇所: Bell にした CH 1 の LOW と HIGH、CH 1・MIX 1・STEREO の L-MID を 0.71 から、CH 1 の H-MID を 16.00 から 15.10 へ。H-MID は 0.50 と 16.00 で止まった。ここでは上と右のキー、ホイールを上へ回すこと、上へのドラッグでも Q は下がり、Home で 16.00、End で 0.50 になる。表に無い Q (本体が保存したシーンが持つ 0.70 など) は、回すまでそのままで、回すと、いちばん近い段から 1 段先へ動く。罫線は 1px で行に揃え、カーブの線は `--eq-line`。
+名前はバンドの箱と同じ短い名前を使う (`L-MID Q`・`H-MID Gain` など)。出すのはバンドの形が読む値だけで、それぞれ自分の欄に置き、ほかの欄は空ける: Q は Bell のときだけ 2 つ目、Freq. は 3 つ目、Gain は HPF と LPF 以外で 4 つ目 (URX44V / System 1.3.1.0 の CH 1 の EQ 画面で実機確認)。バンドの Q は、1 オクターブを 12 段に分けた表 (0.50〜16.00、小数 2 桁で読む。0.56・0.59・0.63・0.67・0.71・0.75 と続く) の上を、つまみの 1 目盛りで 1 段動き、右へ回すと下がって、ベルの幅が広くなる。ここでは、どのバンドも、どのバスの EQ も、こう動く。URX44V で実機確認したのは、つまみを押し込まずに回した次の箇所: Bell にした CH 1 の LOW と HIGH、CH 1・MIX 1・STEREO の L-MID を 0.71 から 0.67 へ、そこから 0.71 へ。CH 1 の L-MID を 0.56 から 1.06 まで 1 段ずつ。CH 1 の H-MID を 16.00 から 13.45 へ、0.50 から 0.56 へ、1 段ずつ。H-MID は 0.50 と 16.00 で止まった。ここでは上と右のキー、ホイールを上へ回すこと、上へのドラッグでも Q は下がり、Home で 16.00、End で 0.50 になる。表に無い Q (本体が保存したシーンが持つ 0.70 など) は、回すまでそのままで、回すと、いちばん近い段から 1 段先へ動く。罫線は 1px で行に揃え、カーブの線は `--eq-line`。
 
 左上のバンドの箱を押すと、ノブに載っているバンドが入と切で切り替わる (ユーザーガイド「EQ screen」の b)。入のバンドの箱は
 `--accent-band` の面、切のバンドの箱はストリップの消灯した [ON] と同じ淡色の面 `--accent-cue`・字 `--text-inverse`・帯
@@ -1161,7 +1164,7 @@ FX チャンネルは MIX バスとステレオバスへ、MIX バスはステ�
 重ねた [<] で前のページへ送る (ステレオバスの SEND FROM の最後のページでも同じ。URX44V で確認)。その先にページが
 無い端には矢印を出さない。実機は最後に表示した見方とページに戻り、電源を入れたときは SEND TO の最初のページから
 始まる (URX44V で確認)。シミュレーターはページを再読み込みするまで覚えている。見方は全ストリップで 1 つ:
-MIX 1 で SEND TO を選ぶと FX 1 も SEND TO で開き、FX 1 で SEND FROM を選ぶと MIX 1 も SEND FROM で開く。
+MIX 1 で SEND TO を選ぶと FX 1 も SEND TO で開き、FX 1 で SEND FROM を選ぶと MIX 1 も SEND FROM で開く (URX44V で確認)。
 SEND FROM のページはストリップごと: 1 ページ目に置いた MIX 1 と 2 ページ目に置いた FX 1 は、行き来と見方の
 切り替えを挟んでもそれぞれ自分のページに戻った (URX44V で確認)。シミュレーターは SEND FROM のページをストリップ
 ごとに覚える。ほかのストリップも同じように別々に覚えるかは実機と比べていない。SEND TO のページは全ストリップで
@@ -1244,7 +1247,9 @@ CUE Mode の切り替えは、モードとそれが外すすべての CUE を 1 
 移っても閉じる。開いている間、その左側の画面は、シートが下の画面を暗くするのと同じく暗くなる。位置・大きさ・色・
 印・文字は p039-1 (wide)、閉じた [<] は p125-1 に合わせた。サブメニューは x246..479 / y5..266 に
 `--dialog-sheet` の地で立ち、ボタンは 102 × 52 で 2 列に並び、列の間は 14 px、行の間は 8 px。[<] と [>] は
-y145..224 に立つ。
+y145..224 に立つ。Compare・Default・CH Default・Gain Flat の印は図に無い。Compare は棒の片端に輪、もう片端に円盤を載せた
+シーソー、Default と CH Default は角を折った白紙のページ、Gain Flat は All Nominal の輪と 2 本のフェーダーで、つまみの高さは同じ
+(URX44V で確認)。
 
 どの画面が持ち、何が並ぶか (URX44V で確認):
 
@@ -1262,22 +1267,22 @@ SEND TO、ステレオバスの SEND FROM、INPUT、CH SETTING には無い。4 
 
 | ボタン | 動き | メッセージ |
 | --- | --- | --- |
-| Copy | 画面の設定を写し取る。同じ種類の画面のコピーがあるまで、どのチャンネルでも [Paste] と [Compare] は暗いまま。SSMCS のページは 1 つのコピーを分け合い、エフェクトのコピーは同じエフェクトにだけ渡る | `GATE Parameters Copied.` (EQ, COMP, GEQ, DUCKER, DELAY, SSMCS。INS FX と FX チャンネルのエフェクトは EFFECT) |
-| Paste | コピーの設定をすべて画面に与える。コピーは残る | `GATE Parameters Pasted.` |
+| Copy | 画面の設定を写し取る。同じ種類の画面のコピーがあるまで、どのチャンネルでも [Paste] と [Compare] は暗いまま。SSMCS のページは 1 つのコピーを分け合い、エフェクトのコピーは同じエフェクトにだけ渡る | `GATE Parameters Copied.` (EQ, COMP, GEQ, DUCKER, DELAY, SSMCS。INS FX と FX チャンネルのエフェクトは EFFECT。SSMCS の COMP と Side Chain のページも、最初のページや EQ のページと同じく SSMCS と出すものとしている) |
+| Paste | コピーの設定をすべて画面に与える (GATE は ON と 5 つの値で、COMP・EQ・GEQ・SSMCS・DUCKER・DELAY は違っていたすべての値で確認)。コピーは残る | `GATE Parameters Pasted.` |
 | Compare | 画面の設定とコピーを入れ替える。もう一度押すと両方が戻る | `GATE Parameters Swapped with Copy Buffer.` |
-| Default | サブメニューを閉じ、警告のダイアログで `Return to default GATE Setting?` と聞く。[OK] で画面の設定を工場出荷の値に戻す。エフェクトでは、選んだエフェクトのままその初期値に戻す | `GATE Parameters Initialized.` |
-| Gain Flat | サブメニューを閉じ、`Reset EQ Gains?` (GEQ では `Reset GEQ Gains?`) と聞く。[OK] で Gain を 0 dB にする。GEQ では表示中の側だけ | なし |
-| CH Copy | チャンネルの設定を写し取る | `CH 1 Parameters Copied.` |
+| Default | サブメニューを閉じ、警告のダイアログで `Return to default GATE Setting?` と聞く (エフェクトでは `EFFECT`、GEQ では `GEQ`)。[OK] で画面の設定を工場出荷の値に戻す。GEQ ではバンドを戻し、エフェクトでは、選んだエフェクトのままその初期値に戻す。[Cancel] では何も変わらない | `GATE Parameters Initialized.` (エフェクトでは `EFFECT`、GEQ では `GEQ`) |
+| Gain Flat | サブメニューを閉じ、警告のダイアログで `Reset EQ Gains?` (GEQ では `Reset GEQ Gains?`) と聞く。[OK] で Gain を 0 dB にする。EQ では 4 つのバンドの Gain だけで、周波数・Q・HPF は残る。GEQ では表示中の側だけで、リンクしていないもう片側は残る。SSMCS の EQ のページは、EQ と同じことを自分のバンドにするものとしている | なし |
+| CH Copy | チャンネルの設定を写し取る。[CH Paste] はコピーがあるまで暗く、コピーがあるとどのチャンネルでも点く (CH 1 から CH 2 と、MIX 1 から MIX 2 で確認) | `CH 1 Parameters Copied.` |
 | CH Paste | コピーをチャンネルに与える: COMP / EQ、GATE、COMP、EQ、SSMCS、位相、HPF、フェーダー、ON、PAN、送り、Rec Point、読むジャックの入力段 (A.Gain、Clip Safe、+48V、HI-Z)。名前・色・入力ソース・Insert FX・CUE は残る | `CH 2 Parameter Pasted.` (MIX バスでは `MIX 2 Parameters Pasted.`) |
 | CH Default | `Return to default CH 2 Setting?` と聞く。[OK] でチャンネルを工場出荷の値に戻す | `CH 2 Parameters Initialized.` |
-| CH Copy Incoming Sends | MIX バスの設定と、そのバスへのすべての送りを写し取る。その後、MIX バスの [CH Paste] は CH Paste の下に Incoming Sends と出し、両方を与える | `MIX 1 Parameters Copied.` |
-| SEND FROM の Copy / Paste | バスへのすべての送りを写し取り、表示中のバスに与える | `MIX 1 Parameters Copied.` / `MIX 2 Parameters Pasted.` |
+| CH Copy Incoming Sends | MIX バスの設定と、そのバスへのすべての送りを写し取る。その後、MIX バスの [CH Paste] は CH Paste の下に Incoming Sends と出し、両方を与える (MIX 1 から MIX 2 へ、EQ、GEQ Link、STEREO への送り、バスへのすべての送りの Level・ON・タップで確認)。名前・色・Insert FX・CUE・BUS Type・Pan Link は残るものとしている | `MIX 1 Parameters Copied.` |
+| SEND FROM の Copy / Paste | バスへのすべての送りを写し取り、その Level・ON・タップを表示中のバスに与える (MIX 1 から MIX 2 で確認) | `MIX 1 Parameters Copied.` / `MIX 2 Parameters Pasted.` |
 | All Pre / All Post | バスへのすべての送りを PRE / POST にする | `"All Pre" Completed.` |
 | All Nominal | バスへのすべての送りの Level を 0 dB にする | `"All Nominal" Completed.` |
 | Dup.Stereo | バスへのすべての送りの Level を、そのチャンネル自身のフェーダーの値にする。ON と pan は残る | `"Dup.Stereo" Completed.` |
 
-先に聞くのは Default、CH Default、Gain Flat だけ。メッセージは画面の下端から、画面のすべての上にせり上がり、
-約 1.8 秒とどまって下へ消える。淡いシートを、ダイアログの青い枠で囲み、ダイアログの印を付けた形 (図は無い)。
+先に聞くのは Default、CH Default、Gain Flat だけ。メッセージは画面の下端から、画面のすべての上に約 0.2 秒でせり上がり、
+約 1.8 秒とどまって下へ消える (場所・大きさ・時間を URX44V で確認)。淡いシートを、ダイアログの青い枠で囲み、ダイアログの印を付けた形 (図は無い)。
 CH Paste は Signal Type を変えず、STEREO の組の片方に貼ると、両方がコピーを受け取る。確認していないもの: URX22 と URX44。
 
 ## 画面に重なるシート
@@ -1384,7 +1389,8 @@ URX22 と URX44 も、チャンネル数の違いのほかは同じ法則で動�
   (ステレオのチャンネルでは DUCKER の後)。チャンネルの [ON] を切ると PRE の送りも止まる。
 - ステレオバスへの割り当て (SEND TO の STEREO のカードの [ON]) はステレオバスへの経路だけを切り、ほかの送りには効かない。
   ステレオバスへのレベルはチャンネルのフェーダーで、定位はチャンネルの PAN (BAL)。
-- FIXED の MIX バスへの送りは、送りのレベルと [PRE] に関わらずフェーダーの後を 0 dB で取り、チャンネルの PAN (BAL) で置く。Pan Link の MIX バスへの送りも
+- FIXED の MIX バスへの送りは、送りのレベルと [PRE] に関わらずフェーダーの後を 0 dB で取り、チャンネルの PAN (BAL) で置く。
+  ステレオのチャンネルでは、DUCKER の後を取る (URX44V で実機確認)。Pan Link の MIX バスへの送りも
   チャンネルの PAN で置く。
 - ステレオのチャンネルから FX バスへは、L と R をそれぞれ 3 dB 下げて足した 1 本が入り、BAL は効かない。
 - MIX の TO ST は、MIX のフェーダー・BAL・[ON]・INS FX を通った後の信号を 0 dB でステレオバスへ入れる。
@@ -1427,7 +1433,7 @@ URX22 と URX44 も、チャンネル数の違いのほかは同じ法則で動�
   `FX_RETURN_DB`)。FX2 は 176.4 / 192 kHz で入力も戻りも無音になる。
 - GATE・COMP・DUCKER・SSMCS のコンプ・M.B.Comp の検出器は、メーターの読みから決まった量だけ離れた大きさを
   聞く。量はブロックと、信号がトーンかノイズかで決まる (`DETECTOR_OFFSET`)。DUCKER のキーがステレオ (ステレオのチャンネルとバス) のときは
-  L と R を足した大きさから聞く。キーがチャンネルのときは、そのチャンネルの Rec Point で取る。SSMCS のコンプは、Side Chain が入のあいだは
+  L と R を足した大きさから聞く (MIX 2 をキーにして、URX44V で実機確認)。キーがチャンネルのときは、そのチャンネルの Rec Point で取る。SSMCS のコンプは、Side Chain が入のあいだは
   SSMCS の入口を Side Chain のベル (SC-Q・SC-Freq.・SC-Gain) に EQ と同じ形で通した大きさから、切のあいだは入口そのものから聞く。
 
 ### 各メーターが読む点
@@ -1621,7 +1627,8 @@ CONSOLE LOCK (p067-1) は、本体をロックするボタン (x113..366 / y62..
 太さ 500 の `CONSOLE LOCK` (インクの中心が y35)、15.5px の `Touch and Hold the Screen to Unlock the Console.`
 (y80)、12.5px の `A password is required if one is set.` (y116) を置き、CONSOLE LOCK と同じ錠を x218..261 /
 y144..201 に置く。触れると錠の周りに薄い丸が出る。1.2 秒押し続けると、丸が錠から画面いっぱいに広がり、錠が開き
-(掛け金が右へ開く)、その 0.9 秒後に HOME へ戻る。それより短いタッチではロックは外れず、Escape でも外れない。
+(掛け金が右へ開く)、その 0.9 秒後に HOME へ戻る。それより短いタッチではロックは外れず (URX44V で実機確認)、
+Escape でも外れない。
 Enter か Space を押し続けると、押し続けたタッチの代わりになる。丸の色は測っていない。ロックはどこにも残さない
 ので、読み込み直すとロックされていない状態で始まる。本体も電源を入れ直すとロックが外れた状態で始まる。
 
@@ -1630,7 +1637,8 @@ Enter か Space を押し続けると、押し続けたタッチの代わりに�
 キーボードを開き、入れた文字は 1 文字ずつ `*` で見え、8 文字まで入る (ユーザーガイド「Console Lock menu」)。
 [OK] で 2 つが同じならパスワードを設定し、両方空ならパスワードを消す。どちらも `Password Changed.` が 2 秒出て
 CONSOLE LOCK へ戻る。2 つが違うと `Entered Password do not match, please re-enter.` が 2 秒出て、シートが入れた
-ままの形で戻る。メッセージは情報の印を持ち、ボタンは無い。
+ままの形で戻る。メッセージは情報の印を持ち、ボタンは無い。シートの文字と配置、2 つが違うときの
+メッセージが出る 2 秒は実機に合わせた (URX44V で実機確認)。
 
 パスワードが設定されていると、解除は錠が開いたあとにパスワードを聞く。同じシートの `Type the password` で、
 `Password:` の欄が 1 つ。違うパスワードでは `Incorrect password entered.` が 2 秒出て、入れたままのシートが戻る。
@@ -1667,7 +1675,7 @@ x18..401 / y56..79 (p060-1・p062-1・p064-1・p066-1)、DELAY は `Delay Time` 
 
 OUTPUT PATCH の出力の見出しはボタンの上に `--text` の 13px、[Default] は x314..399 / y225..264 の
 86x40 のボタンで名前は 13px の太さ 600 (p060-1)。[Default] は確認のダイアログ ([Cancel] / [OK]) を出し、[OK] でそのタブの
-出力だけを出荷時の送り元に戻す (ユーザーガイド「Output Patch menu」の b)。[Cancel] は何も変えない。ダイアログは i の印に
+出力だけを出荷時の送り元に戻す (ユーザーガイド「Output Patch menu」の b。URX44V の USB のタブで実機確認)。[Cancel] は何も変えない。ダイアログは i の印に
 `Reset to Default?` で、どちらのタブでも同じ文面 (URX44V で実機確認)。Peripheral の USB Main は見出しを x63 / y94..106、注記を
 x66 / y165..177 に、どちらも `--peripheral-text` で置き、見出しは 13px の太さ 600 (p062-1)。HDMI は HDCP の
 見出しを x45 / y87..95 に置き、その下の x18..103 / y101..140 に 86x40 の [Enable] を置いて、消灯中は
@@ -1906,9 +1914,9 @@ P01〜P03 の番号は、一覧でもどちらの箱でも `--scene-preset` の�
 (URX44V で実機確認、MIX 1 で保存したシーンを FX 1 のまま呼び出して)。System ファームウェア V1.5 からは、シーンは
 出力パッチと STREAMING も持つ。STREAMING の DELAY のフレームレートだけは持たない (URX22 と URX44V で確認)。[CUE] は持たず、
 呼び出しても CUE は動かない (ガイドの、シーンに保存しない設定の一覧)。00 Initial Data は工場出荷のミキサーを
-戻し、出力パッチも工場出荷の値に戻す (URX44V で確認、USB SUB で)。MIX の GEQ Link は切で、System ファームウェア V1.5 で
+戻し、出力パッチも工場出荷の値に戻す (URX44V で確認、MIX 1 にした USB SUB が STEREO に戻った)。MIX の GEQ Link は切で、System ファームウェア V1.5 で
 工場出荷の状態に戻した本体と同じ (どちらも URX22 と URX44V で確認。P01〜P07 も切で持つ)。P01 も出力パッチと STREAMING を工場出荷の値に戻す
-(URX44V で確認、USB SUB と STREAMING の送り元で)。どのプリセットも、00 Initial Data に自分の設定を
+(URX44V で確認、どちらも MIX 1 にした USB SUB と STREAMING の送り元が STEREO に戻った)。どのプリセットも、00 Initial Data に自分の設定を
 重ねる (P01〜P03 は URX22 で、P04〜P07 は URX22 と URX44V で確認。確かめたのは、COMP/EQ Type が SSMCS でないチャンネルの SSMCS の値と、
 リンクしていないモノ CH の BALANCE を除く、シーンの全ての値)。
 主な設定は次のとおりで、プリセットが変える値の全体は
@@ -1964,8 +1972,9 @@ p080-1)、サイドレールはほかに何も置かない。タブはグリフ�
 ではメニューの [Recall Safe] は押せず、呼び出しは何も残さない。
 
 - Input は CH 1〜CH 4 を 1 行ずつ、ステレオ入力を組で 1 行、FX 1 と FX 2 を 1 行ずつ並べる。Output は MIX 1・
-  MIX 2・ST・STR を並べる。URX22 は自分のチャンネルを同じ形で並べる (CH 1・CH 2・CH 3/4〜CH 9/10)。URX22 と
-  URX44 では実機で確かめていない。行の名前の箱 (x11..68、高さ 36) は、変えられない名前の下にユーザーが付けた名前を置き、
+  MIX 2・ST・STR を並べる。`ST` と `STR` はこのとおりに書き、`FX 1` と `FX 2` は空白を入れる (URX44V で実機確認)。
+  URX22 は自分のチャンネルを同じ形で並べる (CH 1・CH 2・CH 3/4〜CH 9/10。行は URX22 で
+  実機確認、列は未確認)。URX44 の並びは実機で確かめていない。行の名前の箱 (x11..68、高さ 36) は、変えられない名前の下にユーザーが付けた名前を置き、
   アイコンの代わりにチャンネルの色の四角を敷く (URX44V で実機確認)。箱に収まらない名前は末尾を `…` で切る。Input タブの
   CH 1 を `WWWWWWWW` と名付けると `WWWW…` と出た (URX44V で実機確認)。箱は左の角が丸く、右の角が角ばる (p079-1)。
   箱をタップするとその行が選ばれ、選ばれた行の箱は白い枠で囲まれて四隅とも丸くなる。枠の付いた箱をもう一度タップしても枠は残り、
@@ -1975,7 +1984,8 @@ p080-1)、サイドレールはほかに何も置かない。タブはグリフ�
 - 設定ファイルは RECALL SAFE の設定を持ち、読み込むとそれも戻る (URX44V で実機確認)。シーンのメモリーは持たないので、
   呼び出しでは今の設定のまま残る。
 - Input の列は Safe・All・Name・Source・HA・Processing・Rec Point・To MIX・To FX・CH ON・CH Level・To ST/Pan、
-  Output の列は Safe・Incoming Sends・All・Name・Source・Processing・CH ON・CH Level・To ST/Bal。Safe・
+  Output の列は Safe・Incoming Sends・All・Name・Source・Processing・CH ON・CH Level・To ST/Bal
+  (URX44V で実機確認)。Safe・
   Incoming Sends・All は動かず、Name から右の列は下端のバーで横にスクロールし、Output は 4 列 (p079-1)、Input は
   5 列が見える。7 つの見出しは本体と同じ位置で改行する (`Process-` / `ing`、`Rec` / `Point`、`CH` / `Level`、
   `To` / `ST/Pan`) (URX44V で実機確認)。どの列も、スクロールしてもしなくても、マスは見出しのボタンの真下に並ぶ
@@ -1991,8 +2001,8 @@ p080-1)、サイドレールはほかに何も置かない。タブはグリフ�
 - Source は入力ソースの組で動く (CH 1 と CH 2、CH 3 と CH 4)。選ぶとその組の HA が開き、HA はチャンネルごとに
   動き、Source を切ると HA も切れる。ステレオ入力の Source は自分の行だけで動き、同じように自分の HA を開く。
   ステレオリンクしたモノの組の 2 行は 1 つとして選ばれ、CH 1 の行で押した [Safe]・CH ON・CH Level は CH 2 の行でも
-  入り、呼び出しでは組がそろって残る。リンクする前に選んだ CH 1 の行の [Safe] と選択は、リンクすると CH 2 の行にも
-  写る (URX44V で実機確認)。ほかの列も同じように一緒に動くものとしている。呼び出しでリンクしたときは、どちらの行も
+  入り、呼び出しでは組がそろって残る (URX44V で実機確認)。リンクする前に選んだ CH 1 の行の [Safe] と選択は、リンクすると CH 2 の行にも
+  写り、CH 2 の行だけにあった選択は消える (URX44V で実機確認)。ほかの列も、押すと 2 行が一緒に変わる (URX44V で実機確認)。リンクしたときに写るのも同じとしている。呼び出しでリンクしたときは、どちらの行も
   相手に写らない。そのためリンクした組の 2 行は食い違うことがあり、そのときどちらかの行でパラメーターを押すと、
   相手の行は押した行の選択をそのまま受け取る。[Safe] は写らない。CH 3 の行が Name、CH 4 の行が [Safe] だけのとき、
   CH 4 の行で CH Level を押すと、CH 3 の行は CH Level だけになった (URX44V で実機確認)。
@@ -2002,8 +2012,8 @@ p080-1)、サイドレールはほかに何も置かない。タブはグリフ�
   いるときだけ。MIX バスへの送りが残るのは、そのバスの [Safe] と [Incoming Sends] が両方入っているとき。
   [Safe] だけでは何も残らない (URX44V で実機確認)。残る HA は、チャンネルの位相 (ステレオ入力は L と R) と、
   そのチャンネルの入力ソースの D.Gain を残し、ほかの入力ソースの D.Gain は残さない。USB MAIN A のものを残しても、
-  USB MAIN B と USB SUB のものは戻った。モノの組の Signal Type と MIX バスの Pan Link は、その行がどのパラメーター
-  でも 1 つ残せば残る。パラメーターを選ばない [Safe] だけでは、どちらも残らない。組のリンクはチャンネルごとに
+  USB MAIN B と USB SUB のものは戻った (URX44V で実機確認)。モノの組の Signal Type と MIX バスの Pan Link は、その行がどのパラメーター
+  でも 1 つ残せば残る。パラメーターを選ばない [Safe] だけでは、どちらも残らない (URX44V で実機確認)。組のリンクはチャンネルごとに
   決まる。それぞれの行が自分のチャンネルの Signal Type を残し、呼び出しの後に組がリンクしているのは、2 つの
   チャンネルがどちらも STEREO になるときだけで、そうでなければ 2 つとも MONO x 2 になる (1 行だけ守ったリンクした組が
   外れた後、読みは 2 つとも MONO だった。URX44V で実機確認)。組をリンクして保存したシーンを、リンクしていない組に
@@ -2011,8 +2021,8 @@ p080-1)、サイドレールはほかに何も置かない。タブはグリフ�
   1 行だけでも、組はリンクしないまま残った (URX22 と URX44V で、どの行も 1 行だけで実機確認)。組をリンクせずに
   保存したシーンを、リンクした組に呼び出すと、2 行とも残したときだけリンクが残った (URX22 では 2 行とも残して
   リンクが残り、URX44V では 1 行目だけでも 2 行目だけでもリンクが外れた。実機確認)。残る HA は、
-  ユーザーガイドの表が HA に入れる +48V・A.Gain・Clip Safe と、表が挙げていない Hi-Z も残す。この 4 つを呼び出しで
-  残すかは確かめていない。
+  ユーザーガイドの表が HA に入れる +48V・A.Gain・Clip Safe と、表が挙げていない Hi-Z も残す
+  (URX44V で実機確認)。
 - Others は EFFECT・BUS TYPE・OTHERS の 3 本の帯 (x10..389、高さ 20) を置き、その下にボタンを 1 行 4 個まで並べる
   (86 x 40、間隔 12)。FX 1・FX 2・INS FX (Input)・INS FX (Output)、MIX1・MIX2、Output Patch (p080-1)。
   ボタンは切れていると行の名前の箱と同じ色に白い文字、入ると緑 (URX44V で実機確認)。点いたボタンは、行の

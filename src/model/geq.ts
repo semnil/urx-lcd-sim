@@ -3,8 +3,7 @@
 // a side away from 0 dB at once (user guide, "GEQ screen").
 //
 // Each side of a bus (L, R) holds its own [GEQ] switch, GEQ Limit and band gains;
-// the bus holds the EQ Type and the GEQ Link. What the unit does to them on its own
-// (confirmed on a URX44V):
+// the bus holds the EQ Type and the GEQ Link. What the unit does to them on its own:
 //   - switching the EQ Type either way turns the bus's EQ and both sides' [GEQ]
 //     on, flattens the curve the EQ 1-knob works from, puts the 4band PEQ and the
 //     EQ 1-knob's type and level back to their factory values and, on a MIX,
@@ -13,8 +12,8 @@
 //     and widening it again does not restore them;
 //   - while the GEQ Link is on, a band or a limit written on one side is written
 //     on the other too;
-//   - at 88.2 kHz the bus goes back to 4band PEQ with every band at 0 dB, and
-//     stays there back at 48 kHz.
+//   - over 48 kHz the bus goes back to 4band PEQ with every band at 0 dB, and
+//     stays there at a lower rate.
 
 import type { ParamPath } from "../device/path";
 import { biquadDb, peakingBiquad } from "./eq-response";

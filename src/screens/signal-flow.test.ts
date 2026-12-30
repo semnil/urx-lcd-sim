@@ -202,7 +202,7 @@ describe("the sends", () => {
   });
 
   it("place a stereo channel's and an FX channel's send into a FIXED bus by their own BAL, after their fader, whatever the send's", async () => {
-    // URX44V: CH 7/8 and FX1 into a FIXED MIX 1 and MIX 2 alike.
+    // CH 7/8 and FX1 go into a FIXED MIX 1 and MIX 2 alike.
     const closeTo = (lanes: number[], by = 0): unknown[] => lanes.map((v) => (v === SILENT ? SILENT : expect.closeTo(v + by, 6)));
     const stereo = await unit();
     await only(stereo, "ch_7_8");
@@ -242,8 +242,8 @@ describe("the sends", () => {
   });
 
   it("take a stereo channel's send into a FIXED bus after its DUCKER, whatever the send's tap", async () => {
-    // URX44V: CH 5/6, 7/8, 9/10 and 11/12 into a FIXED MIX fell by the DUCKER's range with the
-    // tap at PRE or at POST, as a POST send into a VARI MIX did.
+    // CH 5/6, 7/8, 9/10 and 11/12 into a FIXED MIX fall by the DUCKER's range with the tap at
+    // PRE or at POST, as a POST send into a VARI MIX does.
     const store = await unit();
     await only(store, "ch3", "ch_7_8");
     await store.set("ch.ch3.source", "USB MAIN A");
@@ -279,7 +279,7 @@ describe("the FX channels", () => {
     await store.set("ch.ch3.source", "USB MAIN A");
     await store.set("ch.ch3.send.fx1.level", 0);
     const into = mono(store, tapId("fx1", "input"));
-    // Each effect's own figures, left and right, as the unit's meters read them on pink noise.
+    // Each effect's own figures, left and right, on pink noise.
     for (const [effect, l, r] of [["Rev-X Hall", -3, -3], ["Rev-X Room", -5, -6], ["Ping Pong", 0, 0]] as const) {
       await store.set("ch.fx1.effect.type", effect);
       expect(read(store, tapId("fx1", "effect")), effect).toEqual([into + l, into + r].map((v) => expect.closeTo(v, 6)));
@@ -538,8 +538,7 @@ describe("a DUCKER keyed by a bus", () => {
     await store.set("ch.ch_7_8.ducker.source", "MIX 1");
     const [into = 0] = read(store, tapId("ch_7_8", "preDucker"));
     // -30 on each side sums to 6 dB more, heard 3 dB under that. A tone key takes the whole range from a dB
-    // over the threshold and none from a dB under it (URX44V: MIX 2 keyed by a centred -39 dB tone
-    // held the range to a threshold of -36 and let go at -35).
+    // over the threshold and none from a dB under it.
     const heard = -30 + 20 * Math.log10(2) - 3;
     await store.set("ch.ch_7_8.ducker.threshold", heard - 2);
     expect(read(store, tapId("ch_7_8", "post"))[0], "2 dB over").toBeCloseTo(into - 24, 6);
@@ -566,8 +565,8 @@ describe("an insert's compander and M.B.Comp", () => {
     await store.set("source.usb-main-a.digitalGain", -14 + db - now);
   }
 
-  // The unit's own readings at the effect's defaults, in → out, and how close the curve comes to them: within
-  // what the curve's fit to the unit's sweeps left, 1.1 dB on the tone and 4.3 dB on pink noise for Compander-S.
+  // What the unit puts out at the effect's defaults, in → out, and how close the curve comes to it: within
+  // what the curve's fit leaves, 1.1 dB on the tone and 4.3 dB on pink noise for Compander-S.
   const measured: [string, boolean, number, number, number][] = [
     ["Compander-S", true, -20, -14, 1.5],
     ["Compander-S", true, -44, -43, 1.5],
@@ -629,7 +628,7 @@ describe("an insert's compander and M.B.Comp", () => {
   }
 
   it.each(["Compander-S", "Compander-H"])("lifts the flat of %s's curve no more than 18 dB, as the unit does", async (effect) => {
-    // Threshold, ratio, and the lift the unit read on the flat at -70 dB: the threshold under the ratio, up to 18 dB.
+    // Threshold, ratio, and the lift of the flat at -70 dB: the threshold under the ratio, up to 18 dB.
     for (const [threshold, ratio, lift] of [[-30, 2, 15], [-38, 2, 18], [-54, 2, 18], [-54, 20, 18]] as const) {
       const { gain, reduction } = await companderAt(effect, threshold, ratio, 90, -70);
       expect(gain, `T ${threshold} / R ${ratio}`).toBeCloseTo(lift, 6);
@@ -638,7 +637,7 @@ describe("an insert's compander and M.B.Comp", () => {
   });
 
   it.each([
-    // Effect, threshold, ratio, width, and the reduction the unit stopped at: (threshold - width + 62) x (expansion - 1).
+    // Effect, threshold, ratio, width, and the reduction the unit stops at: (threshold - width + 62) x (expansion - 1).
     ["Compander-S", -20, 2, 20, 11],
     ["Compander-H", -54, 2, 4, 16],
   ] as const)("takes off no more under %s's band than its expansion makes of -62 dB, as the unit does", async (effect, threshold, ratio, width, stop) => {

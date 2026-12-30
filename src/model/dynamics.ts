@@ -191,7 +191,7 @@ function along(curve: readonly (readonly [number, number])[], x: number): number
   return ay + ((x - ax) * (by - ay)) / (bx - ax);
 }
 
-/** What a noise-like key takes off at a range of `depth` dB: between the two ranges measured either side of it, a range under the smallest scaled from it. */
+/** What a noise-like key takes off at a range of `depth` dB: between the table's two ranges either side of it, a range under the smallest scaled from it. */
 function noiseReductionDb(over: number, depth: number): number {
   const ranges = DUCKER_NOISE_DB;
   const at = (k: number): number => along(ranges[k]?.[1] ?? [], over);

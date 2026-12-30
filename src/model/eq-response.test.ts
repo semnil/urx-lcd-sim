@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { bandResponse, eqResponse, shelfDesignFreq } from "./eq-response";
 
-// The unit's responses, each read as the difference of two meters that step in
-// whole dB: the model is held to within 1.5 dB of each reading.
+// The unit's responses, each the difference of two meters that step in whole
+// dB: the model is held to within 1.5 dB of each.
 const band = (shape: string, freq: number, gain: number, q = 0.71) => bandResponse({ on: true, shape, freq, q, gain });
 const within = (f: (hz: number) => number, readings: [number, number][]): [number, number][] =>
   readings.filter(([hz, db]) => Math.abs(f(hz) - db) > 1.5).map(([hz]) => [hz, Math.round(f(hz) * 10) / 10]);
@@ -32,7 +32,7 @@ describe("the EQ's response", () => {
     // Short of 6 dB the point 3 dB short of the plateau would lie inside the
     // frequency; the shelf stays designed at it and stands at half its gain there.
     expect(within(band("H.Shelf", 1000, 4), [[1000, 2], [2000, 3], [4000, 4]])).toEqual([]);
-    // Read at 1 kHz to a tenth of a dB: each is held to within 0.75 dB.
+    // The responses at 1 kHz, to a tenth of a dB: the model is held to within 0.75 dB of each.
     for (const [shape, gain, db] of [["H.Shelf", 4, 2.4], ["H.Shelf", 5, 3.1], ["H.Shelf", -4, -2.5], ["L.Shelf", 4, 2.4]] as const) {
       expect(Math.abs(band(shape, 1000, gain)(1000) - db), `${shape} ${gain} dB`).toBeLessThanOrEqual(0.75);
     }

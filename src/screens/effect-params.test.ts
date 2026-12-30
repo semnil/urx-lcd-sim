@@ -381,13 +381,13 @@ describe("the screen an effect is set on", () => {
   };
 
   it("sets the effect on the screen it was taken on, with nothing to touch first", async () => {
-    // URX44V: every effect's screen comes up ready to turn, so the
-    // screen an effect is taken on is the screen that sets it.
+    // Every effect's screen comes up ready to turn, so the screen an effect
+    // is taken on is the screen that sets it.
     const shell = await mount([{ id: "channel-view", strip: "ch1" }, { id: "ch.insfx", strip: "ch1" }]);
     await click(shell, ".insfx-effect");
     await pick(shell, "Clean");
     expect(shell.ctx.nav.current.id, "and it opens no screen under itself").toBe("ch.insfx");
-    // The unit's own order (URX44V).
+    // The unit's own order.
     expect(captions(shell)).toEqual([
       "Volume", "Distortion", "Blend", "Output", "Treble", "Middle", "Bass", "Presence",
     ]);
@@ -477,7 +477,7 @@ describe("the screen an effect is set on", () => {
 
   it("opens the note values in a place of their own five across, drawn as notes, rather than on a sheet", async () => {
     // Three rows of five from `---` at the top left, the notes drawn and `---` in
-    // words, to the left of the Note's box (URX44V).
+    // words, to the left of the Note's box.
     const delay = await mount([{ id: "channel-view", strip: "fx2" }, { id: "ch.effect", strip: "fx2" }]);
     await click(delay, ".efx-page-next");
     const note = [...delay.root.querySelectorAll<HTMLElement>(".efx-cell")].find(
@@ -503,8 +503,8 @@ describe("the screen an effect is set on", () => {
   });
 
   it("sets CLEAN's Cho / Off / Vib out as three buttons across two panels, with no caption, as the unit does", async () => {
-    // Second page, upper row, the first two panels (URX44V). The
-    // row is reached by the control's own name.
+    // Second page, upper row, the first two panels. The row is reached by the
+    // control's own name.
     const shell = await openParams("ch1", "Clean");
     await click(shell, ".efx-page-next");
     expect(captions(shell)).toEqual(["", "", "SP Type", "Speed", "Depth", "Gate Level", "Mic Position"]);
@@ -528,7 +528,7 @@ describe("the screen an effect is set on", () => {
       "both lists run the division's width",
     ).toEqual(["SP Type", "Mic Position"]);
     // The row of buttons, Gate and the two lists stand on the glass with no panel; Gate names its own
-    // button, the dark button the row of buttons uses (URX44V).
+    // button, the dark button the row of buttons uses.
     expect(shell.root.querySelectorAll(".efx-cell.is-bare").length).toBe(4);
     const gateButton = shell.root.querySelector<HTMLElement>(".efx-cell.is-bare:not(.has-buttons) .efx-button");
     expect([gateButton?.textContent, gateButton?.getAttribute("aria-pressed")]).toEqual(["Gate", "false"]);
@@ -538,10 +538,10 @@ describe("the screen an effect is set on", () => {
   });
 
   it("lays Crunch, Lead and Drive out as the unit does, their type a name turned by a knob", async () => {
-    // URX44V. The first page: the type, Gain, Master where the amp has
-    // one and Output along the upper row, Treble / Middle / Bass / Presence along the
-    // lower. The second: Gate, Gate Level, SP Type and Mic Position where Clean
-    // stands them.
+    // The first page: the type, Gain, Master where the amp has one and Output
+    // along the upper row, Treble / Middle / Bass / Presence along the lower.
+    // The second: Gate, Gate Level, SP Type and Mic Position where Clean stands
+    // them.
     const upper: Record<string, string[]> = {
       Crunch: ["Type", "Gain", "", "Output"],
       Lead: ["Type", "Gain", "Master", "Output"],
@@ -592,8 +592,8 @@ describe("the screen an effect is set on", () => {
   });
 
   it("gives the multi-band compressor the whole INS FX screen, as it gives a compander", async () => {
-    // URX44V: opening INS FX on a bus running M.B.Comp lands on the
-    // effect's own first page, not on an area that opens it.
+    // Opening INS FX on a bus running M.B.Comp lands on the effect's own first
+    // page, not on an area that opens it.
     const shell = await mount([{ id: "channel-view", strip: "bus.stereo" }, { id: "ch.insfx", strip: "bus.stereo" }]);
     await click(shell, ".insfx-effect");
     await pick(shell, "M.B.Comp");
@@ -604,7 +604,7 @@ describe("the screen an effect is set on", () => {
   });
 
   it("gives Pitch Fix the whole INS FX screen too, and leaves a guitar amp its area", async () => {
-    // URX44V: INS FX opens on Pitch Fix's own first page.
+    // INS FX opens on Pitch Fix's own first page.
     const shell = await mount([{ id: "channel-view", strip: "ch1" }, { id: "ch.insfx", strip: "ch1" }]);
     await click(shell, ".insfx-effect");
     await pick(shell, "Pitch Fix");
@@ -617,10 +617,10 @@ describe("the screen an effect is set on", () => {
   });
 
   it("steps the multi-band compressor through its bands and one page each, as the unit lays them out", async () => {
-    // URX44V. The first page carries the bands themselves: each drawn
-    // from one crossover to the next, as high as its gain, with a grip on every
-    // band's gain and on both crossovers, and Out Gain beside them. Then a page a
-    // band, each with that band's curve, its Bypass and the two times under it.
+    // The first page carries the bands themselves: each drawn from one crossover
+    // to the next, as high as its gain, with a grip on every band's gain and on
+    // both crossovers, and Out Gain beside them. Then a page a band, each with
+    // that band's curve, its Bypass and the two times under it.
     const shell = await openParams("bus.stereo", "M.B.Comp");
     const grips = (): string[] => [...shell.root.querySelectorAll(".dyn-handle text")].map((n) => n.textContent ?? "");
     const named = (): string => shell.root.querySelector(".mbc-band-name")?.textContent ?? "";
@@ -771,7 +771,7 @@ describe("the screen an effect is set on", () => {
   });
 
   it("reads every value in the knob division under its own panel, on every page of every effect", async () => {
-    // The readout bar keeps each value under the panel it reads (URX44V):
+    // The readout bar keeps each value under the panel it reads:
     // a row at a time, the lower row first, and a row with nothing to turn takes
     // no page of the knobs.
     const effects: (readonly [string, string])[] = [
@@ -819,8 +819,8 @@ describe("the screen an effect is set on", () => {
   });
 
   it("lays Pitch Fix out over the unit's three pages, its switch in the corner of each", async () => {
-    // URX44V. Page one is the pitch itself under a strip naming it,
-    // page two the scale on a keyboard, page three the note limits and Mix.
+    // Page one is the pitch itself under a strip naming it, page two the scale
+    // on a keyboard, page three the note limits and Mix.
     const shell = await openParams("ch1", "Pitch Fix");
     const band = (): string => shell.root.querySelector(".efx-band")?.textContent ?? "";
     const corner = (): string => shell.root.querySelector(".pitch-corner")?.textContent ?? "";
@@ -867,9 +867,9 @@ describe("the screen an effect is set on", () => {
   });
 
   it("lights the notes of the scale on Pitch Fix's keyboard, and turns one over on a touch", async () => {
-    // URX44V: every note carries a circle, lit where the correction
-    // takes it. Choosing a scale fills them in; touching one turns it over and
-    // takes the Scale to Custom, which the unit never leaves on its own.
+    // Every note carries a circle, lit where the correction takes it. Choosing
+    // a scale fills them in; touching one turns it over and takes the Scale to
+    // Custom, which the unit never leaves on its own.
     const shell = await openParams("ch1", "Pitch Fix");
     await click(shell, ".efx-page-next");
     const keys = (): HTMLElement[] =>
@@ -914,7 +914,7 @@ describe("the screen an effect is set on", () => {
     expect(lit(), "the note comes back without the Scale following").toEqual(["D", "E", "G", "A", "B", "C#", "F#"]);
     expect(shell.ctx.store.str("ch.ch1.insFx.scale", "")).toBe("Custom");
 
-    // A key chosen while the Scale reads Custom moves nothing either (URX44V).
+    // A key chosen while the Scale reads Custom moves nothing either.
     await choose("Key", "F");
     expect(lit()).toEqual(["D", "E", "G", "A", "B", "C#", "F#"]);
 
@@ -952,7 +952,7 @@ describe("the screen an effect is set on", () => {
   });
 
   it("follows MIDI Control with Pitch Fix's keyboard and the scales its list offers, as the unit does", async () => {
-    // URX44V: Off offers every scale, Setting all but Chromatic, Real Time Custom and Single.
+    // Off offers every scale, Setting all but Chromatic, Real Time Custom and Single.
     // Real Time empties the keyboard and turns any scale but Single to Custom; Setting from Off empties a
     // Custom or Chromatic keyboard onto Custom and leaves a named scale; leaving Real Time fills a named
     // scale in again, at the key chosen under it.
@@ -1105,8 +1105,7 @@ describe("the screen an effect is set on", () => {
   });
 
   // The unit, switching M.B.Comp's 1-knob on from off, puts each band's Attack and [Bypass], the Release, the two
-  // Xovers and Out Gain back to the type's own values and the Level at 0 (URX44V); switched off, it moves nothing
-  // else.
+  // Xovers and Out Gain back to the type's own values and the Level at 0; switched off, it moves nothing else.
   it("switched on from off, puts back the rows the unit resets and the Level at 0, the Level after the switch", async () => {
     const shell = await openParams("bus.stereo", "M.B.Comp");
     const s = shell.ctx.store;
@@ -1180,7 +1179,7 @@ describe("the screen an effect is set on", () => {
   it("leaves CLEAN's Speed and Depth turnable whichever of Cho / OFF / Vib is taken, as the unit does", async () => {
     // Effect Reference Guide, "CLEAN Only": Speed / Depth set the vibrato and are
     // not available with Cho. On the unit that is what they do to the sound: the
-    // two rows look and turn the same under all three (URX44V).
+    // two rows look and turn the same under all three.
     const shell = await openParams("ch1", "Clean");
     await click(shell, ".efx-page-next");
     const speedDepth = (): (Element | null)[] =>
@@ -1207,7 +1206,7 @@ describe("rows the unit leaves to the operator", () => {
   };
 
   it("leaves Clean's Speed and Depth turning whichever of Cho, Off and Vib is picked", async () => {
-    // URX44V: the rows look and turn the same on Cho, Off and Vib; "Not available when Cho is On" is about the sound.
+    // The rows look and turn the same on Cho, Off and Vib; "Not available when Cho is On" is about the sound.
     const shell = await mount([{ id: "channel-view", strip: "ch1" }, { id: "ch.insfx", strip: "ch1" }]);
     await click(shell, ".insfx-effect");
     await pick(shell, "Clean");
@@ -1223,7 +1222,7 @@ describe("rows the unit leaves to the operator", () => {
   });
 
   it("leaves a delay's time turning while Sync is on, and Sync on after it", async () => {
-    // URX44V: the Delay row keeps its face and turns under Sync.
+    // The Delay row keeps its face and turns under Sync.
     const shell = await mount([{ id: "channel-view", strip: "fx2" }, { id: "ch.effect", strip: "fx2" }]);
     expect(shell.ctx.store.str("ch.fx2.effect.type", ""), "FX 2 ships on Mono Delay").toBe("Mono Delay");
     await shell.ctx.store.set("ch.fx2.effect.sync", true);
@@ -1327,7 +1326,7 @@ describe("a compander", () => {
   });
 
   it("draws the whole curve under the crossing where the threshold and the ratio would lift its flat past 18 dB", async () => {
-    // URX44V: at -54 dB and 20:1 the line right of the crossing stands under it. The flat
+    // At -54 dB and 20:1 the line right of the crossing stands under it. The flat
     // would lift 54 x (1 - 1/20) = 51.3 dB; it lifts 18, so the whole curve stands 33.3 dB lower.
     const shell = await openParams("ch2", "Compander-S");
     await shell.ctx.store.set("ch.ch2.insFx.threshold", -54);
@@ -1353,7 +1352,7 @@ describe("a compander", () => {
   });
 
   it("pulls what falls below the band down harder on Compander-H than on Compander-S", async () => {
-    // Measured through the unit: H at 5:1 against S's 1.5:1.
+    // H falls at 5:1 against S's 1.5:1.
     const h = curve(await openParams("ch1", "Compander-H"));
     const s = curve(await openParams("ch2", "Compander-S"));
     const slope = (at: (db: number) => number, foot: number): number => (at(foot) - at(foot - 10)) / 10;
@@ -1747,7 +1746,7 @@ describe("an FX channel", () => {
     // Effect Reference Guide, "Delay Section": with tempo sync on the delay time
     // follows the Note and BPM settings. A quarter note at 120 BPM is 500 ms. On
     // the unit the time stays turnable under Sync and turning it leaves Sync on, and
-    // Sync changes nothing about the Note's box or what it offers (URX44V).
+    // Sync changes nothing about the Note's box or what it offers.
     for (const [strip, effect] of [["fx2", "Mono Delay"], ["fx1", "Ping Pong"]] as const) {
       const shell = await mount([{ id: "channel-view", strip }, { id: "ch.effect", strip }]);
       await click(shell, ".insfx-effect");
@@ -1879,7 +1878,7 @@ describe("an FX channel", () => {
   });
 
   it("lays Rev.R3 out over two pages, in the panels the unit puts each control in", async () => {
-    // URX44V, read on Rev.R3 Hall; the three Rev.R3 faces are built the same.
+    // The three Rev.R3 faces are built the same.
     const shell = await mount([{ id: "channel-view", strip: "fx2" }, { id: "ch.effect", strip: "fx2" }]);
     await click(shell, ".insfx-effect");
     await pick(shell, "Rev.R3 Hall");
@@ -1904,10 +1903,10 @@ describe("an FX channel", () => {
   });
 
   it("lays Mono Delay out over two pages, in the panels the unit puts each control in", async () => {
-    // URX44V. Page one: HPF and LPF at the left of the upper row, Delay,
-    // FB.Gain and Hi.Ratio at the left of the lower. Page two: Sync on its own
-    // button, LPF again and BPM at the right of the upper row, and the Note list at
-    // the right of the lower row, both on the glass.
+    // Page one: HPF and LPF at the left of the upper row, Delay, FB.Gain and
+    // Hi.Ratio at the left of the lower. Page two: Sync on its own button and BPM
+    // at the right of the upper row, and the Note list at the right of the lower
+    // row, both on the glass.
     const shell = await mount([{ id: "channel-view", strip: "fx2" }, { id: "ch.effect", strip: "fx2" }]);
     const placed = (): [string, string, string][] =>
       [...shell.root.querySelectorAll<HTMLElement>(".efx-cell")].map((c) => [

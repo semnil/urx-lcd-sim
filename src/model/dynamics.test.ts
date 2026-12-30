@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { duckerReductionDb, grBarShare, levelBarShare } from "./dynamics";
 
-// Bars on the unit, read by eye in mm against each bar's length at the reductions
-// or levels the unit reported: [what the bar showed in dB, mm lit]. The scale is
-// held to within 0.9 mm of each reading.
+// The unit's bars: each bar's length in mm, and how much of it is lit at a
+// reduction or a level: [dB, mm lit]. The lengths are taken by eye, so the scale
+// is held to within 0.9 mm of each.
 const TOLERANCE_MM = 0.9;
 const REDUCTION_BARS: Record<string, { mm: number; readings: [number, number][] }> = {
   GATE: { mm: 21, readings: [[6, 3], [12, 7], [24, 13], [36, 16.5], [48, 19], [48, 18.8], [61, 21], [73, 21]] },
@@ -36,7 +36,7 @@ function off(bars: typeof REDUCTION_BARS, share: (db: number) => number): [strin
 }
 
 describe("the reduction bars' scale", () => {
-  it("reaches as far as each of the unit's reduction bars at each reduction read off it", () => {
+  it("reaches as far as each of the unit's reduction bars at each reduction listed for it", () => {
     expect(off(REDUCTION_BARS, grBarShare)).toEqual([]);
   });
 
@@ -63,7 +63,7 @@ describe("the reduction bars' scale", () => {
 });
 
 describe("the level meters' scale", () => {
-  it("reaches as far as each of the unit's level meters at each level read off it", () => {
+  it("reaches as far as each of the unit's level meters at each level listed for it", () => {
     expect(off(LEVEL_BARS, levelBarShare)).toEqual([]);
   });
 
@@ -84,9 +84,8 @@ describe("the level meters' scale", () => {
 });
 
 describe("what a ducker takes off", () => {
-  // URX44V: CH 7/8's DUCKER keyed by CH3 at about -20 dB, its threshold stepped 2 dB at a time at
-  // ranges of -6, -12, -24, -48 and -70. The detector hears a tone 1 dB over the meter and pink noise around
-  // 1 kHz 2 dB under it, so each threshold is a distance of the key over it.
+  // The key stands at about -20 dB on the meter. The detector hears a tone 1 dB over the meter and pink noise
+  // around 1 kHz 2 dB under it, so each threshold is a distance of the key over it.
   it("takes the whole range for a tone a dB over the threshold and none a dB under it, at every range", () => {
     for (const range of [-6, -12, -24, -48, -70]) {
       expect(duckerReductionDb(-19, -20, range, true), `${range}: threshold -20`).toBe(-range);
@@ -94,7 +93,7 @@ describe("what a ducker takes off", () => {
     }
   });
 
-  it("takes off a noise-like key what each range read, the deeper ranges further over the threshold", () => {
+  it("takes off a noise-like key what each range's table gives, the deeper ranges further over the threshold", () => {
     const read: [number, number, [number, number][]][] = [
       [-6, -21, [[-24, 6], [-22, 4], [-20, 1], [-18, 1], [-16, 0]]],
       [-12, -22, [[-26, 12], [-24, 11], [-22, 7], [-20, 2], [-18, 0]]],
@@ -107,10 +106,10 @@ describe("what a ducker takes off", () => {
     }
   });
 
-  it("takes a range between two it read from both, and never more than the range", () => {
+  it("takes a range between two of the tables from both, and never more than the range", () => {
     const between = duckerReductionDb(-22, -24, -36);
     expect(between).toBeCloseTo((duckerReductionDb(-22, -24, -24) + duckerReductionDb(-22, -24, -48)) / 2, 9);
     expect(duckerReductionDb(-10, -40, -36)).toBe(36);
-    expect(duckerReductionDb(-10, -40, -3), "under the smallest range read, its share").toBe(3);
+    expect(duckerReductionDb(-10, -40, -3), "under the smallest range, its share").toBe(3);
   });
 });

@@ -21,7 +21,7 @@ describe("value formatting", () => {
   });
 
   it("prints a level on the whole-decibel grid in whole dB, cutting any tenths toward zero", () => {
-    // The unit's GATE, COMP and DUCKER readings of values written in tenths.
+    // GATE, COMP and DUCKER values written in tenths.
     expect([-45.5, -23.5, -18.5, -40.5, -24.5, -45].map(formatWholeDb)).toEqual(["-45", "-23", "-18", "-40", "-24", "-45"]);
   });
 

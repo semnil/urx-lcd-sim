@@ -166,10 +166,10 @@ export const SUBMENU_GLYPHS = {
 } satisfies Record<string, ShareMap>;
 
 /**
- * Gain Flat's mark, which no figure draws: as the unit shows it, All Nominal's ring
- * and two of its faders, the caps level, set in the middle of the box.
+ * Gain Flat's mark, which no figure draws: All Nominal's ring and two of its
+ * faders, the caps level, set in the middle of the box.
  */
 export const GAIN_FLAT: ShareMap = SUBMENU_GLYPHS.allNominal.map((row) => [0, 0, 0, ...row.slice(0, 19), 0, 0]);
 
-/** A mark a submenu button carries: one p039-1 draws, or one read off the unit. */
+/** A mark a submenu button carries: one p039-1 draws, or one it does not. */
 export type SubmenuGlyph = keyof typeof SUBMENU_GLYPHS | "gainFlat" | "compare" | "page";

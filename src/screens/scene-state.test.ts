@@ -222,7 +222,7 @@ describe("storing and recalling a scene", () => {
   });
 
   it("brings the factory's output patch back from scene 00", async () => {
-    // On a URX44V: USB SUB set to MIX 1 came back on STEREO when 00 Initial Data was recalled.
+    // USB SUB set to MIX 1 comes back on STEREO when 00 Initial Data is recalled.
     const shell = await mount();
     const s = shell.ctx.store;
     await s.set("setup.outputPatch.usbSub", "MIX 1");
@@ -231,8 +231,8 @@ describe("storing and recalling a scene", () => {
   });
 
   it("brings the factory's output patch and streaming bus back from P01", async () => {
-    // On a URX44V: USB SUB and the streaming bus's source, both set to MIX 1,
-    // came back on STEREO when P01 was recalled.
+    // USB SUB and the streaming bus's source, both set to MIX 1, come back on
+    // STEREO when P01 is recalled.
     const shell = await mount();
     const s = shell.ctx.store;
     await s.set("setup.outputPatch.usbSub", "MIX 1");
@@ -579,7 +579,7 @@ describe("storing and recalling a scene", () => {
   });
 
   it("leaves HOME's [Sends] where it stands on a recall", async () => {
-    // As on the unit: a scene stored on MIX 1 and recalled over FX 1 leaves FX 1 (URX44V).
+    // A scene stored on MIX 1 and recalled over FX 1 leaves FX 1.
     const shell = await mount();
     const s = shell.ctx.store;
     await s.set("ui.sendsTarget", "MIX1");

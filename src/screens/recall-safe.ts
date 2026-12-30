@@ -11,9 +11,8 @@
 // row also carries [Incoming Sends], the sends every channel makes into that bus.
 // A recall keeps a channel's parameter only where the row's [Safe] is on and that
 // parameter is selected: [Safe] alone keeps nothing, and a parameter selected on a
-// row whose [Safe] is off keeps nothing either (confirmed on a URX44V). A selected
-// button reads cyan on a row whose [Safe] is on, the selection in force, and teal
-// on the others.
+// row whose [Safe] is off keeps nothing either. A selected button reads cyan on a
+// row whose [Safe] is on, the selection in force, and teal on the others.
 
 import type { AppContext } from "../app/context";
 import type { ParamPath } from "../device/path";
@@ -47,7 +46,7 @@ interface Column {
 
 const col = (key: SafeKey, label: string): Column => ({ key, label, name: label.replaceAll("-\n", "").replaceAll("\n", " ") });
 
-/** The Input tab's parameter columns, in the unit's order (confirmed on a URX44V). */
+/** The Input tab's parameter columns, in the unit's order. */
 const INPUT_COLUMNS: readonly Column[] = [
   col("name", "Name"),
   col("source", "Source"),
@@ -61,7 +60,7 @@ const INPUT_COLUMNS: readonly Column[] = [
   col("toSt", "To\nST/Pan"),
 ];
 
-/** The Output tab's parameter columns, in the unit's order (confirmed on a URX44V). */
+/** The Output tab's parameter columns, in the unit's order. */
 const OUTPUT_COLUMNS: readonly Column[] = [
   col("name", "Name"),
   col("source", "Source"),
@@ -89,7 +88,7 @@ export const incomingPath = (strip: Strip): ParamPath => `safe.${strip.id}.incom
  * Whether a row has a button in the column at all, rather than a black cell. An
  * FX channel has no Source, HA, Processing, Rec Point or To FX; the stereo bus
  * and the MIX buses no Source; the streaming bus only Name, Source and
- * Processing (confirmed on a URX44V). Incoming Sends is a MIX bus's alone.
+ * Processing. Incoming Sends is a MIX bus's alone.
  */
 function offers(strip: Strip, key: SafeKey | "incoming"): boolean {
   switch (strip.kind) {
@@ -137,8 +136,7 @@ function sourceOwners(ctx: AppContext, strip: Strip): Strip[] {
 
 /**
  * The rows a press on one goes to: the row, and its partner while the two run as
- * a stereo pair, whose rows select as one (confirmed on a URX44V for [Safe], CH ON
- * and CH Level).
+ * a stereo pair, whose rows select as one.
  */
 function linkedRows(ctx: AppContext, strip: Strip): Strip[] {
   const partner = linkPartner(ctx, strip);
@@ -193,10 +191,8 @@ function pressCarry(ctx: AppContext, strip: Strip, key: SafeKey): { partner: Str
 
 /**
  * A press on one of the row's parameters. On a stereo pair the other row takes
- * the pressed row's whole selection, [Safe] apart: with CH 3's row on Name and
- * CH 4's on [Safe] alone, CH Level pressed on CH 4's row left CH 3's on CH Level
- * alone, its [Safe] still off (confirmed on a URX44V, on a pair a recall had
- * linked, which carries neither row onto the other).
+ * the pressed row's whole selection, [Safe] apart. A recall that links a pair
+ * carries neither row onto the other.
  */
 function pressCell(ctx: AppContext, strip: Strip, key: SafeKey): void {
   const on = !isSelected(ctx, strip, key);
@@ -375,7 +371,7 @@ function columnBar(ctx: AppContext, tab: "Input" | "Output", total: number, trac
   return bar;
 }
 
-/** A row's fixed name: ST and STR for the stereo and streaming buses, and FX 1 and FX 2 spaced (confirmed on a URX44V). */
+/** A row's fixed name: ST and STR for the stereo and streaming buses, and FX 1 and FX 2 spaced. */
 function rowId(strip: Strip): string {
   if (strip.kind === "stereo") return "ST";
   if (strip.kind === "streaming") return "STR";
@@ -680,11 +676,11 @@ const under = (rest: string, ...heads: string[]): boolean => heads.some((h) => r
 export function columnOf(strip: Strip, rest: string): SafeKey | "insFx" | "effect" | "busType" | "row" | undefined {
   if (under(rest, "name", "color")) return "name";
   if (under(rest, "source")) return "source";
-  // HA keeps the polarity and the D.Gain (confirmed on a URX44V). +48V, A.Gain and Clip Safe are the
-  // guide's table's, and Hi-Z, which the table does not name, is taken to go with them.
+  // HA keeps the polarity and the D.Gain. +48V, A.Gain and Clip Safe are the guide's table's, and
+  // Hi-Z, which the table does not name, goes with them.
   if (under(rest, "gain", "phantom", "hiZ", "clipSafe", "phase")) return "ha";
   // A mono pair's Signal Type and a MIX bus's Pan Link stay with any parameter the
-  // row keeps, whichever it is (confirmed on a URX44V).
+  // row keeps, whichever it is.
   if ((strip.kind === "monoIn" && under(rest, "signalType")) || (strip.kind === "mix" && under(rest, "panLink"))) return "row";
   if (under(rest, "hpf", "gate", "comp", "eq", "eqType", "geq", "ssmcs", "ducker", "compEqOrder", "delay")) return "processing";
   if (under(rest, "recPoint")) return "recPoint";
@@ -709,13 +705,10 @@ function keeps(ctx: AppContext, strip: Strip, key: SafeKey): boolean {
  * parameters selected. A mono pair's link is decided channel by channel: each
  * row keeps its own channel's Signal Type, and the pair comes out of a recall
  * linked only where both channels would come out STEREO, and with both channels
- * MONO x 2 otherwise (a linked pair that came apart with one row kept read MONO
- * on both channels, confirmed on a URX44V). Where the scene's link differs from
- * the pair's, an unlinked pair stays unlinked when either row keeps it
- * (confirmed on a URX22 and a URX44V, with each row alone), and a linked pair
- * stays linked only when both rows keep it (confirmed on a URX22 with both rows,
- * and on a URX44V, where the first row alone and the second alone each let it
- * come apart). Where they agree, the pair stays as it is whatever the rows keep.
+ * MONO x 2 otherwise. Where the scene's link differs from the pair's, an unlinked
+ * pair stays unlinked when either row keeps it, and a linked pair stays linked
+ * only when both rows keep it. Where they agree, the pair stays as it is whatever
+ * the rows keep.
  */
 function keepsRow(ctx: AppContext, strip: Strip): boolean {
   const tab = strip.side === "input" ? "Input" : "Output";

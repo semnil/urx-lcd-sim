@@ -1,7 +1,7 @@
 // The unit's own figures the synthetic signal is laid out by: what each input
 // source puts out, what the processing that changes a level does to it, and how
-// far under the meters' reading each detector hears. All of them are a URX44V's
-// (System 1.3.1.0), read off its meters, and the URX22 and URX44 take the same.
+// far under the meters' reading each detector hears. The URX22, URX44 and URX44V
+// take the same.
 
 /** A reading of a lane off a meter, as a detector hears it: how many dB it hears a steady tone and a noise-like signal off it. */
 export interface DetectorOffset {

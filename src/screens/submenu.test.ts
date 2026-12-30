@@ -1,5 +1,5 @@
 // Which screens carry the submenu, what stands where in it, and what lights its
-// [Paste] buttons: the readings on a URX44V that `submenu.ts` carries.
+// [Paste] buttons.
 
 import { describe, expect, it, vi } from "vitest";
 import { Shell } from "../app/shell";
