@@ -2284,8 +2284,8 @@ Mode the menu's [Recall Safe] is out of reach, and a recall keeps nothing.
 
 - Input lists CH 1 to CH 4 a row each, a stereo input one row for its pair, and FX 1 and FX 2 a row each. Output
   lists MIX 1, MIX 2, ST and STR. `ST` and `STR` are written so, and `FX 1` and `FX 2` with a space (confirmed on a
-  URX44V). A URX22 lists its own channels the same way (CH 1, CH 2, CH 3/4 to CH 9/10),
-  unconfirmed on a URX22 and on a URX44. A row's name box (x11..68, 36 high) puts the channel's fixed name over the name
+  URX44V). A URX22 lists its own channels the same way (CH 1, CH 2, CH 3/4 to CH 9/10; its rows
+  confirmed on a URX22, its columns not). The list on a URX44 is unconfirmed. A row's name box (x11..68, 36 high) puts the channel's fixed name over the name
   the user gave it, on a square of the channel's colour that stands for its icon (confirmed on a URX44V). A name
   longer than the box ends in `…`. On the Input tab, CH 1 named `WWWWWWWW` showed as `WWWW…` (confirmed on a URX44V). Its left
   corners are round and its right corners square (p079-1). A tap on it selects the row, and the selected row's box
@@ -2317,8 +2317,8 @@ Mode the menu's [Recall Safe] is out of reach, and a recall keeps nothing.
   goes by channel, and clearing it clears HA. A stereo input's Source goes by its own row and opens its own HA the
   same way. The two rows of a stereo-linked mono pair select as one: [Safe], CH ON and CH Level pressed on CH 1's row
   turn on with CH 2's, and a recall keeps the pair whole (confirmed on a URX44V). Linking a pair gives CH 2's row CH 1's [Safe] and
-  selections, made before the link, and a selection CH 2's row held alone goes (confirmed on a URX44V); the other columns
-  are taken to go together the same way. A
+  selections, made before the link, and a selection CH 2's row held alone goes (confirmed on a URX44V). The other columns
+  select together the same way (confirmed on a URX44V), and are taken to carry over at a link the same way. A
   recall that links a pair carries neither row onto the other, so a linked pair's rows can differ, and a parameter
   pressed on either row then gives the other row the pressed row's whole selection, [Safe] apart: with CH 3's row on
   Name and CH 4's on [Safe] alone, CH Level pressed on CH 4's row left CH 3's on CH Level alone (confirmed on a
@@ -2338,7 +2338,7 @@ Mode the menu's [Recall Safe] is out of reach, and a recall keeps nothing.
   unlinked (confirmed on a URX22 and a URX44V, with each row alone), and recalling a scene with the pair unlinked onto
   the pair linked kept it linked only with both rows (confirmed on a URX22 with both rows, and on a URX44V, where the
   first row alone and the second alone each let it unlink). A kept HA also keeps +48V, A.Gain and Clip Safe, which the
-  guide's table puts under HA, and Hi-Z, which the table does not name; a recall of these four is unconfirmed.
+  guide's table puts under HA, and Hi-Z, which the table does not name (confirmed on a URX44V).
 - Others lays out three bands, EFFECT, BUS TYPE and OTHERS (x10..389, 20 high), with the buttons four to a row
   under each (86 by 40, 12 apart): FX 1, FX 2, INS FX (Input), INS FX (Output); MIX1, MIX2; Output Patch (p080-1).
   A button is in a row name box's colour under white words while off and green while on (confirmed on a URX44V),
