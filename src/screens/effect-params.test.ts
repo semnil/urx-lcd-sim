@@ -1904,9 +1904,9 @@ describe("an FX channel", () => {
 
   it("lays Mono Delay out over two pages, in the panels the unit puts each control in", async () => {
     // Page one: HPF and LPF at the left of the upper row, Delay, FB.Gain and
-    // Hi.Ratio at the left of the lower. Page two: Sync on its own button, LPF
-    // again and BPM at the right of the upper row, and the Note list at the right
-    // of the lower row, both on the glass.
+    // Hi.Ratio at the left of the lower. Page two: Sync on its own button and BPM
+    // at the right of the upper row, and the Note list at the right of the lower
+    // row, both on the glass.
     const shell = await mount([{ id: "channel-view", strip: "fx2" }, { id: "ch.effect", strip: "fx2" }]);
     const placed = (): [string, string, string][] =>
       [...shell.root.querySelectorAll<HTMLElement>(".efx-cell")].map((c) => [
