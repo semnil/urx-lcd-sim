@@ -69,7 +69,7 @@ is built is in [screen-inventory.md](screen-inventory.md).
 - **COMP's 1-knob only takes the rows too.** Switching it on, the unit sets Threshold to 0 dB, Ratio to
   1.00:1, Gain to 0 dB, Attack to 24.87 ms, Release to 295.5 ms, Knee to Medium, Auto Makeup off and Level to
   0, and while it is on it recomputes Threshold, Ratio and Gain from the Level; Knee, Attack and Release do
-  not follow the Level (confirmed on a URX44V). The formula is unknown. Like the unit, the
+  not follow the Level, and switching it off moves none of these rows (confirmed on a URX44V). The formula is unknown. Like the unit, the
   simulator disables the other rows. Switched on from off, it sets Attack,
   Release, Auto Makeup and the Level as the unit does, and leaves Threshold, Ratio, Gain and Knee where they
   stand.
@@ -106,8 +106,8 @@ is built is in [screen-inventory.md](screen-inventory.md).
   As on the unit,
   each [Time Zone] city keeps one time ahead of or behind UTC, the same all year and in every year, with no
   summer time (21:15 in Tokyo reads 12:15 in London in September, confirmed on the unit). Samoa reads 13 hours
-  ahead of UTC in 2011, when it kept 11 hours behind, as in 2012, and Volgograd 3 hours ahead in 2019, when it
-  kept 4 (confirmed on a URX44V). This simulator gives each city the standard time it keeps in
+  ahead of UTC in 2011, when it kept 11 hours behind, as in 2012, Volgograd 3 hours ahead in 2019, when it
+  kept 4, and Tokyo 9 hours ahead at 23:59 on 31 December 2099 too (confirmed on a URX44V). This simulator gives each city the standard time it keeps in
   2026, so while summer time is in force it reads an hour off the clock of a computer in a zone that keeps
   summer time. Of those times, Tokyo's, London's, Samoa's and Volgograd's are confirmed on the unit and the
   other cities' are not, so where another city's standard time changed between 2010 and 2026, the unit may
