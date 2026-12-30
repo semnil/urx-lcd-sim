@@ -29,8 +29,8 @@ async function steps(id: "URX44V" | "URX22", side: "input" | "output", deltas: n
 
 describe("stepping the channel bank", () => {
   it("moves one bank within the side on display and stops at its first and last bank", async () => {
-    // URX44V: swipes to the left on HOME went from CH 1 - 4 to CH 5 - 12 and FX 1 - 2 and stayed on FX 1 - 2,
-    // swipes to the right came back to CH 1 - 4 and stayed there, and the OUTPUT side's one bank stayed.
+    // Swipes to the left on HOME go from CH 1 - 4 to CH 5 - 12 and FX 1 - 2 and stay on FX 1 - 2, swipes to
+    // the right come back to CH 1 - 4 and stay there, and the OUTPUT side's one bank stays.
     expect(await steps("URX44V", "input", [1, 1, 1, -1, -1, -1]), "URX44V INPUT").toEqual([1, 2, 2, 1, 0, 0]);
     expect(await steps("URX44V", "output", [1, -1]), "URX44V OUTPUT").toEqual([0, 0]);
     expect(await steps("URX22", "input", [1, 1, -1, -1]), "URX22 INPUT").toEqual([1, 1, 0, 0]);

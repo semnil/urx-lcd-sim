@@ -116,7 +116,7 @@ describe("the effect catalogue", () => {
   it("moves a REV-X reverb time when the room around it moves", () => {
     // The two are one setting: turning Room Size changes what the reverb time
     // reads without the reverb time's own control being touched. The readings
-    // are the unit's at the top of the reverb time's scale.
+    // are at the top of the reverb time's scale.
     const top = (name: string, roomSize: number): string => reads(name, "revTime", 69, { roomSize });
     expect([0, 16, 31].map((n) => top("Rev-X Hall", n))).toEqual(["10.3s", "18.2s", "31.0s"]);
     // The three rooms run for different lengths at the same setting: Room starts
@@ -127,7 +127,7 @@ describe("the effect catalogue", () => {
   });
 
   it("reads a REV-X reverb time to three figures, rounded half up", () => {
-    // The unit's readings of Hall at Room Size 0, at every place of the reverb time.
+    // Hall at Room Size 0, at every place of the reverb time.
     const hall = [
       "0.103", "0.137", "0.172", "0.206", "0.240", "0.275", "0.309", "0.343", "0.378", "0.412", "0.446", "0.481", "0.515",
       "0.549", "0.584", "0.618", "0.652", "0.687", "0.721", "0.756", "0.790", "0.824", "0.859", "0.893", "0.927", "0.962",
@@ -152,9 +152,9 @@ describe("the effect catalogue", () => {
   });
 
   it("reads a value either side of zero with a minus below it and no plus above it", () => {
-    // Ping Pong's FB.Gain and Pitch Fix's Coarse, Fine and Formant (URX44V).
+    // Ping Pong's FB.Gain and Pitch Fix's Coarse, Fine and Formant.
     expect([14, 0, -14].map((v) => reads("Ping Pong", "feedback", v))).toEqual(["14%", "0%", "-14%"]);
-    // The unit prints no unit beside either of the two (URX44V).
+    // The unit prints no unit beside either of the two.
     expect([3, -3].map((v) => reads("Pitch Fix", "coarse", v))).toEqual(["3", "-3"]);
     expect([10, -10].map((v) => reads("Pitch Fix", "fine", v))).toEqual(["10", "-10"]);
     expect([5, -5].map((v) => reads("Pitch Fix", "formant", v))).toEqual(["5", "-5"]);
@@ -172,7 +172,7 @@ describe("the effect catalogue", () => {
   });
 
   it("steps a compander's release through the unit's own stops, a detent each", () => {
-    // The unit's stops, read a detent at a time from either end and from where Compander-S ships.
+    // The unit's stops, a detent at a time from either end and from where Compander-S ships.
     const release = effectParams("Compander-S").find((p) => p.key === "release");
     if (release?.kind !== "num") throw new Error("Compander-S has no release");
     const travel = effectSpec("b", release, {}).travel;
@@ -248,7 +248,7 @@ describe("the effect catalogue", () => {
       "-∞", "-60dB", "-57dB", "-54dB", "-51dB", "-48dB", "-45dB", "-42dB", "-39dB", "-36dB", "-33dB", "-30dB", "-27dB",
       "-24dB", "-23dB", "-22dB", "-21dB", "-20dB", "-19dB", "-18dB", "-17dB", "2dB", "10dB", "18dB",
     ]);
-    // An amp's output, read at the settings the unit was read at.
+    // An amp's output, from the bottom of its scale to the top.
     const output: [number, string][] = [
       [0, "-∞"], [1, "-84.2dB"], [2, "-72.1dB"], [4, "-60.1dB"], [7, "-50.3dB"], [8, "-48.0dB"], [10, "-44.2dB"],
       [13, "-39.6dB"], [20, "-32.1dB"], [26, "-27.6dB"], [32, "-23.9dB"], [40, "-20.1dB"], [42, "-19.2dB"],

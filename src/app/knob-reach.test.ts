@@ -699,7 +699,7 @@ describe("every knob-bound parameter is reachable on the glass", () => {
   });
 
   /**
-   * The gains the unit's knob turns 1 dB a detent, and 0.1 dB a detent while it is pushed in as it turns (URX44V):
+   * The gains the unit's knob turns 1 dB a detent, and 0.1 dB a detent while it is pushed in as it turns:
    * each EQ band's on a channel, a MIX bus and STEREO, COMP's, and SSMCS's side chain's, bands'
    * and output's. `setup` puts the screen on the value.
    */
@@ -1182,7 +1182,7 @@ describe("every knob-bound parameter is reachable on the glass", () => {
   }
 
   // FX 2 ships Mono Delay, whose delay turns 5 ms a detent, and STREAMING's channel view turns its DELAY block's
-  // time: the knob on that DELAY block does not push in (URX44V).
+  // time: the knob on that DELAY block does not push in.
   // A test a strip and a half of the screens: the channel screens, and the rest. As one a strip, the sweep mounted a
   // unit twice for each of the 46 screens and took a parallel run under load past 4 s.
   const CHANNEL_SCREENS = (id: string): boolean => id === "channel-view" || id.startsWith("ch.");

@@ -1,10 +1,9 @@
 // How the channel box at the top of a channel's screens, and a row's box on
-// RECALL SAFE, draw a name too long for them (confirmed on a URX44V): the wide
-// box draws every letter, starting right of the icon; the narrow box ends the
-// name in `…` at its edge; RECALL SAFE's row shows four `W`s and `…`. Where a
-// `safe` alignment and `text-overflow` take effect is the browser's to decide,
-// so this runs in Chromium and in WebKit; the `webkit` project in
-// playwright.config.ts names it.
+// RECALL SAFE, draw a name too long for them: the wide box draws every letter,
+// starting right of the icon; the narrow box ends the name in `…` at its edge;
+// RECALL SAFE's row shows four `W`s and `…`. Where a `safe` alignment and
+// `text-overflow` take effect is the browser's to decide, so this runs in
+// Chromium and in WebKit; the `webkit` project in playwright.config.ts names it.
 
 import { expect, test, type Page } from "@playwright/test";
 import { TOUR, bank, block, button, lcd, reach, tapInto } from "./tour";
@@ -140,7 +139,7 @@ test("RECALL SAFE's row ends a long name in `…` after four `W`s", async ({ pag
   await tapInto(page, button(page, "CH 1 settings"), "channel-view");
   const long = await read(LONG);
   expect([long.ellipsis, long.cut], "cut, and in `…`").toEqual([true, true]);
-  // CH 1 named eight `W`s showed as four and `…` on a URX44V's Input tab.
+  // CH 1 named eight `W`s shows as four and `…` on the Input tab.
   const [four, five] = long.widths;
   const room = long.line.right - long.line.left;
   expect([four <= room, five <= room], `room for four \`W\`s and \`…\` (${four}), not five (${five}), in ${room}`).toEqual([true, false]);

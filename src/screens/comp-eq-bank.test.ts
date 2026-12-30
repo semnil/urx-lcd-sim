@@ -462,7 +462,7 @@ describe("the EQ 1-knob's chain", () => {
 });
 
 // The unit, switching COMP's 1-knob on from off, puts Attack at 24.87 ms, Release at 295.5 ms, Auto Makeup off and
-// the level at 0, whatever they held (URX44V); switched off, it moves nothing else.
+// the level at 0, whatever they held; switched off, it moves nothing else.
 describe("COMP's 1-knob switch", () => {
   const comp = "ch.ch1.comp";
   const mounted = async (held: [string, number | boolean][]): Promise<Mounted> => {
@@ -652,8 +652,8 @@ describe("the EQ screen's readout bar", () => {
     return { read, turn };
   }
 
-  // The bands and buses read on a URX44V take the same stops the same way: CH 1's LOW and HIGH taken to Bell, and
-  // the L-MID of MIX 1 and of STEREO, from 0.71 to 0.67 a detent to the right and back to 0.71 a detent to the left.
+  // Other bands and buses take the same stops the same way, here CH 1's LOW and HIGH taken to Bell, and the L-MID of
+  // MIX 1 and of STEREO.
   it.each([
     ["ch1", "low", "LOW"],
     ["ch1", "high", "HIGH"],
@@ -665,9 +665,7 @@ describe("the EQ screen's readout bar", () => {
     expect([...(await turn("ArrowRight")), ...(await turn("ArrowLeft"))]).toEqual(["0.67", "0.71"]);
   });
 
-  // The table's ends are 0.50 and 16.00, and the knob stops at them (confirmed on a URX44V: CH 1's H-MID Q stayed at
-  // 0.50 a detent to the right, and read 0.53 and 0.56 a detent at a time to the left; from 16.00 it read 15.10,
-  // 14.25 and 13.45 a detent at a time to the right).
+  // The table's ends are 0.50 and 16.00, and the knob stops at them.
   it.each([
     [0.5, "ArrowRight", 1, ["0.50"]],
     [0.5, "ArrowLeft", 2, ["0.53", "0.56"]],

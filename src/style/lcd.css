@@ -1454,7 +1454,7 @@
 
 /* EQ Type's and COMP / EQ's lists hang under their box (x317..452 /
  * y105..144), as BUS Type's does, the frame two pixels out from the box's left
- * edge (confirmed on a URX44V). */
+ * edge. */
 .chs-eqtype-list,
 .chs-comp-list {
   top: 146px;
@@ -1462,7 +1462,7 @@
 }
 
 /* Signal Type's list hangs under its box (x317..452 / y157..196) down to the
- * foot of the glass, as BUS Type's does (confirmed on a URX44V). */
+ * foot of the glass, as BUS Type's does. */
 .chs-signal-list {
   top: auto;
   bottom: 0;
@@ -1470,8 +1470,7 @@
 }
 
 /* GEQ Limit's list opens beside its box (x77..212 / y209..248), its foot level
- * with the box's foot and its head above the middle of the glass (confirmed on
- * a URX44V). */
+ * with the box's foot and its head above the middle of the glass. */
 .chs-geqlimit-list {
   top: auto;
   bottom: 24px;
@@ -1479,8 +1478,7 @@
 }
 
 /* Rec Point's list opens beside its box (x77..212 / y105..144), its second row
- * level with the box: PRE COMP on a mono channel, PRE FADER on a stereo one
- * (confirmed on a URX44V). */
+ * level with the box: PRE COMP on a mono channel, PRE FADER on a stereo one. */
 .chs-rec-list {
   top: 66px;
   left: 214px;
@@ -2946,9 +2944,8 @@
   height: 10px;
 }
 
-/* The lock screen, over the whole glass, toolbar included. No figure shows it: its words were read
- * off a URX44V, and so was the place of each line. The third line and the
- * padlock are the CONSOLE LOCK screen's own, at that screen's size. */
+/* The lock screen, over the whole glass, toolbar included. No figure shows it. The third line and
+ * the padlock are the CONSOLE LOCK screen's own, at that screen's size. */
 .console-locked {
   position: absolute;
   inset: 0;
@@ -3054,8 +3051,7 @@
   }
 }
 
-/* Change Password, on the confirmation dialog's sheet, centred on the glass. No figure shows it: the
- * place of each part was read off a URX44V, with the sheet's own size as the scale. */
+/* Change Password, on the confirmation dialog's sheet, centred on the glass. No figure shows it. */
 .lcd .main:has(> .console-password) {
   overflow: visible;
 }
@@ -5076,9 +5072,9 @@
 
 /* On the wide chip the name's line is held to 74 px, so that it starts no
  * further left than 2 px past the icon (18 + 14 + 2 = 34, and 132 - 24 - 34 =
- * 74). A longer name starts there and runs on to the right, every letter drawn,
- * as it does on a URX44V. The channel's number above it is not held: `STREAMING R`
- * is wider than 74 px and stays on one line. */
+ * 74). A longer name starts there and runs on to the right, every letter drawn.
+ * The channel's number above it is not held: `STREAMING R` is wider than 74 px
+ * and stays on one line. */
 .ch-chip:not(.is-narrow) .ch-chip-name {
   max-width: 74px;
 }
@@ -5090,8 +5086,7 @@
   align-items: center;
 }
 
-/* A name longer than the narrow chip ends in `…` at its edge, as COMP's does on
- * a URX44V. */
+/* A name longer than the narrow chip ends in `…` at its edge. */
 .ch-chip.is-narrow .ch-chip-name {
   max-width: 100%;
   overflow: hidden;
@@ -7943,9 +7938,9 @@
 }
 
 /* A name too long for its column ends in `…`, the extension cut off with the
- * rest (SAVE/LOAD, confirmed on a URX44V). A flex box would carry the text as
- * an anonymous item, which `text-overflow` does not reach, so the name stands
- * in a block, centred down the row the way the flex box centred it. */
+ * rest. A flex box would carry the text as an anonymous item, which
+ * `text-overflow` does not reach, so the name stands in a block, centred down
+ * the row the way the flex box centred it. */
 .sd-list .list-row .list-cell:nth-child(2) {
   display: block;
   align-content: center;
@@ -11495,10 +11490,10 @@
   text-overflow: clip;
 }
 
-/* A name longer than the box ends in `…`: CH 1 named eight `W`s showed as four
- * and `…` on a URX44V's Input tab. The line takes the box's whole width, 58 px:
- * four `W`s and `…` measure 54.4 px in Chromium on macOS and 58 px in Chromium
- * on Linux, and five `W`s and `…` measure 65.6 px and 70 px. */
+/* A name longer than the box ends in `…`: eight `W`s show as four and `…`. The
+ * line takes the box's whole width, 58 px: four `W`s and `…` measure 54.4 px in
+ * Chromium on macOS and 58 px in Chromium on Linux, and five `W`s and `…`
+ * measure 65.6 px and 70 px. */
 .safe-row-user {
   max-width: 100%;
   text-overflow: ellipsis;
@@ -11965,8 +11960,7 @@
 
 /* A pale sheet in the dialog's blue frame, the dialog's mark at its left, standing
  * on the foot of the glass over the knob bar and anything open above it. It rises
- * in about 0.2 s, stands about 1.8 s and drops away. The place, size and timing are
- * read off the unit; no figure shows the message. */
+ * in about 0.2 s, stands about 1.8 s and drops away. No figure shows the message. */
 .lcd-message {
   position: absolute;
   left: 53px;

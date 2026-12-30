@@ -1323,7 +1323,7 @@ describe("a processing block on the channel view", () => {
     expect(store.num("ch.ch1.gate.threshold", Number.NaN)).toBe(gate + 1);
   });
 
-  it("turns DELAY's time as the DELAY screen's ms cell does a detent, with Shift held too, as the unit's detents went", async () => {
+  it("turns DELAY's time as the DELAY screen's ms cell does a detent, with Shift held too, as the unit's detents go", async () => {
     const shell = await mount();
     shell.ctx.nav.push({ id: "channel-view", strip: "bus.stream" });
     await flush();
@@ -1349,7 +1349,7 @@ describe("a processing block on the channel view", () => {
       [4686, 4586],
     ]);
     expect(shell.root.querySelector(".cv-delay-value")?.textContent).toBe("45.86");
-    // A time off 0.02 ms keeps its hundredths, as the unit's knob took 3.41 ms to 4.41 ms and back.
+    // A time off 0.02 ms keeps its hundredths.
     expect([...(await turn(4587, "ArrowUp", 1)), ...(await turn(341, "ArrowUp", 1)), ...(await turn(441, "ArrowDown", 1))], "an odd hundredth kept").toEqual([4687, 441, 341]);
     expect([...(await turn(99912, "ArrowUp", 1)), ...(await turn(178, "ArrowDown", 1))], "stopped at either end").toEqual([100000, 100]);
     // The DELAY block's knob does not push in, and Shift turns the same detent.
@@ -1512,7 +1512,7 @@ describe("what a channel view's blocks draw", () => {
     expect(lamps(), "well over the threshold, held right down to the range").toEqual(["shut", "", ""]);
 
     // A steady tone keyed from MIX 1, heard as its two sides summed 3 dB down: -30 dB on each side is heard at
-    // -26.98 dB. On the threshold the ducker takes off part of its range, URX44V.
+    // -26.98 dB. On the threshold the ducker takes off part of its range.
     await shell.ctx.store.set("osc.on", true);
     await shell.ctx.store.set("osc.level", -30);
     await shell.ctx.store.set("osc.assign.stereoL", false);
@@ -1623,8 +1623,8 @@ describe("the SEND screen", () => {
   });
 
   it("places a stereo channel, an FX channel and a pair on its balance into the stereo bus by their BAL, captioned Bal", async () => {
-    // URX44V: CH 5/6, FX1 and CH 3 of CH 3/4 linked on its balance each read `Bal` C there, and one step
-    // took the position the strip is placed by to R1.
+    // CH 5/6, FX1 and CH 3 of CH 3/4 linked on its balance each read `Bal` C there, and one step takes the
+    // position the strip is placed by to R1.
     const shell = await mount();
     await shell.ctx.store.set("ch.ch3.signalType", "STEREO");
     await shell.ctx.store.set("ch.ch4.signalType", "STEREO");
@@ -1660,7 +1660,7 @@ describe("the SEND screen", () => {
     ["fx1", [{ label: "SEND\nTO", on: true }, { label: "SEND\nFROM", on: false }], [["MIX 1", "MIX 2"], ["STEREO"]]],
     ["bus.mix1", [{ label: "SEND\nTO", on: true }, { label: "SEND\nFROM", on: false }], [["STEREO"]]],
   ] as const)("opens %s on SEND TO, its side menu and the buses on each page as the unit shows them", async (strip, side, pages) => {
-    // URX44V: CH 1 shows SEND TO alone, lit; a MIX bus and FX 1 both, SEND TO lit.
+    // CH 1 shows SEND TO alone, lit; a MIX bus and FX 1 both, SEND TO lit.
     const shell = await mount();
     shell.ctx.nav.push({ id: "channel-view", strip });
     await flush();
@@ -1688,8 +1688,8 @@ describe("the SEND screen", () => {
   });
 
   it("shares the view between MIX 1 and FX 1, and keeps each one's own SEND FROM page", async () => {
-    // URX44V: MIX 1 on CH 1 to CH 4 and FX 1 on CH 5/6 to CH 11/12 each came back on its own page, across
-    // stepping between them and switching the view both ways; the view one took, the other opened on.
+    // MIX 1 on CH 1 to CH 4 and FX 1 on CH 5/6 to CH 11/12 each come back on their own page, across stepping
+    // between them and switching the view both ways; the view one takes, the other opens on.
     const shell = await mount();
     const open = async (strip: string): Promise<void> => {
       shell.ctx.nav.home();
@@ -1733,7 +1733,7 @@ describe("the SEND screen", () => {
   });
 
   it("switches between SEND TO and SEND FROM from the side menu, and comes back to the view and page last shown", async () => {
-    // URX44V: MIX 1's SEND FROM left on its second page came back on it.
+    // MIX 1's SEND FROM left on its second page comes back on it.
     const shell = await mount();
     shell.ctx.nav.push({ id: "channel-view", strip: "bus.mix1" });
     await flush();
@@ -2123,7 +2123,7 @@ describe("the SEND screen", () => {
   });
 
   it("names a send's placing after the channel's own position, and on Pan Link reads and turns that position there", async () => {
-    // URX44V (System firmware V1.5): with Pan Link off, CH 1's card reads Pan and CH 5/6's Bal.
+    // With Pan Link off, CH 1's card reads Pan and CH 5/6's Bal.
     const shell = await mount();
     await shell.ctx.store.set("ch.ch1.pan", -63);
     shell.ctx.nav.push({ id: "channel-view", strip: "ch1" });
@@ -2134,7 +2134,7 @@ describe("the SEND screen", () => {
 
     await shell.ctx.store.set("ch.bus.mix1.panLink", true);
     await flush();
-    // URX44V: CH 3 at L20 read `Pan` L20 there, and one step took CH 3's PAN to L21.
+    // On Pan Link the card reads the channel's own PAN, and one step there turns it.
     expect(cell()?.querySelector(".sendto-bal-caption")?.textContent, "it reads the channel's own PAN").toBe("Pan");
     expect(cell()?.querySelector(".sendto-bal .value-box")?.textContent).toBe("L63");
     expect(cell()?.querySelector(".sendto-bal .value-box")?.getAttribute("aria-label")).toBe("MIX 1 Pan");
@@ -2151,7 +2151,7 @@ describe("the SEND screen", () => {
   });
 
   it("names a stereo channel's send on Pan Link after its BAL, and turns the BAL there", async () => {
-    // URX44V: CH 5/6 at L20 read `Bal` L20 there, and one step took CH 5/6's BAL to L19.
+    // On Pan Link the card reads the channel's own BAL, and one step there turns it.
     const shell = await mount();
     await shell.ctx.store.set("ch.ch_5_6.balance", -20);
     await shell.ctx.store.set("ch.bus.mix1.panLink", true);
@@ -2321,7 +2321,7 @@ describe("the microSD menu", () => {
 
   it("leaves HOME and the other screens in reach while USB Storage Mode is on, as the unit does", async () => {
     // The user guide's NOTE under "USB Storage Mode button" says no other menu can be
-    // reached; the unit goes HOME and opens the other screens (URX44V).
+    // reached; the unit goes HOME and opens the other screens.
     const shell = await mount();
     shell.ctx.nav.openTop({ id: "microsd" });
     await flush();
@@ -3768,7 +3768,7 @@ describe("the sampling frequency row", () => {
 describe("the oscillator's Assign tab", () => {
   it("takes FX 2 up to 96kHz, and above it leaves its place empty and keeps what it holds, on every model", async () => {
     // User guide, "Oscillator menu", Assign: FX 2 cannot be assigned at 176.4 kHz or 192 kHz.
-    // The unit takes the button off the screen and brings it back with its assignment (URX44V).
+    // The unit takes the button off the screen and brings it back with its assignment.
     for (const id of ["URX22", "URX44", "URX44V"] as const) {
       const shell = await mount(id);
       shell.ctx.nav.openTop({ id: "monitor" });
@@ -3795,7 +3795,7 @@ describe("the oscillator's Assign tab", () => {
       await shell.ctx.store.set("setup.samplingFrequency", 96000);
       await flush();
       expect(fx2()?.classList.contains("is-on"), `${id}: back lit at 96 kHz`).toBe(true);
-      // Each box is lit in the colour of its kind of bus (URX44V).
+      // Each box is lit in the colour of its kind of bus.
       expect(
         [...shell.root.querySelectorAll(".osc-target")].map((b) => [...b.classList].find((c) => /^osc-(mix|fx|stereo)$/.test(c))),
       ).toEqual(["osc-mix", "osc-mix", "osc-mix", "osc-mix", "osc-fx", "osc-fx", "osc-stereo", "osc-stereo"]);
@@ -4995,7 +4995,7 @@ describe("what the dedicated channel screens draw", () => {
   });
 
   it("steps COMP's ratio to INF, writing a place where the SSMCS strip writes three figures", async () => {
-    // The stops the unit's COMP knob takes and how it writes them (URX44V):
+    // The stops the unit's COMP knob takes and how it writes them:
     // the SSMCS strip's ratios, each with a decimal place from 100:1 up too.
     const shell = await open("ch.comp");
     const cell = (): HTMLElement | undefined =>
@@ -5051,7 +5051,7 @@ describe("what the dedicated channel screens draw", () => {
   });
 
   it.each([
-    // URX44V: the time each block's screen was read at, and what it printed.
+    // A time each block's screen is set to, and what it prints.
     ["ch.comp", "comp.attack", "Attack", [[0.097, "0.097m"], [9.826, "9.826m"], [10.12, "10.12m"], [80, "80.00m"]]],
     ["ch.comp", "comp.release", "Release", [[9.7, "9.7m"], [98.4, "98.4m"], [100.1, "100.1m"], [999, "999.0m"]]],
     ["ch.gate", "gate.attack", "Attack", [[0.097, "0.097m"], [9.826, "9.826m"]]],
@@ -5072,7 +5072,7 @@ describe("what the dedicated channel screens draw", () => {
       [...shell.root.querySelectorAll<HTMLElement>(".knob-cell")]
         .find((c) => c.querySelector(".knob-cell-label")?.textContent === label)
         ?.querySelector(".knob-cell-value")?.textContent ?? undefined;
-    // URX44V: DUCKER's Attack and Decay, read beside the graph's A and D.
+    // DUCKER's Attack and Decay, beside the graph's A and D.
     for (const [time, label, ms, shown] of [
       ["ducker.attack", "Attack", 0.097, "0.097ms"],
       ["ducker.decay", "Decay", 1.3, "1.3ms"],
@@ -5136,7 +5136,7 @@ describe("what the dedicated channel screens draw", () => {
     }
     expect(seen).toEqual(readings);
 
-    // These cells were read on their own: 0.085 and 0.205 frame read 0.09 and 0.21, and 994.40 ms reads 1120.9 ft.
+    // 0.085 and 0.205 frame read 0.09 and 0.21, and 994.40 ms reads 1120.9 ft.
     const cells: [number, string, number, string][] = [
       [340, "25", 1, "0.09"],
       [820, "25", 1, "0.21"],
@@ -5152,7 +5152,7 @@ describe("what the dedicated channel screens draw", () => {
     expect(read).toEqual(cells);
   });
 
-  it("turns a delay cell from the reading it shows, the ms cell keeping the hundredths and the others onto 0.02 ms, as the unit's detents went", async () => {
+  it("turns a delay cell from the reading it shows, the ms cell keeping the hundredths and the others onto 0.02 ms, as the unit's detents go", async () => {
     const shell = await open("ch.delay");
     const cells = ["ms", "frame", "meter", "feet"];
     const box = (cell: string): HTMLElement | undefined =>
@@ -5167,7 +5167,7 @@ describe("what the dedicated channel screens draw", () => {
       ["feet", 3260, "ArrowUp", "30", [3700, 4142, 4586]],
       ["ms", 4586, "ArrowUp", "30", [4686, 4786]],
       ["ms", 4786, "ArrowDown", "30", [4686, 4586]],
-      // ms keeps an odd hundredth, as the unit's knob took 3.41 ms to 4.41 ms and back; 3.40 ms is the control.
+      // ms keeps an odd hundredth; 3.40 ms is the control.
       ["ms", 341, "ArrowUp", "30", [441, 541]],
       ["ms", 541, "ArrowDown", "30", [441, 341]],
       ["ms", 340, "ArrowUp", "30", [440]],
@@ -5244,7 +5244,7 @@ describe("what the dedicated channel screens draw", () => {
     // The cell, the time it starts at in hundredths of a ms, the way it turns, the
     // frame rate, and the time after each Shift press.
     const runs: [string, number, "ArrowUp" | "ArrowDown", string, number[]][] = [
-      // The unit's knob pushed in as it turned took ms by 0.02 ms, and frame, meter
+      // The unit's knob pushed in as it turns takes ms by 0.02 ms, and frame, meter
       // and feet by their reading's last place, 0.01 frame, 0.1 m and 0.1 ft.
       ["ms", 2400, "ArrowUp", "30", [2402]],
       ["ms", 2402, "ArrowDown", "30", [2400]],
@@ -5254,7 +5254,7 @@ describe("what the dedicated channel screens draw", () => {
       ["meter", 2416, "ArrowDown", "30", [2386]],
       ["feet", 2386, "ArrowUp", "30", [2396]],
       ["feet", 2396, "ArrowDown", "30", [2386]],
-      // ms keeps its hundredths, an odd one too, as the unit's knob pushed in took 3.41 ms to 3.43 ms and back.
+      // ms keeps its hundredths, an odd one too.
       ["ms", 4586, "ArrowUp", "30", [4588]],
       ["ms", 341, "ArrowUp", "30", [343]],
       ["ms", 343, "ArrowDown", "30", [341]],
@@ -5309,7 +5309,7 @@ describe("what the dedicated channel screens draw", () => {
   it("lands 3.75 ms, held in binary half way between two 0.02 ms, on the upper one", async () => {
     const shell = await open("ch.delay");
     // At 24 frames a second 12.00 ms reads 0.29 frame, and 0.09 frame is 3.75 ms,
-    // which the unit took to 3.76 ms.
+    // which goes to 3.76 ms.
     await shell.ctx.store.set("ch.bus.stream.delay.frameRate", "24");
     await shell.ctx.store.set("ch.bus.stream.delay.ms", 12);
     await flush();
@@ -5620,7 +5620,7 @@ describe("what the dedicated channel screens draw", () => {
   });
 
   it("moves HOME's [Sends] off FX 2 on each model as the rate puts FX 2 out of reach, its knob with it, and leaves it on FX 1 back at 48 kHz", async () => {
-    // As on the unit: FX 2 picked, 192 kHz, [Sends] on FX 1 and still on FX 1 back at 48 kHz (URX44V).
+    // FX 2 picked, 192 kHz: [Sends] on FX 1, and still on FX 1 back at 48 kHz.
     const seen: Record<string, unknown> = {};
     const want: Record<string, unknown> = {};
     const controls: (string | null)[][] = [];
@@ -5691,7 +5691,7 @@ describe("what the dedicated channel screens draw", () => {
   });
 
   it("puts a stereo channel's EQ out of use above 96 kHz on its channel view, on HOME and on the EQ screen", async () => {
-    // As on the unit: in use at 96 kHz, out of use at 176.4 and 192 kHz (URX44V).
+    // In use at 96 kHz, out of use at 176.4 and 192 kHz.
     const seen: Record<string, unknown> = {};
     for (const rate of [96000, 176400, 192000]) {
       const shell = await mount();
@@ -5731,9 +5731,9 @@ describe("what the dedicated channel screens draw", () => {
   });
 
   it("keeps the EQ of the other kinds of strip at 176.4 / 192 kHz: their blocks, their EQ mark on HOME and their EQ screen", async () => {
-    // As on the unit (URX44V): at 192 kHz CH 1 on COMP->EQ, CH 2 on SSMCS, FX 1, MIX 1, STEREO and
-    // STREAMING keep every block, CH 1, CH 3 and CH 4 at 176.4 and 192 kHz and MIX 1 and STEREO at 192 kHz keep the
-    // EQ mark, and the EQ screens of CH 1, MIX 1 and STEREO at 192 kHz draw their graph and knobs.
+    // At 192 kHz CH 1 on COMP->EQ, CH 2 on SSMCS, FX 1, MIX 1, STEREO and STREAMING keep every block, CH 1, CH 3
+    // and CH 4 at 176.4 and 192 kHz and MIX 1 and STEREO at 192 kHz keep the EQ mark, and the EQ screens of CH 1,
+    // MIX 1 and STEREO at 192 kHz draw their graph and knobs.
     const read = async (rate: number) => {
       const shell = await mount();
       await shell.ctx.store.set("ch.ch2.compEqOrder", "SSMCS");
@@ -5787,8 +5787,8 @@ describe("what the dedicated channel screens draw", () => {
   });
 
   it("shows SSMCS in COMP's place under HPF, and no EQ, on HOME's strip of a channel on SSMCS, cyan while it is on", async () => {
-    // As on the unit: CH 1 on COMP->EQ reads HPF, GATE, COMP, EQ, INS FX and CH 2 on SSMCS HPF, GATE, SSMCS, INS FX,
-    // SSMCS under HPF, cyan while on and grey while off (URX44V).
+    // CH 1 on COMP->EQ reads HPF, GATE, COMP, EQ, INS FX and CH 2 on SSMCS HPF, GATE, SSMCS, INS FX, SSMCS under
+    // HPF, cyan while on and grey while off.
     const shell = await mount();
     await shell.ctx.store.set("ch.ch2.compEqOrder", "SSMCS");
     await flush();

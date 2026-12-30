@@ -127,9 +127,9 @@ export const setupScreen: ScreenDef = {
   },
 };
 
-/** How long a touch on the lock screen has to be held before the unit unlocks (read off a URX44V). */
+/** How long a touch on the lock screen has to be held before the unit unlocks. */
 export const UNLOCK_HOLD_MS = 1200;
-/** How long the opened padlock stays up before HOME comes back (read off a URX44V). */
+/** How long the opened padlock stays up before HOME comes back. */
 export const UNLOCKED_MS = 900;
 
 /**
@@ -137,7 +137,7 @@ export const UNLOCKED_MS = 900;
  * touch puts a faint circle round the padlock and lets it go, a hold grows a light circle out of the
  * padlock over the screen, the padlock opens, and HOME comes back. The lock is kept nowhere, so a
  * reload starts the simulator unlocked, as the unit starts unlocked after it is switched off and on.
- * No figure shows it; its words, its layout and its timings were read off a URX44V.
+ * No figure shows it.
  */
 export function lockConsole(ctx: AppContext): void {
   const padlock = el("span", { class: "console-locked-padlock", children: [Icons.consoleLock()] });
@@ -251,7 +251,7 @@ const ENTER_PASSWORD = "setup.consoleLock.enter";
 export const CONSOLE_PASSWORD = "ui.consoleLock.password";
 /** The most characters a password takes (user guide, "Console Lock menu"). */
 const PASSWORD_MAX = 8;
-/** How long the unit shows that the two passwords differ before Change Password comes back (read off a URX44V). */
+/** How long the unit shows that the two passwords differ before Change Password comes back. */
 export const MISMATCH_MS = 2000;
 
 /** A message the unit shows for a moment over the screen, with the information mark and no button. */
@@ -282,8 +282,8 @@ function notice(ctx: AppContext, message: string, ms: number, after: () => void)
  * Change Password (CONSOLE LOCK, System firmware V1.5): a sheet over the screen with a field for the
  * new password and one to confirm it. Each field opens the title keyboard, which shows an asterisk for
  * each character. [OK] with the two the same sets the password; with them different, the unit says so
- * for two seconds and gives the sheet back as it was. No figure shows it; its words were read off a
- * URX44V and so was its layout, on the confirmation dialog's sheet.
+ * for two seconds and gives the sheet back as it was. No figure shows it; it is laid out on the
+ * confirmation dialog's sheet.
  */
 export const consolePasswordScreen: ScreenDef = {
   id: "setup.consoleLock.password",
@@ -366,8 +366,7 @@ function askPassword(ctx: AppContext, purpose: "unlock" | "change"): void {
  * Type the password (System firmware V1.5): what the unit asks before it unlocks with a password set,
  * once the held touch has opened the padlock, and before Change Password. The wrong password is
  * refused for two seconds and the sheet comes back with what was typed. [Cancel] puts an unlock back on
- * the lock screen. No figure shows it; its words were read off a URX44V and so was its layout, on
- * Change Password's sheet.
+ * the lock screen. No figure shows it; it is laid out on Change Password's sheet.
  */
 export const consoleEnterScreen: ScreenDef = {
   id: ENTER_PASSWORD,

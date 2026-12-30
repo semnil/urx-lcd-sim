@@ -395,7 +395,7 @@ export const sceneScreen: ScreenDef = {
     });
 
     // Only a number holding a scene can be recalled, and [Recall] recalls it at once,
-    // asking nothing (confirmed on a URX22 and a URX44V).
+    // asking nothing.
     const recallShut = owner === null && !isFactoryLocked(selected);
     const recall = markShut(button("Recall", aimed(() => {
       if (recallShut) return;

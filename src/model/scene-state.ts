@@ -4,10 +4,10 @@
 // dynamics, name and colour, the head amp's gain and its +48V among them, and
 // the digital gain of each input source. Since System firmware V1.5 it holds
 // the output patch and the streaming bus too, but for the streaming bus's
-// delay frame rate (confirmed on a URX22 and a URX44V). It leaves out each
-// strip's [CUE] (the guide's list of what a scene does not save), the monitor
-// and phones buses, the oscillator, the recorder and the unit's own settings —
-// those follow the unit rather than the scene.
+// delay frame rate. It leaves out each strip's [CUE] (the guide's list of what
+// a scene does not save), the monitor and phones buses, the oscillator, the
+// recorder and the unit's own settings — those follow the unit rather than the
+// scene.
 
 import type { DeviceStore } from "../device/store";
 import type { ParamPath, ParamValue } from "../device/path";

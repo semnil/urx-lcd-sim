@@ -1205,7 +1205,7 @@ describe("the scene name box", () => {
 });
 
 describe("RECALL SAFE's row names", () => {
-  it("ends a long name the user gave in `…`, after four `W`s as on a URX44V", () => {
+  it("ends a long name the user gave in `…`, after four `W`s", () => {
     // e2e/chip-name.spec.ts measures the four `W`s in the browser.
     const user = declarations(CSS, ".safe-row-user");
     expect([user["max-width"], user["overflow"], user["white-space"], user["text-overflow"]]).toEqual(["100%", "hidden", "nowrap", "ellipsis"]);
@@ -1530,12 +1530,12 @@ describe("the dynamics screens", () => {
     // The narrow box is not wide enough for every name; what does not fit is cut
     // off by the box rather than drawn over the arrow beside it.
     expect(declarations(CSS, ".ch-chip.is-narrow")["overflow"]).toBe("hidden");
-    // There the name ends in `…` at the box's edge, as COMP's does on a URX44V.
+    // There the name ends in `…` at the box's edge.
     const narrow = declarations(CSS, ".ch-chip.is-narrow .ch-chip-name");
     expect([narrow["max-width"], narrow["overflow"], narrow["text-overflow"]]).toEqual(["100%", "hidden", "ellipsis"]);
     // The wide box draws every letter, starting no further left than 2 px past
-    // the icon, as it does on a URX44V (e2e/chip-name.spec.ts measures it). The
-    // limit is the name's alone, so the channel's number above it keeps one line.
+    // the icon (e2e/chip-name.spec.ts measures it). The limit is the name's
+    // alone, so the channel's number above it keeps one line.
     expect(declarations(CSS, ".ch-chip:not(.is-narrow) .ch-chip-name")["max-width"]).toBe("74px");
     expect(declarationsOn(CSS, ".ch-chip-labels")["max-width"], "nothing holds the number's line").toBeUndefined();
     expect(declarations(CSS, ".ch-chip-name")["text-overflow"], "no `…` on the wide box").toBeUndefined();
@@ -1664,10 +1664,9 @@ describe("an effect's grid of controls", () => {
   });
 
   it("stands the multi-band compressor's bands, meters and rows where the unit stands them", () => {
-    // URX44V: the plot starts at the
-    // left of the glass, the bands' page runs wider than a curve's, and the three
-    // reduction bars sit in the gap between the plot and what stands to its right,
-    // their feet level with the plot's.
+    // The plot starts at the left of the glass, the bands' page runs wider than
+    // a curve's, and the three reduction bars sit in the gap between the plot and
+    // what stands to its right, their feet level with the plot's.
     expect(px(declarations(CSS, ".mbc-screen .dyn-plot")["left"])).toBe(4);
     expect(px(declarations(CSS, ".mbc-bands")["width"])).toBe(265);
     const bars = declarations(CSS, ".mbc-gr");
@@ -1733,7 +1732,7 @@ describe("an effect's grid of controls", () => {
     const inset = px((declarations(CSS, ".efx-cell")["padding"] ?? "").split(/\s+/)[1]);
     expect([ends, middle]).toEqual([59, 60]);
     expect(ends * 2 + middle + 2 * px(declarations(CSS, ".efx-buttons")["gap"])).toBe(px(declarations(CSS, ".efx-cell.has-buttons")["width"]) - 2 * inset);
-    // Gate stands alone, not one of a row: round on the left as on the right (URX44V).
+    // Gate stands alone, not one of a row: round on the left as on the right.
     expect(declarations(CSS, ".efx-button:only-child")["mask"]).toBe("var(--px-mask-left), var(--px-mask-right), linear-gradient(#000, #000)");
     expect(declarations(CSS, ".efx-button:only-child::after")["background"]).toBe("var(--px-left), var(--px-right)");
     expect(CSS.indexOf(".efx-button:only-child {"), "after the row's end rules, so it wins").toBeGreaterThan(CSS.lastIndexOf(".efx-button:last-child"));
@@ -1752,7 +1751,7 @@ describe("an effect's grid of controls", () => {
     }
     expect(declarations(CSS, ".efx-cell.is-bare .efx-cell-caption")["color"]).toBe("var(--text-muted)");
     // A foot list on the glass is as wide as the readout bar's division under it: the
-    // last division runs x317..419 (URX44V).
+    // last division runs x317..419.
     const footList = declarations(CSS, ".efx-cell.is-bare.is-division .pulldown");
     expect(px(footList["width"])).toBe(419 - 317 + 1);
     // The last column's panel starts at x326 (12 + 104 + 106 + 104).
@@ -2389,7 +2388,7 @@ function markStart(start: number, size: number, padStart: number, padEnd: number
 }
 
 describe("the card's file list", () => {
-  it("ends a name too long for File Name in `…`, as SAVE/LOAD's does on a URX44V", () => {
+  it("ends a name too long for File Name in `…`", () => {
     const cell = declarations(CSS, ".list-cell");
     expect([cell["white-space"], cell["overflow"], cell["text-overflow"]]).toEqual(["nowrap", "hidden", "ellipsis"]);
     // A carded cell is a flex box, whose text `text-overflow` does not reach; the name's cell is a block again.
@@ -2899,7 +2898,7 @@ describe("corners the unit draws a pixel at a time", () => {
     expect([lit["background"], lit["box-shadow"]]).toEqual(["var(--accent-bank-out)", "inset 0 -3px 0 var(--accent-bank-out-bevel)"]);
     const root = declarations(TOKENS, ":root");
     expect([root["--accent-bank-out"], root["--accent-bank-out-bevel"]]).toEqual(["#de5152", "#9c393a"]);
-    // MIX and FX light in the colours HOME's [Sends] tab takes for them (URX44V).
+    // MIX and FX light in the colours HOME's [Sends] tab takes for them.
     expect(declarations(CSS, ".lcd .osc-target.osc-mix.is-on")["background"]).toBe("var(--accent-sends-mix)");
     expect(declarations(CSS, ".lcd .osc-target.osc-fx.is-on")["background"]).toBe("var(--accent-sends-fx)");
     for (const bus of ["mix", "fx"]) {

@@ -13,10 +13,10 @@
 // "Four channels are shown at once in the main area. A group of channels shown
 // at once is called a channel bank."
 //
-// On a URX44V the INPUT button steps CH 1 - 4 -> CH 5 - 12 -> FX 1 - 2, and a further
-// step crosses to OUTPUT, which holds MIX / ST / STREAMING in a single bank.
-// The strip lists below produce exactly that: the inputs fall into three banks
-// and the outputs into one.
+// A URX44V's and a URX44's input banks are CH 1 - 4, CH 5 - 12 and FX 1 - 2, and
+// the output side holds MIX / ST / STREAMING in a single bank. The strip lists
+// below produce exactly that: the inputs fall into three banks and the outputs
+// into one.
 //
 // The guide's "Channel view variations" figure shows a PAD strip alongside
 // FX 1 and FX 2 in that third input bank. The unit's own third bank holds

@@ -4,8 +4,7 @@
 // One law serves every position on the unit: a mono channel's PAN into the
 // stereo bus, a send's own position into a MIX bus, and every BALANCE, which
 // sets each side's level on its own side and sends nothing across. The table
-// is the unit's own, read at every step on a URX44V, and the two sides mirror
-// each other.
+// is the unit's own at every step, and the two sides mirror each other.
 
 /** What the side a position leans to gains, in dB, by how far it leans (0 = centre, 63 = the end). */
 const TOWARD_DB: readonly number[] = [

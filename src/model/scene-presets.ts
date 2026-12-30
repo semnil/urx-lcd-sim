@@ -138,8 +138,8 @@ interface Preset {
 }
 
 /**
- * P01 to P03 (confirmed on a URX22): a URX22's CH 1 takes the preset's CH 1, and
- * its CH 2, on the HI-Z connector, the preset's CH 3.
+ * P01 to P03: a URX22's CH 1 takes the preset's CH 1, and its CH 2, on the HI-Z
+ * connector, the preset's CH 3.
  */
 const SIMPLE_PRESETS: readonly Preset[] = [
   {
@@ -275,8 +275,8 @@ const fxReturns = (extra: Settings = {}): Strips => ({
 const STREAM_AND_MIXES = { usbMainA: "STREAMING", usbMainB: "MIX 1", usbMainC: "MIX 2", usbSub: "STREAMING" };
 
 /**
- * P04 to P07, as the unit holds them (confirmed on a URX22 and a URX44V). A URX22's two mono channels hold the same as the URX44V's
- * channels `twoMono` names.
+ * P04 to P07, as the unit holds them. A URX22's two mono channels hold the same as
+ * the URX44V's channels `twoMono` names.
  */
 const STANDARD_PRESETS: readonly Preset[] = [
   // P04 Music Production

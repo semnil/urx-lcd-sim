@@ -3,8 +3,7 @@
 // "Operations that use the submenu").
 //
 // The buttons stand in four rows and two columns. The guide draws the submenu
-// SEND FROM opens (p039-1, wide). Which other screens carry which buttons, where
-// each stands and which cannot be pressed were read on a URX44V.
+// SEND FROM opens (p039-1, wide).
 
 import type { AppContext } from "../app/context";
 import type { Route } from "../app/navigator";
@@ -18,10 +17,10 @@ import { selectedStripId } from "./strip-state";
 
 /**
  * What SEND FROM's four buttons do to every send into the bus, each raising
- * `"All Pre" Completed.` and the like with no question first (confirmed on a
- * URX44V): [All Pre] and [All Post] set every send's
- * tap, [All Nominal] every send's level to 0 dB, and [Dup.Stereo] every send's
- * level to the channel's own fader, leaving the sends' ON and pan as they were.
+ * `"All Pre" Completed.` and the like with no question first: [All Pre] and
+ * [All Post] set every send's tap, [All Nominal] every send's level to 0 dB, and
+ * [Dup.Stereo] every send's level to the channel's own fader, leaving the sends'
+ * ON and pan as they were.
  */
 export type SendOp = "allPre" | "allPost" | "allNominal" | "dupStereo";
 
@@ -79,20 +78,20 @@ function channelMenu(ctx: AppContext, stripId: string | undefined, copied: Reado
   // After a copy with the sends into a MIX bus, a MIX bus's [CH Paste] says it pastes them too.
   const withSends = mix && copied.has(INCOMING_COPY);
   return {
-    // A copy lights [CH Paste] on every channel (confirmed on a URX44V: CH 1 to CH 2, MIX 1 to MIX 2).
+    // A copy lights [CH Paste] on every channel.
     left: [
       { ...button("CH Copy", "copy"), act: "copy" },
       { ...button("CH Paste", "paste", copied.has(CHANNEL_COPY), withSends ? "Incoming Sends" : undefined), act: "paste" },
       null,
       // Asks "Return to default CH 2 Setting?" and on [OK] says "CH 2 Parameters
-      // Initialized." (confirmed on a URX44V).
+      // Initialized.".
       { ...button("CH Default", "page"), ...(strip ? { act: "default" as const } : {}) },
     ],
     // A MIX bus copies the sends into it with its settings.
     right: [mix ? { ...button("CH Copy", "copy", true, "Incoming Sends"), act: "copyIncoming" } : null, null, null, null],
     wideGapBefore: 3,
     // "CH 1 Parameters Copied.", and on the channel pasted to "CH 2 Parameter Pasted.";
-    // a MIX bus's says "MIX 2 Parameters Pasted." (confirmed on a URX44V).
+    // a MIX bus's says "MIX 2 Parameters Pasted.".
     ...(strip
       ? {
           copy: {
@@ -109,14 +108,13 @@ function channelMenu(ctx: AppContext, stripId: string | undefined, copied: Reado
 }
 
 /**
- * What [CH Copy] takes of a channel and [CH Paste] gives another. On a URX44V,
- * from CH 1 to CH 2, the paste
- * carried the COMP / EQ choice, GATE, COMP, EQ, SSMCS, the phase, the HPF, the
- * fader, ON, PAN, the sends, the Rec Point and the input stage of the jack the
- * channel reads (A.Gain, Clip Safe, +48V and HI-Z, from the connector the copied
- * channel reads to the one the pasted channel reads); it left the name, the colour,
- * the input source, the Insert FX, CUE and the Signal Type as they were. Pasted onto
- * one channel of a stereo pair, both take the copy, as any write to one of a pair does.
+ * What [CH Copy] takes of a channel and [CH Paste] gives another. The paste carries
+ * the COMP / EQ choice, GATE, COMP, EQ, SSMCS, the phase, the HPF, the fader, ON,
+ * PAN, the sends, the Rec Point and the input stage of the jack the channel reads
+ * (A.Gain, Clip Safe, +48V and HI-Z, from the connector the copied channel reads to
+ * the one the pasted channel reads); it leaves the name, the colour, the input
+ * source, the Insert FX, CUE and the Signal Type as they were. Pasted onto one
+ * channel of a stereo pair, both take the copy, as any write to one of a pair does.
  */
 const CHANNEL_BLOCKS: readonly string[] = [
   "compEqOrder", "gate", "comp", "eq", "ssmcs", "phase", "hpf", "level", "on", "pan", "send", "recPoint",
@@ -124,13 +122,13 @@ const CHANNEL_BLOCKS: readonly string[] = [
 
 /**
  * What a MIX bus's [CH Copy] takes, and [CH Copy Incoming Sends] takes with every
- * send into the bus. On a URX44V, from MIX 1 to MIX 2, the paste carried
- * MIX 2's EQ, GEQ link and send to STEREO, and every send into MIX 2 (level, ON,
- * tap) took MIX 1's. The name, the colour, the Insert FX and CUE are taken to stay,
- * as a channel's do, and so are the bus type and Pan Link, which shape the bus.
- * The EQ Type goes ahead of the EQ: switching the type puts the bus's 4band PEQ
- * and EQ 1-knob back to their factory values on the unit, so the EQ pasted after
- * it is what the bus keeps.
+ * send into the bus. The bus pasted to takes the copied bus's EQ, GEQ link and send
+ * to STEREO and, from [CH Copy Incoming Sends], the level, ON and tap of every send
+ * into it. The name, the colour, the Insert FX and CUE are taken to stay, as a
+ * channel's do, and so are the bus type and Pan Link, which shape the bus. The EQ
+ * Type goes ahead of the EQ: switching the type puts the bus's 4band PEQ and EQ
+ * 1-knob back to their factory values on the unit, so the EQ pasted after it is what
+ * the bus keeps.
  */
 const MIX_BLOCKS: readonly string[] = ["on", "level", "eqType", "eq", "geq", "balance", "send"];
 
@@ -142,8 +140,8 @@ export const INCOMING_COPY = "channel.incoming";
 
 /**
  * The name each processing screen's copy goes by in the message, as in "GATE
- * Parameters Copied." (confirmed on a URX44V; INS FX's goes by EFFECT). SSMCS's
- * COMP and Side Chain pages are taken to go by SSMCS as its first and EQ pages do.
+ * Parameters Copied."; INS FX's goes by EFFECT. SSMCS's COMP and Side Chain pages
+ * are taken to go by SSMCS as its first and EQ pages do.
  */
 const COPY_NAMES: Record<string, string> = {
   "ch.gate": "GATE",
@@ -162,11 +160,9 @@ const COPY_NAMES: Record<string, string> = {
 
 /**
  * The blocks of a channel's settings each processing screen's copy takes: its own
- * block whole (confirmed on a URX44V: GATE's paste carried ON and all five values,
- * COMP's, EQ's, SSMCS's, DUCKER's, DELAY's and GEQ's every value they differed in).
- * An effect's Default puts back the values of the effect chosen and keeps it, and
- * GEQ's puts back its bands, asking "Return to default EFFECT Setting?" / "GEQ"
- * and saying "EFFECT Parameters Initialized." / "GEQ" (confirmed on a URX44V).
+ * block whole. An effect's Default puts back the values of the effect chosen and
+ * keeps it, and GEQ's puts back its bands, asking "Return to default EFFECT
+ * Setting?" / "GEQ" and saying "EFFECT Parameters Initialized." / "GEQ".
  */
 const COPY_BLOCKS: Record<string, readonly string[]> = {
   "ch.gate": ["gate"],
@@ -180,11 +176,11 @@ const COPY_BLOCKS: Record<string, readonly string[]> = {
 
 /**
  * What [Gain Flat] does on each screen that carries it. It closes the submenu and
- * asks on a warning dialog, and [OK] sets the gains to 0 dB with no message after
- * (confirmed on a URX44V). On EQ it asks "Reset EQ Gains?" and sets the four bands'
- * gains, leaving their frequencies, Q and the HPF as they were; SSMCS's EQ page is
- * taken to do the same to its bands. On GEQ it asks "Reset GEQ Gains?" and sets the
- * bands of the side up alone: an unlinked other side keeps its own.
+ * asks on a warning dialog, and [OK] sets the gains to 0 dB with no message after.
+ * On EQ it asks "Reset EQ Gains?" and sets the four bands' gains, leaving their
+ * frequencies, Q and the HPF as they were; SSMCS's EQ page is taken to do the same
+ * to its bands. On GEQ it asks "Reset GEQ Gains?" and sets the bands of the side up
+ * alone: an unlinked other side keeps its own.
  */
 const FLAT: Record<string, (ctx: AppContext, strip: string) => { question: string; gains: RegExp } | undefined> = {
   "ch.eq": () => ({ question: "Reset EQ Gains?", gains: /^eq\.[^.]+\.gain$/ }),
@@ -214,8 +210,8 @@ const effectDefaults = (block: string, name: string): ReadonlyMap<string, ParamV
 
 /**
  * The kind of copy a screen takes: SSMCS's pages share one, and an effect's takes
- * the effect's own (confirmed on a URX44V: a copy of FX 1's effect leaves [Paste]
- * dark on FX 2's, which holds another effect).
+ * the effect's own: a copy of one effect leaves [Paste] dark on a screen that holds
+ * another.
  */
 function copyKind(ctx: AppContext, screen: string, strip: string | undefined): string {
   if (screen.startsWith("ch.ssmcs")) return "ch.ssmcs";
@@ -226,9 +222,8 @@ function copyKind(ctx: AppContext, screen: string, strip: string | undefined): s
 /**
  * A processing screen's operations, with Gain Flat where the screen sets EQ gains.
  * [Paste] and [Compare] take a copy from a screen of the same kind, on this channel
- * or another, and stay dark until there is one (confirmed on a URX44V: a copy on
- * CH 1's GATE lights them on CH 1's and CH 2's GATE, not on CH 1's COMP; a copy on
- * any SSMCS page lights them on every SSMCS page, EQ's included).
+ * or another, and stay dark until there is one. A copy on any SSMCS page lights them
+ * on every SSMCS page, EQ's included.
  */
 function screenMenu(ctx: AppContext, screen: string, strip: string | undefined, gainFlat: boolean, copied: ReadonlySet<string>): SubmenuSpec {
   const kind = copyKind(ctx, screen, strip);
@@ -242,14 +237,14 @@ function screenMenu(ctx: AppContext, screen: string, strip: string | undefined, 
   return {
     left: [
       { ...button("Copy", "copy"), act: "copy" },
-      // "GATE Parameters Pasted.", with no question first (confirmed on a URX44V).
+      // "GATE Parameters Pasted.", with no question first.
       { ...button("Paste", "paste", has), act: "paste" },
       // Swaps the copy with what the screen holds, "GATE Parameters Swapped with Copy
-      // Buffer.": a second press puts both back (confirmed on a URX44V).
+      // Buffer.": a second press puts both back.
       { ...button("Compare", "compare", has), act: "compare" },
       // Closes the submenu and asks "Return to default GATE Setting?" on a warning
       // dialog; [OK] puts the screen's settings back to the factory's and says "GATE
-      // Parameters Initialized.", [Cancel] leaves all as it was (confirmed on a URX44V).
+      // Parameters Initialized.", [Cancel] leaves all as it was.
       { ...button("Default", "page"), act: "default" },
     ],
     right: [flat ? { ...button("Gain Flat", "gainFlat"), act: "flat" } : gainFlat ? button("Gain Flat", "gainFlat") : null, null, null, null],
@@ -268,7 +263,7 @@ function screenMenu(ctx: AppContext, screen: string, strip: string | undefined, 
  * SEND FROM's operations on the sends into the bus. [Copy] takes every send into it
  * ("MIX 1 Parameters Copied.") and lights [Paste] on every bus's SEND FROM, whose
  * press gives the bus up the same sends, level, ON and tap, with no question first
- * ("MIX 2 Parameters Pasted.", confirmed on a URX44V from MIX 1 to MIX 2).
+ * ("MIX 2 Parameters Pasted.").
  */
 function sendFromMenu(bus: string, busId: string, copied: ReadonlySet<string>): SubmenuSpec {
   const op = (label: string, act: SendOp): SubmenuButton => ({ ...button(label, act), act });
@@ -298,7 +293,7 @@ export function submenuFor(ctx: AppContext, route: Route, copied: ReadonlySet<st
       return channelMenu(ctx, route.strip ?? selectedStripId(ctx), copied);
     case "ch.insfx":
     case "ch.effect": {
-      // A channel whose insert holds no effect has none (confirmed on a URX44V).
+      // A channel whose insert holds no effect has none.
       const effect = route.strip === undefined ? undefined : effectOf(ctx, route.strip);
       if (!effect || effect.name === NO_EFFECT) return undefined;
       return screenMenu(ctx, route.id, route.strip, false, copied);

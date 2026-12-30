@@ -487,9 +487,9 @@ export const Icons = {
   copySoft: (): SVGSVGElement => shareGlyph(COPY_SOFT),
   /**
    * A mark over the name of a submenu button: the six p039-1 (wide) draws, and
-   * three no figure draws, shaped as the unit shows them — Gain Flat's ring and two
-   * level faders, Compare's see-saw with a ring on one end of its bar and a disc on
-   * the other, and Default's blank page with its corner folded down.
+   * three no figure draws — Gain Flat's ring and two level faders, Compare's see-saw
+   * with a ring on one end of its bar and a disc on the other, and Default's blank
+   * page with its corner folded down.
    */
   submenu: (name: SubmenuGlyph): SVGSVGElement => {
     if (name === "page") return sized(svg("0 0 16 20", [PAGE_OUTLINE], true), "icon-submenu-page");

@@ -1088,7 +1088,7 @@ export const insFxScreen: ScreenDef = {
   // own, and still carries the readout strip, empty.
   knobStrip: true,
   // The screen an effect is taken on is the screen that sets it: the effect area
-  // the guide names is the screen itself, ready to turn (URX44V, 2026-09-23).
+  // the guide names is the screen itself, ready to turn.
   build(ctx, route): ScreenBody {
     const strip = routeStrip(ctx, route);
     if (!strip) return noChannel();
